@@ -104,7 +104,11 @@ class MainWindowTests(unittest.TestCase):
         cls.application = QApplication.instance() or QApplication([])
 
     def test_tabs_font_size_16pt_and_live_language_switch(self) -> None:
+        from fotoalbum import __version__
+
         window, _ = _make_window()
+        self.assertEqual(window.windowTitle(), f"Fotoalbum {__version__}")
+        self.assertEqual(window.about_button.text(), "Über")
         self.assertEqual(window.tabs.tabText(0), "Bilder")
         self.assertEqual(window.tabs.tabText(1), "Alben")
         self.assertEqual(window.tabs.tabText(2), "Einstellungen")
@@ -121,6 +125,7 @@ class MainWindowTests(unittest.TestCase):
         window.language_selector.setCurrentIndex(
             window.language_selector.findData("en")
         )
+        self.assertEqual(window.about_button.text(), "About")
         self.assertEqual(window.tabs.tabText(0), "Pictures")
         self.assertEqual(window.tabs.tabText(1), "Albums")
         self.assertEqual(window.tabs.tabText(2), "Settings")
@@ -276,6 +281,20 @@ class MainWindowTests(unittest.TestCase):
         with patch("fotoalbum.ui.help_dialog.HtmlHelpDialog.exec") as exec_mock:
             window.help_button.click()
         self.assertEqual(exec_mock.call_count, 1)
+
+        with patch("fotoalbum.ui.help_dialog.QMessageBox.exec") as about_exec:
+            window.about_button.click()
+        self.assertEqual(about_exec.call_count, 1)
+
+        about_text = Translator("de").t(
+            "about.body",
+            version="2.1.1",
+            author="Thomas Engleder",
+            url="https://github.com/tengleder/Fotoalbum",
+        )
+        self.assertIn("Thomas Engleder", about_text)
+        self.assertIn("MIT License", about_text)
+        self.assertIn("https://github.com/tengleder/Fotoalbum", about_text)
 
         from fotoalbum.ui.help_dialog import HtmlHelpDialog, show_help_dialog
 

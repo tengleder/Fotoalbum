@@ -208,12 +208,16 @@ class AsyncThumbnailLoader(QObject):
             self._failed_keys.clear()
             self._shutting_down = False
 
-    def shutdown(self, timeout_ms: int = 5000) -> None:
-        """Stop accepting work, clear queues, and wait for workers to finish."""
+    def shutdown(self, timeout_ms: int = 2000) -> None:
+        """Stop accepting work, abort in-flight encodes, and close provider."""
         with self._lock:
             self._shutting_down = True
             self._high_queue.clear()
             self._bg_queue.clear()
             self._queued_keys.clear()
+        self._pool.clear()
+        request_stop = getattr(self._provider, "request_stop", None)
+        if callable(request_stop):
+            request_stop()
         self._pool.waitForDone(timeout_ms)
         self._provider.close()

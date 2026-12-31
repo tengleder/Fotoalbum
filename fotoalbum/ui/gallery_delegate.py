@@ -62,11 +62,14 @@ class PictureTileDelegate(QStyledItemDelegate):
         self,
         tile_width: int = DEFAULT_TILE_WIDTH,
         font_point_size: int = DEFAULT_FONT_POINT_SIZE,
+        *,
+        mark_mode: str = "add",
     ) -> None:
-        """Initialize delegate dimensions and font size."""
+        """Initialize delegate dimensions, font size, and mark style."""
         super().__init__()
         self._tile_width = max(MIN_TILE_WIDTH, min(MAX_TILE_WIDTH, tile_width))
         self._font_point_size = clamp_font_size(font_point_size)
+        self._mark_mode = mark_mode
 
     def set_tile_width(self, width: int) -> None:
         """Update the 4:3 image frame width."""
@@ -100,10 +103,15 @@ class PictureTileDelegate(QStyledItemDelegate):
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
         in_album = bool(index.data(IN_ALBUM_ROLE))
 
+        is_remove = self._mark_mode == "remove"
         if in_album and selected:
-            bg, border, pen_width = "#bbf7d0", "#15803d", 5
+            bg, border, pen_width = (
+                ("#fecaca", "#b91c1c", 5) if is_remove else ("#bbf7d0", "#15803d", 5)
+            )
         elif in_album:
-            bg, border, pen_width = "#dcfce7", "#16a34a", 5
+            bg, border, pen_width = (
+                ("#fee2e2", "#dc2626", 5) if is_remove else ("#dcfce7", "#16a34a", 5)
+            )
         elif selected:
             bg, border, pen_width = "#dbeafe", "#1d4ed8", 5
         elif hovered:
@@ -139,14 +147,18 @@ class PictureTileDelegate(QStyledItemDelegate):
                 badge_size,
                 badge_size,
             )
-            painter.setBrush(QColor("#15803d"))
+            painter.setBrush(QColor("#dc2626" if is_remove else "#15803d"))
             painter.setPen(QPen(QColor("#ffffff"), 2.5))
             painter.drawRoundedRect(badge_rect, 17, 17)
             badge_font = QFont(option.font)
             badge_font.setPointSize(16)
             badge_font.setBold(True)
             painter.setFont(badge_font)
-            painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, "✓")
+            painter.drawText(
+                badge_rect,
+                Qt.AlignmentFlag.AlignCenter,
+                "✕" if is_remove else "✓",
+            )
 
         caption_top = frame_rect.bottom() + _IMAGE_GAP + 1
         caption_h = compute_caption_height(self._font_point_size)

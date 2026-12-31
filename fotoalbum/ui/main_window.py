@@ -7,6 +7,7 @@ from pathlib import Path
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow
 
+from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, build_config
 from fotoalbum.domain.models import OrganizationSummary
@@ -14,7 +15,7 @@ from fotoalbum.domain.protocols import SettingsStore, StorageBackendFactory
 
 from .album_coordinator import AlbumCoordinator
 from .controller import LibraryController
-from .help_dialog import show_help_dialog
+from .help_dialog import show_about_dialog, show_help_dialog
 from .i18n import Translator
 from .main_window_layout import build_main_window_ui
 from .reference_checker import ReferenceCheckCoordinator, folders_differ_from_saved
@@ -63,18 +64,19 @@ class MainWindow(QMainWindow):
         )
         self._container = container
         self.setCentralWidget(container)
-        self.tabs, self.help_button = w.tabs, w.help_button
-        self.quit_button, self.warning_banner = w.quit_button, w.warning_banner
+        self.tabs, self.about_button, self.help_button = (
+            w.tabs, w.about_button, w.help_button,
+        )  # fmt: skip
         self.date_filter_bar, self.preview_panel = w.date_filter_bar, w.preview_panel
+        self.quit_button, self.warning_banner = w.quit_button, w.warning_banner
         self.album_bar, self.album_tab, self.settings_tab = (
-            w.album_bar,
-            w.album_tab,
-            w.settings_tab,
-        )
-        self.folder_panel = w.settings_tab.folder_panel
-        self.database_panel = w.settings_tab.database_panel
-        self.language_selector = w.settings_tab.language_selector
-        self.font_size_spinbox = w.settings_tab.font_size_spinbox
+            w.album_bar, w.album_tab, w.settings_tab,
+        )  # fmt: skip
+        s = w.settings_tab
+        self.folder_panel, self.database_panel = s.folder_panel, s.database_panel
+        self.language_selector, self.font_size_spinbox = (
+            s.language_selector, s.font_size_spinbox,
+        )  # fmt: skip
         self.status_label, self.progress_bar = w.status_label, w.progress_bar
         self.album_coordinator: AlbumCoordinator | None = None
         if album_service is not None:
@@ -91,6 +93,7 @@ class MainWindow(QMainWindow):
         self.retranslate_ui()
 
     def _connect_signals(self) -> None:
+        self.about_button.clicked.connect(self.show_about)
         self.help_button.clicked.connect(self.show_help)
         self.quit_button.clicked.connect(self.close)
         self.folder_panel.load_requested.connect(self._start_sync)
@@ -110,20 +113,19 @@ class MainWindow(QMainWindow):
 
     def retranslate_ui(self) -> None:
         """Refresh every visible widget, tab title, banner, and message."""
-        t = self._translator.t
-        self.setWindowTitle(t("window.title"))
-        self.tabs.setTabText(0, t("tab.pictures"))
-        self.tabs.setTabText(1, t("tab.albums"))
-        self.tabs.setTabText(2, t("tab.settings"))
+        t, tr = self._translator.t, self._translator
+        self.setWindowTitle(f"{t('window.title')} {__version__}")
+        for idx, k in enumerate(("tab.pictures", "tab.albums", "tab.settings")):
+            self.tabs.setTabText(idx, t(k))
+        self.about_button.setText(t("button.about"))
         self.help_button.setText(t("button.help"))
         self.quit_button.setText(t("button.quit"))
-        self.warning_banner.retranslate_ui(self._translator)
-        self.date_filter_bar.retranslate_ui(self._translator)
-        self.album_bar.retranslate_ui(self._translator)
-        self.preview_panel.retranslate_ui(self._translator)
-        self.album_tab.retranslate_ui(self._translator)
-        self.settings_tab.retranslate_ui(self._translator)
-        self.status_label.setText(self._state.render_status(self._translator))
+        for w in (
+            self.warning_banner, self.date_filter_bar, self.album_bar,
+            self.preview_panel, self.album_tab, self.settings_tab,
+        ):  # fmt: skip
+            w.retranslate_ui(tr)
+        self.status_label.setText(self._state.render_status(tr))
 
     def set_font_point_size(self, point_size: int) -> None:
         """Apply and persist accessible UI font size (10–16 pt)."""
@@ -134,6 +136,10 @@ class MainWindow(QMainWindow):
         if self._settings_store is not None:
             self._settings_store.save_font_size(self._font_point_size)
 
+    def show_about(self) -> None:
+        """Open the localized About dialog with license and author details."""
+        show_about_dialog(self, self._translator)
+
     def show_help(self) -> None:
         """Open the localized plain-language help dialog."""
         show_help_dialog(self, self._translator)
@@ -141,14 +147,16 @@ class MainWindow(QMainWindow):
     def check_references_async(self, *, use_ui_folders: bool = False) -> bool:
         """Start a background comparison between disk references and catalog."""
         recursive = self.folder_panel.recursive_checkbox.isChecked()
-        if use_ui_folders:
-            cfg = build_config(
+        expected = (
+            build_config(
                 self.folder_panel.selected_folders(), recursive=recursive
-            )
-            return self._ref_checker.start_check(
-                expected_folders=cfg.source_dirs, recursive=cfg.recursive
-            )
-        return self._ref_checker.start_check(recursive=recursive)
+            ).source_dirs
+            if use_ui_folders
+            else None
+        )
+        return self._ref_checker.start_check(
+            expected_folders=expected, recursive=recursive
+        )
 
     def _on_language_changed(self, code: str) -> None:
         self._translator.set_language(code)
@@ -169,13 +177,10 @@ class MainWindow(QMainWindow):
 
     def _on_references_changed(self, result: object) -> None:
         self._ref_checker.present_changes(
-            self,
-            result,
-            self._translator,
-            self.warning_banner,
+            self, result, self._translator, self.warning_banner,
             on_accept=self._start_sync,
             on_warning_status=lambda: self._set_status("status.originals_warning", {}),
-        )
+        )  # fmt: skip
 
     def _on_sync_succeeded(self) -> None:
         self._ref_checker.reset_dismissed()
@@ -202,8 +207,7 @@ class MainWindow(QMainWindow):
         if outcome.error_key is not None:
             self._show_error(outcome.error_key)
             return
-        if outcome.new_dir is not None:
-            self._data_dir = outcome.new_dir
+        self._data_dir = outcome.new_dir or self._data_dir
         if outcome.backend is None:
             return
         self._ref_checker.cancel_pending()
@@ -248,21 +252,19 @@ class MainWindow(QMainWindow):
             self.folder_panel.progress_label.setText(text)
 
     def _update_progress(self, completed: int, total: int) -> None:
-        status = self._state.render_status(self._translator)
+        status, t = self._state.render_status(self._translator), self._translator.t
         if total <= 0:
             fmt = (
-                self._translator.t("progress.scanning_count", count=completed)
+                t("progress.scanning_count", count=completed)
                 if completed > 0
-                else self._translator.t("progress.scanning")
+                else t("progress.scanning")
             )
             self.progress_bar.setRange(0, 0)
             self.progress_bar.setFormat(fmt)
             self.folder_panel.set_progress(0, 0, status, fmt)
             return
-        percent = int((completed * 100) / total)
-        fmt = self._translator.t(
-            "progress.indexing", completed=completed, total=total, percent=percent
-        )
+        pct = int((completed * 100) / total)
+        fmt = t("progress.indexing", completed=completed, total=total, percent=pct)
         self.progress_bar.setRange(0, total)
         self.progress_bar.setValue(completed)
         self.progress_bar.setFormat(fmt)
@@ -271,11 +273,11 @@ class MainWindow(QMainWindow):
     def _on_library_updated(self, result: object) -> None:
         if not isinstance(result, OrganizationSummary):
             return
-        total = result.total_catalog_count
-        count = total if total is not None else result.picture_count
+        total, pic_n = result.total_catalog_count, result.picture_count
+        count = total if total is not None else pic_n
         self._has_catalog_pictures = count > 0
         self.date_filter_bar.set_date_bounds(result.earliest_date, result.latest_date)
-        self.date_filter_bar.set_selection_counts(result.picture_count, count)
+        self.date_filter_bar.set_selection_counts(pic_n, count)
         self.preview_panel.set_pictures(result.pictures, has_loaded=count > 0)
 
     def _show_error(self, error_key: str) -> None:
@@ -289,9 +291,10 @@ class MainWindow(QMainWindow):
             self.status_label.setText(self._state.render_status(self._translator))
             event.ignore()
             return
+        self.hide()
         self._ref_checker.cancel_pending()
-        self._ref_checker.wait_for_idle()
+        self._ref_checker.wait_for_idle(1000)
         self.album_tab.shutdown()
         self.preview_panel.shutdown()
-        self._loader.shutdown()
+        self._loader.shutdown(2000)
         event.accept()

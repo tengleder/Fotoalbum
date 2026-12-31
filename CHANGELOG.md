@@ -7,6 +7,38 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Future enhancements and fixes will be listed here.
 
+## [2.1.1] - 2026-12-31
+
+### Added
+
+- **`About` / `Über`** button and rich-text dialog showing version number,
+  author **Thomas Engleder**, **MIT License**, and clickable GitHub link
+  (`https://github.com/tengleder/Fotoalbum`), plus root `LICENSE` file.
+- Current version number displayed in the main window title
+  (`Fotoalbum 2.1.1`).
+
+### Changed
+
+- **Red cross (`✕`) and red 5 px frame** for selecting pictures to remove in
+  the **`Alben`** tab (`PictureTileDelegate(mark_mode="remove")`), distinguishing
+  removal selection clearly from green-check album membership.
+- Moved the **status line and progress bar to the bottom** of the main window
+  with balanced top/bottom padding for improved readability.
+
+### Fixed
+
+- Made **`Beenden` / closing** noticeably faster by hiding the window
+  immediately, capping SQLite WAL autocheckpoint (`wal_autocheckpoint=200`),
+  adding `SqliteThumbnailCache.request_stop()` to abort in-flight encodes and
+  DB writes, and clearing queued thumbnail tasks on shutdown.
+
+### Validation
+
+- `ruff check` and `ruff format --check` pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 55 source files.
+- All 61 tests pass under both `unittest` and `pytest`.
+- `mkdocs build --strict` and `Fotoalbum-Hilfe.html` rebuilt cleanly.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added

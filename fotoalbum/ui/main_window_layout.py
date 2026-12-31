@@ -40,6 +40,7 @@ class MainWindowWidgets:
     """Typed references to top-level widgets owned by :class:`MainWindow`."""
 
     tabs: QTabWidget
+    about_button: QPushButton
     help_button: QPushButton
     quit_button: QPushButton
     warning_banner: ReferenceWarningBanner
@@ -64,6 +65,8 @@ def build_main_window_ui(
     dialog_pause_callback: Callable[[bool], None] | None = None,
 ) -> tuple[QWidget, MainWindowWidgets]:
     """Assemble the tabbed desktop window (Pictures + Settings)."""
+    about_button = QPushButton()
+    about_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     help_button = QPushButton()
     help_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     quit_button = QPushButton()
@@ -111,10 +114,16 @@ def build_main_window_ui(
     container = QWidget(parent)
     top_bar = QHBoxLayout()
     top_bar.setSpacing(10)
-    top_bar.addWidget(status_label, stretch=1)
-    top_bar.addWidget(progress_bar)
+    top_bar.addStretch()
+    top_bar.addWidget(about_button)
     top_bar.addWidget(help_button)
     top_bar.addWidget(quit_button)
+
+    bottom_bar = QHBoxLayout()
+    bottom_bar.setContentsMargins(2, 6, 2, 4)
+    bottom_bar.setSpacing(10)
+    bottom_bar.addWidget(status_label, stretch=1)
+    bottom_bar.addWidget(progress_bar)
 
     root = QVBoxLayout(container)
     root.setContentsMargins(12, 10, 12, 10)
@@ -122,10 +131,12 @@ def build_main_window_ui(
     root.addLayout(top_bar)
     root.addWidget(warning_banner)
     root.addWidget(tabs, stretch=1)
+    root.addLayout(bottom_bar)
     apply_readable_font(container, initial_font_size)
 
     widgets = MainWindowWidgets(
         tabs=tabs,
+        about_button=about_button,
         help_button=help_button,
         quit_button=quit_button,
         warning_banner=warning_banner,

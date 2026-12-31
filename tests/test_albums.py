@@ -184,6 +184,8 @@ class AlbumWindowFlowTests(unittest.TestCase):
             try:
                 assert window.album_coordinator is not None
                 self.assertEqual(window.tabs.tabText(1), "Alben")
+                self.assertEqual(window.album_tab._delegate._mark_mode, "remove")
+                self.assertEqual(window.preview_panel._delegate._mark_mode, "add")
 
                 # Create album -> immediately set as active default album.
                 with patch(

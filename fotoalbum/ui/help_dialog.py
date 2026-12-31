@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QDialog,
@@ -18,8 +18,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from fotoalbum import __version__
+
 from .i18n import Translator
 from .styles import PRIMARY_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
+
+AUTHOR_NAME: str = "Thomas Engleder"
+GITHUB_URL: str = "https://github.com/tengleder/Fotoalbum"
 
 
 def default_help_html_path() -> Path:
@@ -112,3 +117,21 @@ def show_help_dialog(
         translator.t("help.title"),
         translator.t("help.body"),
     )
+
+
+def show_about_dialog(parent: QWidget, translator: Translator) -> None:
+    """Display the localized About dialog with license, author, and GitHub link."""
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Information)
+    box.setWindowTitle(translator.t("about.title"))
+    box.setTextFormat(Qt.TextFormat.RichText)
+    box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+    box.setText(
+        translator.t(
+            "about.body",
+            version=__version__,
+            author=AUTHOR_NAME,
+            url=GITHUB_URL,
+        )
+    )
+    box.exec()

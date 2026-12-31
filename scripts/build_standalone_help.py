@@ -364,7 +364,7 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
       <li><strong>Bilder verwalten:</strong> Rechts öffnen Sie über
           <span class="ui">+ Bilder hinzufügen...</span> ein großes Auswahlfenster
           mit Zeitraum-Filter und Zeitleiste. Zum Entfernen markieren Sie Bilder per
-          Klick (<strong>grüner Haken</strong>) und drücken
+          Klick (<strong>rotes Kreuz</strong>) und drücken
           <span class="ui">Aus Album entfernen</span> oder die Taste
           <span class="ui">Entf</span>. Mit
           <span class="ui">Rückgängig</span> holen Sie das letzte Entfernen
@@ -418,9 +418,12 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
       <span class="ui">Jetzt aktualisieren</span> können Sie dies jederzeit nachholen.
     </div>
     <ul>
-      <li><strong>Hilfe im Programm:</strong> Oben rechts öffnet
-          <span class="ui">Hilfe</span> diese Anleitung direkt in Fotoalbum (auf
-          Wunsch auch über <span class="ui">Im Browser öffnen</span>).</li>
+      <li><strong>Statuszeile unten:</strong> Unten am Fensterrand sehen Sie
+          jederzeit, was Fotoalbum gerade macht oder wie viele Bilder geladen sind.</li>
+      <li><strong>Über &amp; Hilfe im Programm:</strong> Oben rechts zeigt
+          <span class="ui">Über</span> Version, Autor und Lizenz, und
+          <span class="ui">Hilfe</span> öffnet diese Anleitung direkt in Fotoalbum
+          (auf Wunsch auch über <span class="ui">Im Browser öffnen</span>).</li>
       <li><strong>Sicher beenden:</strong> Klicken Sie oben rechts auf
           <span class="ui">Beenden</span>, um Fotoalbum sauber zu schließen.</li>
     </ul>

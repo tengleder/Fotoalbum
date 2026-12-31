@@ -62,7 +62,7 @@ weder kopiert noch verändert.
   jeweiligen Ordnernamen anzulegen.
 - **Verwalten:** Rechts öffnen Sie mit **+ Bilder hinzufügen...** ein großes
   Auswahlfenster mit derselben Bedienung (Zeitraum, Zeitleiste, Vollbild) wie im
-  Reiter „Bilder“. Zum Entfernen klicken Sie Bilder an (**grüner Haken**) und
+  Reiter „Bilder“. Zum Entfernen klicken Sie Bilder an (**rotes Kreuz**) und
   bestätigen mit **Aus Album entfernen** oder der Taste **Entf**. Mit
   **Rückgängig** machen Sie das letzte Entfernen sofort rückgängig. Links
   können Sie ein Album **Als Standard setzen**, **Umbenennen...** oder
@@ -95,7 +95,10 @@ erscheint ein deutlicher Warnhinweis, dass manche Originalbilder möglicherweise
 nicht mehr verfügbar sind. Über **Jetzt aktualisieren** können Sie das
 Aktualisieren jederzeit nachholen.
 
-## Hilfe und Beenden
+## Hilfe, Über und Beenden
 
-- Oben rechts öffnen Sie mit **Hilfe** diese kurze Anleitung.
-- Mit **Beenden** schließen Sie das Programm sicher.
+- Unten am Fensterrand zeigt die **Statuszeile** jederzeit verständlich an, was
+  gerade passiert (z. B. wie viele Bilder geladen sind).
+- Oben rechts öffnen Sie mit **Über** Versionsnummer, Lizenz und Autor und mit
+  **Hilfe** diese Anleitung direkt im Programm.
+- Mit **Beenden** schließen Sie das Programm sofort und sicher.

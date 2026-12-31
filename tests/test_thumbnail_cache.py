@@ -95,6 +95,20 @@ class ThumbnailCacheTests(unittest.TestCase):
             finally:
                 cache.close()
 
+    def test_request_stop_aborts_thumbnail_generation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            img = root / "sample.jpg"
+            Image.new("RGB", (320, 240), (10, 80, 160)).save(img, "JPEG")
+            cache = SqliteThumbnailCache(root / "thumbs.sqlite3")
+            try:
+                pic = _make_picture(img)
+                cache.request_stop()
+                self.assertIsNone(cache.get_or_create_thumbnail_bytes(pic))
+                self.assertEqual(cache.count_cached(), 0)
+            finally:
+                cache.close()
+
 
 if __name__ == "__main__":
     unittest.main()

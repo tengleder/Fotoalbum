@@ -55,7 +55,9 @@ class AlbumViewerTab(QWidget):
         self._updating_list = False
 
         self._model = PictureGalleryModel(loader, language=translator.language)
-        self._delegate = PictureTileDelegate(DEFAULT_TILE_WIDTH, self._font_point_size)
+        self._delegate = PictureTileDelegate(
+            DEFAULT_TILE_WIDTH, self._font_point_size, mark_mode="remove"
+        )
         w = build_album_viewer_ui(self, translator, self._model, self._delegate)
         self._widgets = w
         self.albums_title_label = w.albums_title_label

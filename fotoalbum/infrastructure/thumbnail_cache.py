@@ -64,6 +64,7 @@ class SqliteThumbnailCache:
         self._conn_lock = threading.Lock()
         self._write_lock = threading.Lock()
         self._connections: set[sqlite3.Connection] = set()
+        self._stop_event = threading.Event()
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         with self._write_lock:
             conn = self._get_connection()
@@ -80,6 +81,7 @@ class SqliteThumbnailCache:
             check_same_thread=False,
         )
         conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA wal_autocheckpoint=200")
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.execute("PRAGMA cache_size=-32000")
         conn.execute("PRAGMA temp_store=MEMORY")
@@ -130,17 +132,27 @@ class SqliteThumbnailCache:
         except (OSError, ValueError):
             return None
 
+    def request_stop(self) -> None:
+        """Signal in-flight workers to abort encoding and DB writes immediately."""
+        self._stop_event.set()
+
     def get_or_create_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
         """Return cached JPEG bytes, encoding into memory and storing if missing."""
+        if self._stop_event.is_set():
+            return None
         cached = self.get_cached_thumbnail_bytes(picture)
         if cached is not None:
             return cached
+        if self._stop_event.is_set():
+            return None
         data = self._encode_thumbnail(picture)
-        if data is None:
+        if data is None or self._stop_event.is_set():
             return None
         key = self._cache_key(picture)
         now = int(time.time())
         with self._write_lock:
+            if self._stop_event.is_set():
+                return None
             conn = self._get_connection()
             conn.execute(
                 "INSERT OR REPLACE INTO thumbnails (cache_key, data, updated_at) "
