@@ -45,11 +45,12 @@ heavy Windows open/close overhead. Instead:
   keyed by SHA-1 of `path|mtime_ns|size|WxH`).
 - Thumbnails are encoded straight to `io.BytesIO()` (**zero temporary files**)
   and decoded straight from BLOB bytes via `QImage.fromData(data, "JPG")`.
-- Thread-local connections allow lock-free parallel reads across all CPU cores
+- Thread-local connections allow lock-free parallel reads across worker threads
   in WAL mode while a write lock serializes `INSERT OR REPLACE` commits.
 - `AsyncThumbnailLoader` uses a **LIFO high-priority queue** (capped at 96 so
-  fast scrolling drops stale off-screen items immediately) plus a low-priority
-  background pre-warm queue across all CPU cores (**zero** UI-thread disk I/O).
+  fast scrolling drops stale off-screen items immediately) plus a throttled,
+  pausable low-priority background pre-warm queue capped within the **80% CPU
+  budget** (**zero** UI-thread disk I/O).
 - `PictureGalleryModel` keeps a bounded **LRU cache of 1,000 `QPixmap`
   objects** in RAM; `PictureTileDelegate.paint()` draws directly into the
   aspect-fitted `QRect` without per-frame `pixmap.scaled(...)` allocations.
@@ -104,7 +105,9 @@ Step 2 builds reference-only albums directly on the existing `albums` and
 - `ActiveAlbumBar`, `AlbumViewerTab`, `AlbumAddPicturesDialog`, and
   `AlbumCoordinator` connect one-click green `✓` badge toggling in the
   **Pictures** tab (`IN_ALBUM_ROLE`) with full album viewing, renaming,
-  deletion, and batch subfolder generation in the **Albums** tab.
+  deletion, batch subfolder generation, red-cross (`✕`) batch removal
+  (`Del`/`Entf`) with single-step **Undo**, and an 80%-size
+  `AlbumAddPicturesDialog` reusing `DateFilterBar` and `PicturePreviewPanel`.
 
 ## Bilingual GUI rendering
 
