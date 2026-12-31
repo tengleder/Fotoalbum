@@ -1,0 +1,121 @@
+"""Application service coordinating multi-folder sync and date-range queries."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fotoalbum.domain.errors import MissingSourceFolderError
+from fotoalbum.domain.models import (
+    AppConfig,
+    DateRange,
+    OrganizationSummary,
+    ScanPhase,
+    ScanStatus,
+)
+from fotoalbum.domain.protocols import (
+    PictureCatalog,
+    PictureScanner,
+    ProgressCallback,
+    StatusCallback,
+)
+
+from .config import DEFAULT_TEST_DATA_DIR
+
+
+class PictureLibraryService:
+    """Orchestrate scanning, incremental SQLite indexing, and catalog queries."""
+
+    def __init__(
+        self,
+        scanner: PictureScanner,
+        catalog: PictureCatalog,
+    ) -> None:
+        """Initialize the service with injected scanner and catalog ports.
+
+        Args:
+            scanner: Filesystem adapter implementing :class:`PictureScanner`.
+            catalog: Persistent catalog implementing :class:`PictureCatalog`.
+        """
+        self._scanner = scanner
+        self._catalog = catalog
+
+    def load_initial_folders(self) -> tuple[Path, ...]:
+        """Return persisted folders, falling back to the test dataset if present."""
+        saved = self._catalog.load_folders()
+        if saved:
+            return saved
+        if DEFAULT_TEST_DATA_DIR.is_dir():
+            return (DEFAULT_TEST_DATA_DIR,)
+        return ()
+
+    def sync_library(
+        self,
+        config: AppConfig,
+        *,
+        date_range: DateRange | None = None,
+        status_callback: StatusCallback | None = None,
+        progress_callback: ProgressCallback | None = None,
+    ) -> OrganizationSummary:
+        """Scan folders, update the SQLite index incrementally, and query results.
+
+        Args:
+            config: Validated folder selection and extension rules.
+            date_range: Optional inclusive date bounds applied to the result.
+            status_callback: Optional callback receiving :class:`ScanStatus`.
+            progress_callback: Optional callback receiving ``(completed, total)``.
+
+        Returns:
+            Immutable :class:`OrganizationSummary` ordered by capture date.
+
+        Raises:
+            MissingSourceFolderError: If ``config.source_dirs`` is empty.
+        """
+        if not config.source_dirs:
+            raise MissingSourceFolderError("at least one source folder is required")
+
+        if status_callback is not None:
+            status_callback(ScanStatus(phase=ScanPhase.SCANNING))
+
+        scanned = self._scanner.scan_folders(
+            config.source_dirs,
+            recursive=config.recursive,
+            allowed_extensions=config.allowed_extensions,
+        )
+        self._catalog.save_folders(config.source_dirs, recursive=config.recursive)
+
+        if status_callback is not None:
+            status_callback(ScanStatus(phase=ScanPhase.INDEXING))
+
+        self._catalog.sync_scanned_files(
+            scanned,
+            progress_callback=progress_callback,
+        )
+        summary = self.query_library(date_range=date_range)
+
+        if status_callback is not None:
+            status_callback(
+                ScanStatus(
+                    phase=ScanPhase.COMPLETED,
+                    picture_count=summary.picture_count,
+                )
+            )
+        return summary
+
+    def query_library(
+        self,
+        date_range: DateRange | None = None,
+    ) -> OrganizationSummary:
+        """Query the persisted catalog instantly without rescanning disk."""
+        folders = self._catalog.load_folders()
+        pictures = self._catalog.query_pictures(date_range)
+        earliest, latest = self._catalog.get_date_bounds()
+        total_catalog_count = self._catalog.count_pictures()
+        total_bytes = sum(item.file_size_bytes for item in pictures)
+        return OrganizationSummary(
+            source_dirs=folders,
+            pictures=pictures,
+            total_bytes=total_bytes,
+            earliest_date=earliest,
+            latest_date=latest,
+            total_catalog_count=total_catalog_count,
+        )

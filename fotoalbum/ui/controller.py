@@ -1,0 +1,162 @@
+"""Qt controller mediating between :class:`MainWindow` and library services."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Signal
+
+from fotoalbum.application.library_service import PictureLibraryService
+from fotoalbum.domain.errors import (
+    InvalidDateRangeError,
+    MissingSourceFolderError,
+    SourceFolderNotFoundError,
+    SourcePathNotDirectoryError,
+)
+from fotoalbum.domain.models import (
+    AppConfig,
+    DateRange,
+    OrganizationSummary,
+    ScanPhase,
+    ScanStatus,
+)
+from fotoalbum.domain.protocols import ProgressCallback, StatusCallback
+
+from .worker import TaskWorker
+
+
+def _map_status_to_key(status: object) -> tuple[str, dict[str, object]]:
+    if isinstance(status, ScanStatus):
+        if status.phase is ScanPhase.SCANNING:
+            return ("status.scanning", {})
+        if status.phase is ScanPhase.INDEXING:
+            return ("status.indexing", {})
+        if status.phase is ScanPhase.COMPLETED:
+            return ("status.found", {"count": status.picture_count})
+    return ("status.ready", {})
+
+
+def _map_error_to_key(error: object) -> str:
+    if isinstance(error, MissingSourceFolderError):
+        return "error.missing_folder"
+    if isinstance(error, InvalidDateRangeError):
+        return "error.invalid_date_range"
+    if isinstance(error, SourceFolderNotFoundError):
+        return "error.folder_not_found"
+    if isinstance(error, SourcePathNotDirectoryError):
+        return "error.not_a_folder"
+    return "error.unexpected"
+
+
+class LibraryController(QObject):
+    """Manage background library sync and instant SQLite date-range queries."""
+
+    busy_changed = Signal(bool)
+    status_changed = Signal(str, object)
+    progress_changed = Signal(int, int)
+    library_updated = Signal(object)
+    operation_failed = Signal(str)
+
+    def __init__(
+        self,
+        service: PictureLibraryService,
+        parent: QObject | None = None,
+    ) -> None:
+        """Initialize the controller with an injected library service."""
+        super().__init__(parent)
+        self._service = service
+        self._worker: TaskWorker | None = None
+
+    @property
+    def is_busy(self) -> bool:
+        """Return ``True`` while a background sync worker is running."""
+        return self._worker is not None and self._worker.isRunning()
+
+    def load_initial_folders(self) -> tuple[Path, ...]:
+        """Return saved folders or the read-only test dataset path if available."""
+        return self._service.load_initial_folders()
+
+    def load_cached_library(self) -> OrganizationSummary:
+        """Load previously indexed pictures immediately without scanning disk."""
+        summary = self._service.query_library()
+        if summary.picture_count > 0:
+            self.library_updated.emit(summary)
+            self.status_changed.emit("status.found", {"count": summary.picture_count})
+        return summary
+
+    def start_sync(
+        self,
+        config: AppConfig,
+        *,
+        date_range: DateRange | None = None,
+    ) -> bool:
+        """Scan folders and update the SQLite catalog on a background thread."""
+        if self.is_busy:
+            self.status_changed.emit("status.busy", {})
+            return False
+        if not config.source_dirs:
+            self.status_changed.emit("status.choose_folder", {})
+            return False
+
+        def run_task(
+            status_callback: StatusCallback,
+            progress_callback: ProgressCallback,
+        ) -> OrganizationSummary:
+            return self._service.sync_library(
+                config,
+                date_range=date_range,
+                status_callback=status_callback,
+                progress_callback=progress_callback,
+            )
+
+        worker = TaskWorker(run_task)
+        self._worker = worker
+        worker.status_changed.connect(self._handle_status)
+        worker.progress_changed.connect(self.progress_changed.emit)
+        worker.succeeded.connect(self._handle_succeeded)
+        worker.failed.connect(self._handle_failed)
+        worker.finished.connect(self._handle_finished)
+
+        self.busy_changed.emit(True)
+        worker.start()
+        return True
+
+    def apply_date_filter(self, bounds: tuple[date, date] | None) -> bool:
+        """Query the SQLite catalog instantly for the selected date range."""
+        try:
+            date_range = (
+                DateRange(start=bounds[0], end=bounds[1])
+                if bounds is not None
+                else None
+            )
+        except InvalidDateRangeError as error:
+            self.operation_failed.emit(_map_error_to_key(error))
+            return False
+
+        summary = self._service.query_library(date_range=date_range)
+        self.library_updated.emit(summary)
+        key = "status.filtered" if date_range is not None else "status.found"
+        self.status_changed.emit(key, {"count": summary.picture_count})
+        return True
+
+    def wait_for_idle(self, timeout_ms: int = 5000) -> bool:
+        """Wait for any active background worker thread to complete."""
+        return True if self._worker is None else self._worker.wait(timeout_ms)
+
+    def _handle_status(self, status: object) -> None:
+        key, params = _map_status_to_key(status)
+        self.status_changed.emit(key, params)
+
+    def _handle_succeeded(self, result: object) -> None:
+        self.library_updated.emit(result)
+
+    def _handle_failed(self, error: object) -> None:
+        self.operation_failed.emit(_map_error_to_key(error))
+
+    def _handle_finished(self) -> None:
+        worker = self._worker
+        self._worker = None
+        if worker is not None:
+            worker.deleteLater()
+        self.busy_changed.emit(False)

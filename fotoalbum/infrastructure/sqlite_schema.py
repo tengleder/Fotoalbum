@@ -1,0 +1,37 @@
+"""SQLite schema DDL for the picture catalog and Step 2 album tables."""
+
+from __future__ import annotations
+
+SCHEMA_SQL: str = """
+CREATE TABLE IF NOT EXISTS source_folders (
+    path TEXT PRIMARY KEY,
+    recursive INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS pictures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    path TEXT NOT NULL UNIQUE,
+    file_name TEXT NOT NULL,
+    file_size_bytes INTEGER NOT NULL,
+    mtime_ns INTEGER NOT NULL,
+    taken_at TEXT NOT NULL,
+    date_source TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pictures_taken_at
+    ON pictures (taken_at, path);
+CREATE TABLE IF NOT EXISTS albums (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS album_pictures (
+    album_id INTEGER NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
+    picture_id INTEGER NOT NULL REFERENCES pictures(id) ON DELETE CASCADE,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (album_id, picture_id)
+);
+CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+"""
+"""Idempotent DDL script initializing catalog and album reference tables."""

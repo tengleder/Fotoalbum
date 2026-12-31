@@ -1,0 +1,185 @@
+"""SQLite picture catalog with incremental sync and Step 2 album schema."""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import date, datetime
+from pathlib import Path
+
+from fotoalbum.domain.models import DateRange, DateSource, PictureItem
+from fotoalbum.domain.protocols import ProgressCallback, ScannedFile
+
+from .exif_reader import resolve_dates_in_parallel
+from .sqlite_schema import SCHEMA_SQL
+
+
+class SqlitePictureCatalog:
+    """Persist indexed picture metadata and folder selections in SQLite WAL."""
+
+    def __init__(self, db_path: Path, *, max_workers: int | None = None) -> None:
+        """Create or open the SQLite catalog database at ``db_path``."""
+        self._db_path = db_path
+        self._max_workers = max_workers
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._connection() as conn:
+            conn.executescript(SCHEMA_SQL)
+
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        """Open a WAL connection, commit on success, and always close it."""
+        conn = sqlite3.connect(self._db_path, timeout=30.0)
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA foreign_keys=ON")
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def load_folders(self) -> tuple[Path, ...]:
+        """Return persisted source folders in insertion order."""
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT path FROM source_folders ORDER BY rowid ASC"
+            ).fetchall()
+        return tuple(Path(str(row[0])) for row in rows)
+
+    def save_folders(
+        self,
+        folders: tuple[Path, ...],
+        *,
+        recursive: bool = True,
+    ) -> None:
+        """Replace stored source folders inside a single transaction."""
+        flag = 1 if recursive else 0
+        with self._connection() as conn:
+            conn.execute("DELETE FROM source_folders")
+            conn.executemany(
+                "INSERT INTO source_folders (path, recursive) VALUES (?, ?)",
+                [(str(folder), flag) for folder in folders],
+            )
+
+    def sync_scanned_files(
+        self,
+        scanned: tuple[ScannedFile, ...],
+        *,
+        progress_callback: ProgressCallback | None = None,
+    ) -> int:
+        """Incrementally index new/changed files across all CPU cores."""
+        with self._connection() as conn:
+            existing: dict[str, tuple[int, int]] = {
+                str(row[0]): (int(row[1]), int(row[2]))
+                for row in conn.execute(
+                    "SELECT path, mtime_ns, file_size_bytes FROM pictures"
+                ).fetchall()
+            }
+
+            scanned_paths = {str(item.path) for item in scanned}
+            to_index = tuple(
+                item
+                for item in scanned
+                if existing.get(str(item.path)) != (item.mtime_ns, item.file_size_bytes)
+            )
+            removed = [(path,) for path in existing if path not in scanned_paths]
+
+            resolved = resolve_dates_in_parallel(
+                to_index,
+                max_workers=self._max_workers,
+                progress_callback=progress_callback,
+            )
+            rows_to_upsert = [
+                (
+                    str(item.path),
+                    item.path.name,
+                    item.file_size_bytes,
+                    item.mtime_ns,
+                    taken_at.isoformat(),
+                    source.value,
+                )
+                for item, taken_at, source in resolved
+            ]
+
+            if rows_to_upsert:
+                conn.executemany(
+                    """
+                    INSERT INTO pictures (
+                        path, file_name, file_size_bytes, mtime_ns,
+                        taken_at, date_source
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(path) DO UPDATE SET
+                        file_name = excluded.file_name,
+                        file_size_bytes = excluded.file_size_bytes,
+                        mtime_ns = excluded.mtime_ns,
+                        taken_at = excluded.taken_at,
+                        date_source = excluded.date_source
+                    """,
+                    rows_to_upsert,
+                )
+            if removed:
+                conn.executemany("DELETE FROM pictures WHERE path = ?", removed)
+
+            if not to_index and progress_callback is not None:
+                progress_callback(len(scanned), len(scanned))
+
+        return len(rows_to_upsert)
+
+    def query_pictures(
+        self,
+        date_range: DateRange | None = None,
+    ) -> tuple[PictureItem, ...]:
+        """Return pictures sorted chronologically, optionally date-filtered."""
+        clauses: list[str] = []
+        params: list[str] = []
+        if date_range is not None:
+            if date_range.start is not None:
+                clauses.append("taken_at >= ?")
+                params.append(f"{date_range.start.isoformat()}T00:00:00")
+            if date_range.end is not None:
+                clauses.append("taken_at <= ?")
+                params.append(f"{date_range.end.isoformat()}T23:59:59.999999")
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        sql = (
+            "SELECT id, path, file_name, file_size_bytes, mtime_ns, "
+            f"taken_at, date_source FROM pictures {where_sql} "
+            "ORDER BY taken_at DESC, path DESC"
+        )
+        with self._connection() as conn:
+            rows = conn.execute(sql, params).fetchall()
+
+        return tuple(
+            PictureItem(
+                picture_id=int(row[0]),
+                path=Path(str(row[1])),
+                file_name=str(row[2]),
+                file_size_bytes=int(row[3]),
+                mtime_ns=int(row[4]),
+                taken_at=datetime.fromisoformat(str(row[5])),
+                date_source=DateSource(str(row[6])),
+            )
+            for row in rows
+        )
+
+    def get_date_bounds(self) -> tuple[date | None, date | None]:
+        """Return ``(earliest_date, latest_date)`` across all indexed pictures."""
+        with self._connection() as conn:
+            row = conn.execute(
+                "SELECT MIN(taken_at), MAX(taken_at) FROM pictures"
+            ).fetchone()
+        if row is None or row[0] is None or row[1] is None:
+            return (None, None)
+        return (
+            datetime.fromisoformat(str(row[0])).date(),
+            datetime.fromisoformat(str(row[1])).date(),
+        )
+
+    def count_pictures(self) -> int:
+        """Return total indexed pictures across the whole catalog."""
+        with self._connection() as conn:
+            row = conn.execute("SELECT COUNT(*) FROM pictures").fetchone()
+        return int(row[0]) if row is not None else 0

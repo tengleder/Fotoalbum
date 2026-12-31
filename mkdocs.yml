@@ -1,0 +1,30 @@
+site_name: Fotoalbum
+site_description: Architecture, developer, user, and API documentation for Fotoalbum
+site_dir: site
+docs_dir: docs
+hooks:
+  - docs/hooks/generate_gui_screenshots.py
+
+theme:
+  name: readthedocs
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths:
+            - .
+          options:
+            docstring_style: google
+            members_order: source
+            show_root_heading: true
+            show_signature_annotations: true
+            show_source: false
+
+nav:
+  - Overview: index.md
+  - Benutzerhilfe (User guide): guide.md
+  - Architecture: architecture.md
+  - Development: development.md
+  - API reference: api.md

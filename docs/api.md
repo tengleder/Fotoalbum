@@ -1,0 +1,82 @@
+# API reference
+
+Generated automatically from inline type annotations and Google-style
+docstrings.
+
+## Composition root
+
+::: main
+
+## Domain layer
+
+::: fotoalbum.domain.models
+
+::: fotoalbum.domain.errors
+
+::: fotoalbum.domain.timeline
+
+::: fotoalbum.domain.protocols
+
+## Application layer
+
+::: fotoalbum.application.config
+
+::: fotoalbum.application.library_service
+
+## Infrastructure layer
+
+::: fotoalbum.infrastructure.concurrency
+
+::: fotoalbum.infrastructure.exif_reader
+
+::: fotoalbum.infrastructure.filesystem_scanner
+
+::: fotoalbum.infrastructure.sqlite_schema
+
+::: fotoalbum.infrastructure.sqlite_catalog
+
+::: fotoalbum.infrastructure.sqlite_settings
+
+::: fotoalbum.infrastructure.thumbnail_cache
+
+## Desktop UI layer
+
+::: fotoalbum.ui.i18n
+
+::: fotoalbum.ui.styles
+
+::: fotoalbum.ui.view_state
+
+::: fotoalbum.ui.help_dialog
+
+::: fotoalbum.ui.full_image_loader
+
+::: fotoalbum.ui.thumbnail_loader
+
+::: fotoalbum.ui.gallery_model
+
+::: fotoalbum.ui.gallery_delegate
+
+::: fotoalbum.ui.gallery_view_factory
+
+::: fotoalbum.ui.timeline_painter
+
+::: fotoalbum.ui.timeline_scrollbar
+
+::: fotoalbum.ui.preview_toolbar
+
+::: fotoalbum.ui.preview_panel
+
+::: fotoalbum.ui.folder_bar
+
+::: fotoalbum.ui.date_filter_bar
+
+::: fotoalbum.ui.settings_tab
+
+::: fotoalbum.ui.controller
+
+::: fotoalbum.ui.worker
+
+::: fotoalbum.ui.main_window_layout
+
+::: fotoalbum.ui.main_window

@@ -1,0 +1,73 @@
+# Fotoalbum
+
+Desktop Qt 6 (`PySide6`) application for browsing and organizing large picture
+collections (engineered for **up to 45,000 images**). Built with strict layered
+separation of concerns, small single-responsibility modules (`<= 200` lines),
+multi-core EXIF & thumbnail processing, SQLite WAL indexing, persistent disk
+thumbnails, bilingual Android-style JSON localization, and MkDocs docs.
+
+## Step 1 features implemented
+
+- Tabbed layout with **Pictures** (`Bilder`) and **Settings** (`Einstellungen`)
+  tabs, including persisted **language** and **font size (10–16 pt)**.
+- Multi-folder selection (**Add folder...**, **Remove folder**, subfolder toggle).
+- Incremental **SQLite WAL catalog** (`data/catalog.sqlite3`, gitignored) sorted
+  **latest-first** (`taken_at DESC`) with `app_settings` and Step 2 album
+  tables (`albums`, `album_pictures`).
+- Fast **64 KB JPEG APP1 EXIF capture-date reader** with parallel multi-core
+  indexing across all available CPU cores (`os.cpu_count()`).
+- Lazy persistent **320×240 JPEG thumbnail cache** (`data/thumbnails/`,
+  EXIF-transposed, atomic writes) plus multi-core `QThreadPool` loader and
+  batch pre-warmer.
+- Sizable **4:3 preview grid** plus **Full window** (`Vollbild`) sharp preview
+  toggle (`QListView` + `QAbstractListModel` + `QStyledItemDelegate`) with
+  filename and capture date underneath each image.
+- Interactive vertical **Year & Month timeline rail** starting with the newest
+  images and featuring a **fat red horizontal marker line with current date**.
+- Inclusive **start/end date filter** querying SQLite instantly and showing the
+  **selected picture count** (`Selected: X of Y pictures`).
+- Step 2 readiness via `PictureItem.picture_id` and
+  `PicturePreviewPanel.picture_clicked`.
+
+## Language policy
+
+- **Technical documentation**: strictly **English**.
+- **User interface & help** ([docs/guide.md](docs/guide.md) and in-app Help):
+  **simple, polite German** for elderly users with no IT knowledge.
+- **Bilingual GUI**: separate JSON dictionaries (`fotoalbum/ui/locales/de.json`
+  and `en.json`) with live switching in the top-right corner.
+
+## Quick start
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe main.py --lang en
+.\.venv\Scripts\python.exe main.py --version
+```
+
+## Setup
+
+```powershell
+& "C:\Users\englt\AppData\Local\Python\pythoncore-3.14-64\python.exe" -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install --retries 0 -r requirements-dev.txt -r requirements-docs.txt
+```
+
+## Quality checks & tests
+
+```powershell
+.\.venv\Scripts\python.exe -m compileall -q main.py fotoalbum tests docs/hooks
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m mypy
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m mkdocs build --strict
+```
+
+Note: `E:\RENATE_BILDER` is used strictly read-only for local verification and
+benchmarks. Automated tests use isolated temporary directories and stubs.
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md).

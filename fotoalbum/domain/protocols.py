@@ -1,0 +1,114 @@
+"""Abstract protocols and callback aliases shared across layers."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import Protocol
+
+from .models import DEFAULT_IMAGE_EXTENSIONS, DateRange, PictureItem, ScanStatus
+
+ProgressCallback = Callable[[int, int], None]
+"""Callback receiving ``(completed, total)`` item counts during long operations."""
+
+StatusCallback = Callable[[ScanStatus], None]
+"""Callback receiving structured, language-agnostic :class:`ScanStatus` updates."""
+
+
+@dataclass(frozen=True, slots=True)
+class ScannedFile:
+    """Lightweight filesystem record collected before EXIF indexing."""
+
+    path: Path
+    file_size_bytes: int
+    mtime_ns: int
+
+
+class PictureScanner(Protocol):
+    """Port for discovering picture files from one or more storage folders."""
+
+    def scan_folders(
+        self,
+        root_dirs: tuple[Path, ...],
+        *,
+        recursive: bool = True,
+        allowed_extensions: frozenset[str] = DEFAULT_IMAGE_EXTENSIONS,
+        progress_callback: ProgressCallback | None = None,
+    ) -> tuple[ScannedFile, ...]:
+        """Return deduplicated picture files across ``root_dirs``."""
+        ...
+
+
+class PictureCatalog(Protocol):
+    """Port for persistent indexing, querying, and Step 2 album references."""
+
+    def load_folders(self) -> tuple[Path, ...]:
+        """Return persisted source folders in display order."""
+        ...
+
+    def save_folders(
+        self,
+        folders: tuple[Path, ...],
+        *,
+        recursive: bool = True,
+    ) -> None:
+        """Persist the active source folder configuration."""
+        ...
+
+    def sync_scanned_files(
+        self,
+        scanned: tuple[ScannedFile, ...],
+        *,
+        progress_callback: ProgressCallback | None = None,
+    ) -> int:
+        """Incrementally index new/changed files and prune removed paths."""
+        ...
+
+    def query_pictures(
+        self,
+        date_range: DateRange | None = None,
+    ) -> tuple[PictureItem, ...]:
+        """Return indexed pictures sorted chronologically, optionally filtered."""
+        ...
+
+    def get_date_bounds(self) -> tuple[date | None, date | None]:
+        """Return ``(earliest_date, latest_date)`` across the entire catalog."""
+        ...
+
+    def count_pictures(self) -> int:
+        """Return the total number of indexed pictures ignoring filters."""
+        ...
+
+
+class SettingsStore(Protocol):
+    """Port for persisting lightweight user-interface preferences."""
+
+    def load_font_size(self) -> int | None:
+        """Return saved UI font point size, or ``None`` if unset."""
+        ...
+
+    def save_font_size(self, point_size: int) -> None:
+        """Persist the selected UI font point size."""
+        ...
+
+    def load_language(self) -> str | None:
+        """Return saved language code, or ``None`` if unset."""
+        ...
+
+    def save_language(self, language: str) -> None:
+        """Persist the selected language code."""
+        ...
+
+
+class ThumbnailProvider(Protocol):
+    """Port for reading and lazily generating cached preview images."""
+
+    def get_cached_thumbnail_path(self, picture: PictureItem) -> Path | None:
+        """Return an existing cached thumbnail path without generating one."""
+        ...
+
+    def get_or_create_thumbnail(self, picture: PictureItem) -> Path | None:
+        """Return the cached thumbnail path, creating it if missing."""
+        ...
