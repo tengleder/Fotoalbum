@@ -1,4 +1,4 @@
-"""Toolbar controlling 4:3 picture size, full-window toggle, and item count."""
+"""Toolbar controlling 4:3 picture size, full-window viewer, and item count."""
 
 from __future__ import annotations
 
@@ -16,14 +16,14 @@ class PreviewToolbar(QWidget):
     """Provide Smaller/Slider/Larger/Full-window picture size controls."""
 
     tile_width_changed = Signal(int)
-    full_window_toggled = Signal(bool)
+    full_window_requested = Signal()
 
     def __init__(
         self,
         translator: Translator,
         parent: QWidget | None = None,
     ) -> None:
-        """Initialize zoom buttons, slider, full-window toggle, and count."""
+        """Initialize zoom buttons, slider, full-window button, and count."""
         super().__init__(parent)
         self.size_label: QLabel = QLabel()
         self.smaller_button: QPushButton = QPushButton()
@@ -35,13 +35,12 @@ class PreviewToolbar(QWidget):
         self.larger_button: QPushButton = QPushButton()
         self.larger_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
         self.full_window_button: QPushButton = QPushButton()
-        self.full_window_button.setCheckable(True)
         self.full_window_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
         self.count_label: QLabel = QLabel()
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(8)
+        layout.setSpacing(10)
         layout.addWidget(self.size_label)
         layout.addWidget(self.smaller_button)
         layout.addWidget(self.size_slider)
@@ -52,19 +51,12 @@ class PreviewToolbar(QWidget):
 
         self.smaller_button.clicked.connect(lambda: self._step_slider(-_SIZE_STEP))
         self.larger_button.clicked.connect(lambda: self._step_slider(_SIZE_STEP))
-        self.size_slider.valueChanged.connect(self._on_slider_changed)
-        self.full_window_button.toggled.connect(self.full_window_toggled.emit)
+        self.size_slider.valueChanged.connect(self.tile_width_changed.emit)
+        self.full_window_button.clicked.connect(self.full_window_requested.emit)
         self.retranslate_ui(translator)
 
     def _step_slider(self, delta: int) -> None:
-        if self.full_window_button.isChecked():
-            self.full_window_button.setChecked(False)
         self.size_slider.setValue(self.size_slider.value() + delta)
-
-    def _on_slider_changed(self, value: int) -> None:
-        if self.full_window_button.isChecked():
-            self.full_window_button.setChecked(False)
-        self.tile_width_changed.emit(value)
 
     def set_count_text(self, text: str) -> None:
         """Update the right-aligned picture count label."""

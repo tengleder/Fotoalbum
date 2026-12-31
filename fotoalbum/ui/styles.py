@@ -12,25 +12,34 @@ RED_MARKER_COLOR: str = "#dc2626"
 
 PRIMARY_BUTTON_STYLE: str = (
     "QPushButton { background-color: #2b6cb0; color: white; "
-    "border: 1px solid #2c5282; border-radius: 4px; padding: 6px 16px; "
-    "font-weight: bold; }"
+    "border: 1px solid #2c5282; border-radius: 4px; padding: 8px 24px; "
+    "min-width: 136px; font-weight: bold; }"
     "QPushButton:hover { background-color: #3182ce; }"
     "QPushButton:pressed { background-color: #2c5282; }"
     "QPushButton:disabled { background-color: #a0aec0; border-color: #a0aec0; }"
 )
 
 SECONDARY_BUTTON_STYLE: str = (
-    "QPushButton { padding: 5px 12px; border: 1px solid #cbd5e0; "
-    "border-radius: 4px; background-color: #ffffff; }"
+    "QPushButton { padding: 7px 20px; min-width: 112px; "
+    "border: 1px solid #cbd5e0; border-radius: 4px; background-color: #ffffff; }"
     "QPushButton:hover { background-color: #edf2f7; }"
     "QPushButton:checked { background-color: #2b6cb0; color: white; "
     "border-color: #2c5282; font-weight: bold; }"
     "QPushButton:disabled { color: #a0aec0; background-color: #f7fafc; }"
 )
 
+BACK_BUTTON_STYLE: str = (
+    "QPushButton { background-color: #2b6cb0; color: white; "
+    "border: 1px solid #2c5282; border-radius: 4px; padding: 8px 24px; "
+    "min-width: 210px; font-weight: bold; }"
+    "QPushButton:hover { background-color: #3182ce; }"
+    "QPushButton:pressed { background-color: #2c5282; }"
+)
+
 QUIT_BUTTON_STYLE: str = (
     "QPushButton { background-color: #4a5568; color: white; "
-    "border: 1px solid #718096; border-radius: 4px; padding: 6px 16px; }"
+    "border: 1px solid #718096; border-radius: 4px; padding: 8px 24px; "
+    "min-width: 116px; }"
     "QPushButton:hover { background-color: #5a667a; }"
     "QPushButton:pressed { background-color: #3c4658; }"
 )

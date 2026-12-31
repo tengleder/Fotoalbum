@@ -7,56 +7,54 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Upcoming Step 2 work (album creator and viewer) will be listed here.
 
-## [0.1.0] - 2026-12-31
+## [0.2.0] - 2026-12-31
 
 ### Added
 
-- Initialized Git repository on `main`, `.gitignore` (ignoring `.venv/`,
-  `data/`, `site/`, and caches), Python 3.14 `.venv`, split requirements files
-  (`requirements.txt`, `requirements-dev.txt`, `requirements-docs.txt`), and
-  `pyproject.toml` configuring Ruff, Mypy (`strict = true`), and Pytest.
-- Built layered, modular `fotoalbum/` package (every production module
-  `<= 200` lines, enforced via AST tests):
-  - `fotoalbum.domain`: `AppConfig`, `DateRange`, `DateSource`, `PictureItem`,
-    `OrganizationSummary`, `ScanPhase`, `ScanStatus`, domain errors,
-    `TimelineTick` / `build_timeline_ticks()` / `date_at_fraction()`, and
-    protocol ports (`PictureScanner`, `PictureCatalog`, `ThumbnailProvider`,
-    `SettingsStore`).
-  - `fotoalbum.application`: `DEFAULT_TEST_DATA_DIR`, `DEFAULT_DATA_DIR`,
-    `DEFAULT_CONFIG`, `build_config()`, and `PictureLibraryService` with
-    `total_catalog_count` reporting.
-  - `fotoalbum.infrastructure`: CPU-core auto-detection (`concurrency.py`),
-    fast parallel 64 KB JPEG APP1 EXIF date reader (`exif_reader.py`),
-    `os.scandir` multi-folder scanner (`filesystem_scanner.py`), SQLite WAL
-    catalog sorted latest-first with Step-2-ready `albums` / `album_pictures`
-    tables (`sqlite_schema.py`, `sqlite_catalog.py`), UI settings persistence
-    (`sqlite_settings.py`), and sharded atomic `320×240` disk thumbnail cache
-    with multi-core pre-warming (`thumbnail_cache.py`).
-  - `fotoalbum.ui`: tabbed **Pictures** (`Bilder`) and **Settings**
-    (`Einstellungen`) layout, folder selector, live **10–16 pt font-size**
-    selector (persisted in SQLite), **Full window** (`Vollbild`) sharp preview
-    toggle (`full_image_loader.py`), sizable 4:3 card delegate & virtualized
-    `QListView` (`gallery_model.py`, `gallery_delegate.py`,
-    `gallery_view_factory.py`), multi-core `AsyncThumbnailLoader`,
-    interactive latest-first Year/Month timeline rail with a **fat red marker
-    line and current-date pill** (`timeline_painter.py`,
-    `timeline_scrollbar.py`), inclusive date-range filter with **selected image
-    count** (`date_filter_bar.py`), Step-2 `picture_clicked` signal, plain-language
-    Help dialog, and Android-style bilingual dictionaries (`de.json`, `en.json`).
-  - `main.py`: composition root and CLI entry point supporting `--version` and
-    `--lang {de,en}`.
-- Added focused automated test suite covering domain models, timeline math,
-  EXIF reading, multi-folder scanning, SQLite latest-first catalog & settings
-  persistence, thumbnail cache, gallery model/delegate, multi-core loader,
-  controller, worker throttling, view state, main window tabs/controls, i18n
-  parity, and 4-layer AST + 200-line module-size boundaries.
-- Added MkDocs + `mkdocstrings` documentation (English technical docs; simple
-  German user help in `docs/guide.md` for elderly users) and an automated
-  pre-build hook capturing live German, Settings, and English screenshots.
+- Replaced loose NTFS thumbnail files with a single packed **SQLite WAL BLOB
+  thumbnail cache** (`data/thumbnails.sqlite3`, `SqliteThumbnailCache`),
+  encoding previews in memory via `io.BytesIO()` and decoding straight from BLOB
+  bytes via `QImage.fromData()` with thread-local WAL connections and clean
+  shutdown.
+- Added dedicated `SinglePictureView` (`single_picture_view.py`,
+  `single_picture_layout.py`) loading crisp, HiDPI-scaled **original pictures**
+  asynchronously (`AsyncOriginalLoader`) with adjacent-photo prefetching,
+  **← Back to overview** (`← Zurück zur Übersicht`), **← Previous**,
+  **Next →** buttons, and `Left`/`Right`/`Esc` keyboard shortcuts.
+
+### Changed
+
+- Made all buttons noticeably wider and easier to click (`styles.py`), plus a
+  prominent `BACK_BUTTON_STYLE`.
+- Upgraded scrolling and thumbnail loading performance:
+  - Shrink-before-rotate (`BILINEAR` thumbnail before EXIF transpose) in
+    `SqliteThumbnailCache`.
+  - LIFO capped (96-item) high-priority queue + low-priority background
+    pre-warm queue in `AsyncThumbnailLoader`, decoding `QImage` on worker
+    threads so the Qt UI thread performs **zero** disk I/O or JPEG decoding.
+  - Raised in-memory `QPixmap` LRU cache from 600 to 1,000 items.
+  - Removed per-frame `pixmap.scaled(...)` heap allocations inside
+    `PictureTileDelegate.paint()` via `fit_rect()`.
+  - Added 60 ms scroll-settle viewport prefetching in `PicturePreviewPanel`.
+- Replaced missing triangle glyphs (`◀`/`▶`) with `←`/`→` arrows in `de.json`
+  and `en.json`.
 
 ### Validation
 
 - `ruff check .` and `ruff format --check .` pass with 0 errors.
-- `mypy` (`strict = true`) passes with 0 issues across 39 source files.
-- All 42 tests pass under both `unittest` and `pytest`.
-- `mkdocs build --strict` completes cleanly.
+- `mypy` (`strict = true`) passes with 0 issues across 41 source files.
+- All 42 tests pass under both `unittest` and `pytest` (including 4-layer AST
+  rules and the 200-line ceiling per production module).
+- `mkdocs build --strict` completes cleanly with updated screenshots.
+
+## [0.1.0] - 2026-12-31
+
+### Added
+
+- Initialized Git repository on `main`, `.gitignore`, Python 3.14 `.venv`,
+  split requirements files, and `pyproject.toml` (Ruff, Mypy strict, Pytest).
+- Built layered, modular Step 1 picture browser (`domain`, `application`,
+  `infrastructure`, `ui`, `main.py`) with multi-folder scanning, latest-first
+  SQLite WAL catalog, multi-core EXIF parsing, Settings tab, live 10–16 pt font
+  sizing, Full window toggle, fat red current-date timeline marker, date-range
+  filtering with selected counts, and bilingual Android-style JSON dictionaries.

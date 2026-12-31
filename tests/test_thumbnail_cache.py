@@ -1,7 +1,8 @@
-"""Tests for persistent disk thumbnail cache and multi-core pre-warming."""
+"""Tests for packed SQLite WAL BLOB thumbnail cache and multi-core pre-warming."""
 
 from __future__ import annotations
 
+import io
 import tempfile
 import unittest
 from datetime import datetime
@@ -11,7 +12,7 @@ from PIL import Image
 
 from fotoalbum.domain.models import PictureItem
 from fotoalbum.infrastructure.concurrency import detect_worker_count
-from fotoalbum.infrastructure.thumbnail_cache import DiskThumbnailCache
+from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 
 
 def _make_picture(path: Path) -> PictureItem:
@@ -30,30 +31,47 @@ class ThumbnailCacheTests(unittest.TestCase):
         self.assertGreaterEqual(detect_worker_count(), 1)
         self.assertEqual(detect_worker_count(3), 3)
 
-    def test_fits_landscape_and_portrait_within_4_by_3_and_caches(self) -> None:
+    def test_stores_blobs_in_single_sqlite_file_without_loose_jpegs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            cache_dir = root / "cache"
+            cache_dir.mkdir()
             land_path = root / "land.jpg"
             port_path = root / "port.jpg"
+            rot_path = root / "rotated.jpg"
             Image.new("RGB", (800, 400), (40, 120, 200)).save(land_path, "JPEG")
             Image.new("RGB", (400, 800), (200, 80, 40)).save(port_path, "JPEG")
 
-            cache = DiskThumbnailCache(root / "cache", max_width=320, max_height=240)
-            land = _make_picture(land_path)
-            port = _make_picture(port_path)
+            rotated = Image.new("RGB", (800, 400), (10, 160, 80))
+            exif = rotated.getexif()
+            exif[0x0112] = 6
+            rotated.save(rot_path, "JPEG", exif=exif.tobytes())
 
-            self.assertIsNone(cache.get_cached_thumbnail_path(land))
-            land_thumb = cache.get_or_create_thumbnail(land)
-            port_thumb = cache.get_or_create_thumbnail(port)
-            self.assertIsNotNone(land_thumb)
-            self.assertIsNotNone(port_thumb)
-            assert land_thumb is not None and port_thumb is not None
+            db_path = cache_dir / "thumbnails.sqlite3"
+            cache = SqliteThumbnailCache(db_path, max_width=320, max_height=240)
+            try:
+                land = _make_picture(land_path)
+                port = _make_picture(port_path)
+                rot = _make_picture(rot_path)
 
-            self.assertEqual(cache.get_cached_thumbnail_path(land), land_thumb)
-            with Image.open(land_thumb) as img:
-                self.assertEqual(img.size, (320, 160))
-            with Image.open(port_thumb) as img:
-                self.assertEqual(img.size, (120, 240))
+                self.assertIsNone(cache.get_cached_thumbnail_bytes(land))
+                land_bytes = cache.get_or_create_thumbnail_bytes(land)
+                port_bytes = cache.get_or_create_thumbnail_bytes(port)
+                rot_bytes = cache.get_or_create_thumbnail_bytes(rot)
+                assert land_bytes and port_bytes and rot_bytes
+
+                self.assertEqual(cache.get_cached_thumbnail_bytes(land), land_bytes)
+                self.assertEqual(cache.count_cached(), 3)
+                self.assertEqual(list(cache_dir.rglob("*.jpg")), [])
+
+                with Image.open(io.BytesIO(land_bytes)) as img:
+                    self.assertEqual(img.size, (320, 160))
+                with Image.open(io.BytesIO(port_bytes)) as img:
+                    self.assertEqual(img.size, (120, 240))
+                with Image.open(io.BytesIO(rot_bytes)) as img:
+                    self.assertLess(img.width, img.height)
+            finally:
+                cache.close()
 
     def test_prewarm_and_corrupt_image_handling(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -63,15 +81,19 @@ class ThumbnailCacheTests(unittest.TestCase):
             Image.new("RGB", (640, 480), (10, 180, 90)).save(good, "JPEG")
             bad.write_bytes(b"corrupt")
 
-            cache = DiskThumbnailCache(root / "cache")
-            progress: list[tuple[int, int]] = []
-            ready = cache.prewarm_thumbnails(
-                (_make_picture(good), _make_picture(bad)),
-                max_workers=2,
-                progress_callback=lambda d, t: progress.append((d, t)),
-            )
-            self.assertEqual(ready, 1)
-            self.assertEqual(progress[-1], (2, 2))
+            cache = SqliteThumbnailCache(root / "thumbnails.sqlite3")
+            try:
+                progress: list[tuple[int, int]] = []
+                ready = cache.prewarm_thumbnails(
+                    (_make_picture(good), _make_picture(bad)),
+                    max_workers=2,
+                    progress_callback=lambda d, t: progress.append((d, t)),
+                )
+                self.assertEqual(ready, 1)
+                self.assertEqual(cache.count_cached(), 1)
+                self.assertEqual(progress[-1], (2, 2))
+            finally:
+                cache.close()
 
 
 if __name__ == "__main__":

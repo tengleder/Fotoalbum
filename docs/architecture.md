@@ -20,21 +20,30 @@ Step 2 album features.
 The local catalog lives under `data/catalog.sqlite3` (gitignored). Original
 user photos (such as `E:\RENATE_BILDER`) are strictly **read-only**.
 
-### 2. Why lazy persistent disk thumbnails (`320×240` JPEG)?
+### 2. Why a packed SQLite WAL BLOB thumbnail cache (`320×240` JPEG)?
 
 Decoding 45,000 full 4–5 MB JPEGs (~200 GB raw pixels) on every launch would be
-slow and exhaust RAM. Instead:
+slow and exhaust RAM — and storing 45,000 tiny loose `.jpg` files on NTFS adds
+heavy Windows open/close overhead. Instead:
 
-- `DiskThumbnailCache` generates small 4:3-bounded JPEG previews (max
-  `320×240`, quality `80`, EXIF-transposed, LANCZOS-filtered) into sharded
-  folders `data/thumbnails/<sha1[:2]>/<sha1>.jpg` (using `path|mtime_ns|size`).
-- Files are written atomically via temp file + `os.replace`, so interrupted runs
-  never leave corrupt cache entries.
-- `PictureGalleryModel` keeps only a bounded **LRU cache of 600 `QPixmap`
-  objects** in RAM and loads visible rows lazily via `AsyncThumbnailLoader`.
-- `QListView` runs in `IconMode` with `UniformItemSizes=True`,
-  `LayoutMode.Batched`, and `BatchSize=200`, keeping scrolling responsive even
-  at 45,000 items.
+- `SqliteThumbnailCache` packs all 4:3-bounded JPEG previews (max `320×240`,
+  quality `80`, **shrink-before-rotate** `BILINEAR` + EXIF orientation
+  transpose) into a **single SQLite WAL database** (`data/thumbnails.sqlite3`,
+  keyed by SHA-1 of `path|mtime_ns|size|WxH`).
+- Thumbnails are encoded straight to `io.BytesIO()` (**zero temporary files**)
+  and decoded straight from BLOB bytes via `QImage.fromData(data, "JPG")`.
+- Thread-local connections allow lock-free parallel reads across all CPU cores
+  in WAL mode while a write lock serializes `INSERT OR REPLACE` commits.
+- `AsyncThumbnailLoader` uses a **LIFO high-priority queue** (capped at 96 so
+  fast scrolling drops stale off-screen items immediately) plus a low-priority
+  background pre-warm queue across all CPU cores (**zero** UI-thread disk I/O).
+- `PictureGalleryModel` keeps a bounded **LRU cache of 1,000 `QPixmap`
+  objects** in RAM; `PictureTileDelegate.paint()` draws directly into the
+  aspect-fitted `QRect` without per-frame `pixmap.scaled(...)` allocations.
+- Selecting any picture (or clicking **Full window** / **Vollbild**) opens
+  `SinglePictureView`, decoding the crisp HiDPI **original picture**
+  asynchronously with adjacent-photo prefetching and a wide
+  **← Back to overview** (`← Zurück zur Übersicht`) button.
 
 ### 3. Multi-core CPU auto-detection
 

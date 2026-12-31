@@ -65,6 +65,10 @@ docstrings.
 
 ::: fotoalbum.ui.preview_toolbar
 
+::: fotoalbum.ui.single_picture_layout
+
+::: fotoalbum.ui.single_picture_view
+
 ::: fotoalbum.ui.preview_panel
 
 ::: fotoalbum.ui.folder_bar

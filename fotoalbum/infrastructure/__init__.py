@@ -11,13 +11,13 @@ from .exif_reader import (
 from .filesystem_scanner import FileSystemPictureScanner
 from .sqlite_catalog import SqlitePictureCatalog
 from .sqlite_settings import SqliteSettingsStore
-from .thumbnail_cache import DiskThumbnailCache
+from .thumbnail_cache import SqliteThumbnailCache
 
 __all__ = [
-    "DiskThumbnailCache",
     "FileSystemPictureScanner",
     "SqlitePictureCatalog",
     "SqliteSettingsStore",
+    "SqliteThumbnailCache",
     "detect_worker_count",
     "read_exif_datetime",
     "resolve_dates_in_parallel",

@@ -1,4 +1,4 @@
-"""Custom delegate painting sizable 4:3 or full-window picture cards."""
+"""Custom delegate painting sizable 4:3 picture cards without reallocations."""
 
 from __future__ import annotations
 
@@ -40,8 +40,18 @@ def compute_card_size(
     )
 
 
+def fit_rect(source: QSize, frame: QRect) -> QRect:
+    """Return a centered rectangle fitting ``source`` strictly inside ``frame``."""
+    if source.width() <= 0 or source.height() <= 0:
+        return frame
+    scaled = source.scaled(frame.size(), Qt.AspectRatioMode.KeepAspectRatio)
+    dx = frame.left() + (frame.width() - scaled.width()) // 2
+    dy = frame.top() + (frame.height() - scaled.height()) // 2
+    return QRect(dx, dy, scaled.width(), scaled.height())
+
+
 class PictureTileDelegate(QStyledItemDelegate):
-    """Render each picture inside a 4:3 or full-window frame with zero cropping."""
+    """Render each picture inside an exact 4:3 rectangle with zero cropping."""
 
     def __init__(
         self,
@@ -52,7 +62,6 @@ class PictureTileDelegate(QStyledItemDelegate):
         super().__init__()
         self._tile_width = max(MIN_TILE_WIDTH, min(MAX_TILE_WIDTH, tile_width))
         self._font_point_size = clamp_font_size(font_point_size)
-        self._full_viewport_size: QSize | None = None
 
     def set_tile_width(self, width: int) -> None:
         """Update the 4:3 image frame width."""
@@ -62,36 +71,12 @@ class PictureTileDelegate(QStyledItemDelegate):
         """Update caption font size (clamped to 10–16 pt)."""
         self._font_point_size = clamp_font_size(point_size)
 
-    def set_full_viewport_size(self, viewport_size: QSize | None) -> None:
-        """Switch between 4:3 grid cards and full-preview-window cards."""
-        self._full_viewport_size = viewport_size
-
-    def image_frame_size(self) -> QSize:
-        """Return the inner image drawing box size for the active mode."""
-        if self._full_viewport_size is not None:
-            caption_h = compute_caption_height(self._font_point_size)
-            width = max(120, self._full_viewport_size.width() - _PADDING * 2 - 12)
-            height = max(
-                90,
-                self._full_viewport_size.height()
-                - caption_h
-                - _PADDING * 2
-                - _IMAGE_GAP
-                - 12,
-            )
-            return QSize(width, height)
-        return QSize(self._tile_width, compute_image_height(self._tile_width))
-
     def sizeHint(
         self,
         option: QStyleOptionViewItem,
         index: QModelIndex | QPersistentModelIndex,
     ) -> QSize:
-        """Return uniform card dimensions for fast batched layout."""
-        if self._full_viewport_size is not None:
-            width = max(140, self._full_viewport_size.width() - 8)
-            height = max(140, self._full_viewport_size.height() - 8)
-            return QSize(width, height)
+        """Return uniform 4:3 card dimensions for fast batched layout."""
         return compute_card_size(self._tile_width, self._font_point_size)
 
     def paint(
@@ -114,25 +99,19 @@ class PictureTileDelegate(QStyledItemDelegate):
         painter.setPen(QPen(QColor(border), 2 if selected else 1))
         painter.drawRoundedRect(card_rect, 6, 6)
 
-        frame_size = self.image_frame_size()
+        image_h = compute_image_height(self._tile_width)
         frame_rect = QRect(
-            option.rect.left() + (option.rect.width() - frame_size.width()) // 2,
+            option.rect.left() + _PADDING,
             option.rect.top() + _PADDING,
-            frame_size.width(),
-            frame_size.height(),
+            self._tile_width,
+            image_h,
         )
         painter.fillRect(frame_rect, QColor("#eef2f7"))
 
         pixmap = index.data(PIXMAP_ROLE)
         if isinstance(pixmap, QPixmap) and not pixmap.isNull():
-            scaled = pixmap.scaled(
-                frame_rect.size(),
-                Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation,
-            )
-            dx = frame_rect.left() + (frame_rect.width() - scaled.width()) // 2
-            dy = frame_rect.top() + (frame_rect.height() - scaled.height()) // 2
-            painter.drawPixmap(dx, dy, scaled)
+            # Draw directly into the fitted rect without allocating scaled copies.
+            painter.drawPixmap(fit_rect(pixmap.size(), frame_rect), pixmap)
         else:
             painter.setPen(QColor("#cbd5e0"))
             painter.drawRect(frame_rect.adjusted(0, 0, -1, -1))

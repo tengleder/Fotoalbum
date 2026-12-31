@@ -1,95 +1,85 @@
-"""Sizable 4:3 and full-window preview grid paired with Year/Month timeline."""
+"""Preview panel uniting 4:3 overview grid, timeline rail, and original viewer."""
 
 from __future__ import annotations
 
-from PySide6.QtCore import QModelIndex, QPoint, QSize, Signal
-from PySide6.QtGui import QResizeEvent
-from PySide6.QtWidgets import QListView, QVBoxLayout, QWidget
+from PySide6.QtCore import QModelIndex, QTimer, Signal
+from PySide6.QtWidgets import QListView, QWidget
 
 from fotoalbum.domain.models import PictureItem
-from fotoalbum.domain.protocols import ThumbnailProvider
-from fotoalbum.domain.timeline import (
-    build_timeline_ticks,
-    date_at_fraction,
-    index_for_fraction,
-)
+from fotoalbum.domain.timeline import build_timeline_ticks
 
-from .gallery_delegate import (
-    DEFAULT_TILE_WIDTH,
-    PictureTileDelegate,
-    compute_card_size,
-)
+from .gallery_delegate import DEFAULT_TILE_WIDTH, PictureTileDelegate, compute_card_size
 from .gallery_model import PictureGalleryModel
-from .gallery_view_factory import build_preview_stack, create_gallery_list_view
+from .gallery_view_factory import (
+    build_preview_stack,
+    create_gallery_list_view,
+    jump_view_to_fraction,
+    prefetch_bounds,
+    sync_timeline_rail,
+    visible_anchor_row,
+)
 from .i18n import Translator
 from .preview_toolbar import PreviewToolbar
+from .single_picture_view import SinglePictureView
 from .styles import DEFAULT_FONT_POINT_SIZE, clamp_font_size
 from .thumbnail_loader import AsyncThumbnailLoader
 from .timeline_scrollbar import TimelineRailWidget
 
 
 class PicturePreviewPanel(QWidget):
-    """Display latest-first 4:3 thumbnails or full-window images with timeline."""
+    """Switch cleanly between the 4:3 overview grid and full original viewer."""
 
     picture_clicked = Signal(object)
 
     def __init__(
         self,
-        provider: ThumbnailProvider,
         loader: AsyncThumbnailLoader,
         translator: Translator,
         *,
         font_point_size: int = DEFAULT_FONT_POINT_SIZE,
         parent: QWidget | None = None,
     ) -> None:
-        """Initialize the preview toolbar, virtualized grid, and timeline rail."""
+        """Initialize toolbar, virtualized grid, timeline rail, and viewer."""
         super().__init__(parent)
+        self._loader = loader
         self._translator = translator
         self._font_point_size = clamp_font_size(font_point_size)
         self._tile_width = DEFAULT_TILE_WIDTH
-        self._full_window_mode = False
         self._has_loaded_once = False
         self._pictures: tuple[PictureItem, ...] = ()
-        self._model = PictureGalleryModel(
-            provider, loader, language=translator.language
-        )
+
+        self._model = PictureGalleryModel(loader, language=translator.language)
         self._delegate = PictureTileDelegate(DEFAULT_TILE_WIDTH, self._font_point_size)
-        self.toolbar: PreviewToolbar = PreviewToolbar(translator)
+        self.toolbar = PreviewToolbar(translator)
         self.smaller_button = self.toolbar.smaller_button
         self.full_window_button = self.toolbar.full_window_button
-
-        self.list_view: QListView = create_gallery_list_view(
-            self._model, self._delegate
-        )
-
-        self.timeline_rail: TimelineRailWidget = TimelineRailWidget(translator)
+        self.list_view = create_gallery_list_view(self._model, self._delegate)
+        self.timeline_rail = TimelineRailWidget(translator)
         self.timeline_rail.set_font_point_size(self._font_point_size)
+        self.single_view = SinglePictureView(translator)
         self._stack, self.empty_label = build_preview_stack(
-            self.list_view, self.timeline_rail
+            self, self.toolbar, self.list_view, self.timeline_rail, self.single_view
         )
-        root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(6)
-        root.addWidget(self.toolbar)
-        root.addLayout(self._stack, stretch=1)
-
-        self._connect_signals()
+        self._prefetch_timer = QTimer(self)
+        self._prefetch_timer.setSingleShot(True)
+        self._prefetch_timer.setInterval(60)
+        self._connect()
         self._apply_card_geometry()
         self.retranslate_ui(translator)
 
-    def _connect_signals(self) -> None:
+    def _connect(self) -> None:
         self.toolbar.tile_width_changed.connect(self.set_tile_width)
-        self.toolbar.full_window_toggled.connect(self.set_full_window)
+        self.toolbar.full_window_requested.connect(self.open_current_in_single_view)
         self.list_view.clicked.connect(self._on_item_clicked)
-        self.list_view.verticalScrollBar().valueChanged.connect(
-            self._sync_rail_from_scrollbar
-        )
+        self.list_view.verticalScrollBar().valueChanged.connect(self._sync_rail)
         self.timeline_rail.fraction_selected.connect(self._jump_to_fraction)
+        self.single_view.back_requested.connect(self.show_overview)
+        self._prefetch_timer.timeout.connect(self._prefetch_around_viewport)
 
     @property
-    def is_full_window(self) -> bool:
-        """Return ``True`` when full-preview-window sizing mode is active."""
-        return self._full_window_mode
+    def is_single_view(self) -> bool:
+        """Return ``True`` when the full original picture viewer is open."""
+        return self._stack.currentIndex() == 2
 
     def set_pictures(
         self,
@@ -100,22 +90,49 @@ class PicturePreviewPanel(QWidget):
         """Display ``pictures`` (newest first) and rebuild Year/Month ticks."""
         self._has_loaded_once = has_loaded
         self._pictures = pictures
+        self._loader.clear_pending()
         self._model.set_pictures(pictures)
         dates = tuple(p.taken_at.date() for p in pictures)
         self.timeline_rail.set_timeline_data(build_timeline_ticks(pictures), dates)
         self.list_view.scrollToTop()
+        self.toolbar.setVisible(True)
         self._stack.setCurrentIndex(1 if pictures else 0)
         self._update_empty_and_count()
+        if pictures:
+            self._prefetch_around_viewport()
+            self._loader.start_background_prewarm(pictures)
+
+    def open_single_view(self, row: int) -> None:
+        """Open the crisp original photo viewer at ``row``."""
+        if not (0 <= row < len(self._pictures)):
+            return
+        placeholder = self._model.cached_pixmap_for(self._pictures[row])
+        self.toolbar.setVisible(False)
+        self._stack.setCurrentIndex(2)
+        self.single_view.show_picture(self._pictures, row, placeholder=placeholder)
+        self.single_view.setFocus()
+
+    def open_current_in_single_view(self) -> None:
+        """Open the selected picture, or the first visible one, in full view."""
+        if not self._pictures:
+            return
+        current = self.list_view.currentIndex()
+        row = current.row() if current.isValid() else visible_anchor_row(self.list_view)
+        self.open_single_view(row)
+
+    def show_overview(self) -> None:
+        """Switch back from the single original viewer to the 4:3 overview."""
+        last_row = self.single_view.current_index
+        self.toolbar.setVisible(True)
+        self._stack.setCurrentIndex(1 if self._pictures else 0)
+        if 0 <= last_row < len(self._pictures):
+            idx = self._model.index(last_row, 0)
+            self.list_view.setCurrentIndex(idx)
+            self.list_view.scrollTo(idx, QListView.ScrollHint.PositionAtCenter)
 
     def set_tile_width(self, width: int) -> None:
-        """Set 4:3 thumbnail card width and exit full-window mode."""
+        """Set 4:3 thumbnail card width."""
         self._tile_width = width
-        self._full_window_mode = False
-        self._apply_card_geometry()
-
-    def set_full_window(self, enabled: bool) -> None:
-        """Toggle fitting one sharp picture across the entire preview window."""
-        self._full_window_mode = enabled
         self._apply_card_geometry()
 
     def set_font_point_size(self, point_size: int) -> None:
@@ -126,63 +143,54 @@ class PicturePreviewPanel(QWidget):
         self._apply_card_geometry()
 
     def _apply_card_geometry(self) -> None:
-        if self._full_window_mode:
-            vp = self.list_view.viewport().size()
-            vp_size = QSize(max(320, vp.width()), max(260, vp.height()))
-            self._delegate.set_full_viewport_size(vp_size)
-            self._model.set_full_target_size(self._delegate.image_frame_size())
-            self.list_view.setSpacing(4)
-            self.list_view.setGridSize(vp_size)
-        else:
-            self._delegate.set_full_viewport_size(None)
-            self._model.set_full_target_size(None)
-            self._delegate.set_tile_width(self._tile_width)
-            self.list_view.setSpacing(10)
-            self.list_view.setGridSize(
-                compute_card_size(self._tile_width, self._font_point_size)
-            )
+        self._delegate.set_tile_width(self._tile_width)
+        self.list_view.setGridSize(
+            compute_card_size(self._tile_width, self._font_point_size)
+        )
         self.list_view.doItemsLayout()
 
-    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
-        """Refit full-window card size when the user resizes the window."""
-        super().resizeEvent(event)
-        if self._full_window_mode:
-            self._apply_card_geometry()
-
     def retranslate_ui(self, translator: Translator) -> None:
-        """Refresh toolbar, localized dates, month ticks, and empty text."""
+        """Refresh toolbar, dates, month ticks, viewer, and empty text."""
         self._translator = translator
         self.toolbar.retranslate_ui(translator)
+        self.single_view.retranslate_ui(translator)
         self._model.set_language(translator.language)
         self.timeline_rail.set_translator(translator)
         self._update_empty_and_count()
 
     def _update_empty_and_count(self) -> None:
-        count = self._model.rowCount()
-        self.toolbar.set_count_text(self._translator.t("preview.count", count=count))
+        self.toolbar.set_count_text(
+            self._translator.t("preview.count", count=self._model.rowCount())
+        )
         key = "preview.no_matches" if self._has_loaded_once else "preview.empty"
         self.empty_label.setText(self._translator.t(key))
 
-    def _sync_rail_from_scrollbar(self, value: int) -> None:
-        bar = self.list_view.verticalScrollBar()
-        span = bar.maximum() - bar.minimum()
-        fraction = 0.0 if span <= 0 else (value - bar.minimum()) / span
-        idx = self.list_view.indexAt(QPoint(16, 16))
-        pic = self._model.picture_at(idx.row()) if idx.isValid() else None
-        current_date = (
-            pic.taken_at.date()
-            if pic is not None
-            else date_at_fraction(self._pictures, fraction)
+    def _sync_rail(self, value: int) -> None:
+        sync_timeline_rail(
+            self.list_view, self._model, self._pictures, self.timeline_rail, value
         )
-        self.timeline_rail.set_current_position(fraction, current_date)
+        self._prefetch_timer.start()
 
     def _jump_to_fraction(self, fraction: float) -> None:
-        row = index_for_fraction(self._model.rowCount(), fraction)
-        self.list_view.scrollTo(
-            self._model.index(row, 0), QListView.ScrollHint.PositionAtTop
+        self._loader.clear_pending()
+        jump_view_to_fraction(self.list_view, self._model, fraction)
+        self._prefetch_timer.start()
+
+    def _prefetch_around_viewport(self) -> None:
+        if not self._pictures:
+            return
+        start, end = prefetch_bounds(
+            visible_anchor_row(self.list_view), len(self._pictures)
         )
+        self._loader.prefetch(self._pictures[start:end])
 
     def _on_item_clicked(self, index: QModelIndex) -> None:
         picture = self._model.picture_at(index.row())
         if picture is not None:
             self.picture_clicked.emit(picture)
+            self.open_single_view(index.row())
+
+    def shutdown(self) -> None:
+        """Stop prefetch timer and wait for viewer worker threads."""
+        self._prefetch_timer.stop()
+        self.single_view.shutdown()

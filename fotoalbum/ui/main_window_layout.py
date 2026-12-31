@@ -15,8 +15,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from fotoalbum.domain.protocols import ThumbnailProvider
-
 from .date_filter_bar import DateFilterBar
 from .i18n import Translator
 from .preview_panel import PicturePreviewPanel
@@ -47,7 +45,6 @@ class MainWindowWidgets:
 def build_main_window_ui(
     parent: QWidget,
     translator: Translator,
-    provider: ThumbnailProvider,
     loader: AsyncThumbnailLoader,
     *,
     initial_folders: tuple[Path, ...] = (),
@@ -67,7 +64,7 @@ def build_main_window_ui(
 
     date_filter_bar = DateFilterBar(translator)
     preview_panel = PicturePreviewPanel(
-        provider, loader, translator, font_point_size=initial_font_size
+        loader, translator, font_point_size=initial_font_size
     )
     pictures_tab = QWidget()
     pictures_layout = QVBoxLayout(pictures_tab)

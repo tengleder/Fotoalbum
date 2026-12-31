@@ -53,5 +53,6 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
 
 `docs/hooks/generate_gui_screenshots.py` generates synthetic landscape and
 portrait sample JPEGs in a temporary directory, indexes them with SQLite +
-`DiskThumbnailCache`, and captures `docs/images/gui-main-de.png` and
+`SqliteThumbnailCache`, and captures `docs/images/gui-main-de.png`,
+`docs/images/gui-viewer-de.png`, `docs/images/gui-settings-de.png`, and
 `docs/images/gui-main-en.png` automatically before each MkDocs build.

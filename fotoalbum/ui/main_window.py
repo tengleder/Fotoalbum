@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 
 from fotoalbum.application.config import build_config
 from fotoalbum.domain.models import OrganizationSummary
-from fotoalbum.domain.protocols import SettingsStore, ThumbnailProvider
+from fotoalbum.domain.protocols import SettingsStore
 
 from .controller import LibraryController
 from .date_filter_bar import DateFilterBar
@@ -35,7 +35,6 @@ class MainWindow(QMainWindow):
         self,
         controller: LibraryController,
         translator: Translator,
-        provider: ThumbnailProvider,
         loader: AsyncThumbnailLoader,
         *,
         settings_store: SettingsStore | None = None,
@@ -54,7 +53,6 @@ class MainWindow(QMainWindow):
         container, widgets = build_main_window_ui(
             self,
             translator,
-            provider,
             loader,
             initial_folders=controller.load_initial_folders(),
             initial_font_size=self._font_point_size,
@@ -176,5 +174,6 @@ class MainWindow(QMainWindow):
             self.status_label.setText(self._state.render_status(self._translator))
             event.ignore()
             return
+        self.preview_panel.shutdown()
         self._loader.shutdown()
         event.accept()

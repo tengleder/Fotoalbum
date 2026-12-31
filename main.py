@@ -13,7 +13,7 @@ from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
-from fotoalbum.infrastructure.thumbnail_cache import DiskThumbnailCache
+from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 from fotoalbum.ui.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
 from fotoalbum.ui.styles import DEFAULT_FONT_POINT_SIZE
 
@@ -46,7 +46,7 @@ def create_main_window(
 
     catalog = SqlitePictureCatalog(db_path)
     scanner = FileSystemPictureScanner()
-    thumbnails = DiskThumbnailCache(data_dir / "thumbnails")
+    thumbnails = SqliteThumbnailCache(data_dir / "thumbnails.sqlite3")
     service = PictureLibraryService(scanner=scanner, catalog=catalog)
     controller = LibraryController(service=service)
     loader = AsyncThumbnailLoader(provider=thumbnails)
@@ -55,7 +55,6 @@ def create_main_window(
     window = MainWindow(
         controller=controller,
         translator=translator,
-        provider=thumbnails,
         loader=loader,
         settings_store=settings_store,
         initial_font_size=initial_font,

@@ -6,18 +6,16 @@ Fotos in Ruhe anzuschauen und nach Datum zu durchsuchen.
 Keine Sorge: **Ihre Originalbilder werden nur gelesen.** Es wird **nichts
 verändert, verschoben oder gelöscht**.
 
-## Reiter „Bilder“
+## Reiter „Bilder“ – Übersicht
 
 ![Hauptfenster von Fotoalbum – Reiter Bilder](images/gui-main-de.png)
 
 Die **neuesten Bilder stehen immer ganz oben**.
 
-### Bildgröße und Vollbild
+### Bildgröße anpassen
 
-- Mit **Kleiner**, **Größer** oder dem Schieberegler wählen Sie die Größe der
-  Bilder. Jedes Foto passt vollständig in sein Rechteck.
-- Mit **Vollbild** wird ein einzelnes Bild groß über das ganze Vorschaufenster
-  angezeigt.
+Mit **Kleiner**, **Größer** oder dem Schieberegler wählen Sie die Größe der
+Kärtchen. Jedes Foto passt vollständig in sein 4:3-Rechteck.
 
 ### Rote Linie und Jahres-/Monatsleiste
 
@@ -33,6 +31,17 @@ Rechts neben den Bildern zeigt die Leiste alle Jahre und Monate.
 - Wählen Sie **Von:** (Startdatum) und **Bis:** (Enddatum).
 - Rechts daneben sehen Sie sofort, **wie viele Bilder ausgewählt sind**.
 - Mit **Alle zeigen** sehen Sie wieder alle Bilder.
+
+## Originalbild groß ansehen und zurück zur Übersicht
+
+![Einzelansicht mit Originalbild und Zurück-Knopf](images/gui-viewer-de.png)
+
+- Klicken Sie ein Bild an (oder auf **Vollbild**), um das **scharfe
+  Originalbild** groß zu sehen.
+- Mit **← Vorheriges** und **Nächstes →** blättern Sie bequem weiter (auch mit
+  den Pfeiltasten auf der Tastatur).
+- Mit dem blauen Knopf **← Zurück zur Übersicht** (oder der Taste **Esc**)
+  kehren Sie sofort zur Übersicht zurück.
 
 ## Reiter „Einstellungen“
 

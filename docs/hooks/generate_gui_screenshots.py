@@ -1,9 +1,10 @@
-"""Generate bilingual screenshots for Pictures and Settings tabs."""
+"""Generate bilingual screenshots for overview, original viewer, and settings."""
 
 from __future__ import annotations
 
 import os
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from PySide6.QtWidgets import QApplication
 
 from fotoalbum.domain.protocols import ScannedFile
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
-from fotoalbum.infrastructure.thumbnail_cache import DiskThumbnailCache
+from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 from main import create_main_window
 
 _application: QApplication | None = None
@@ -57,34 +58,43 @@ def _set_rendering_font(application: QApplication) -> None:
 def _create_sample_library(data_dir: Path, photos_dir: Path) -> None:
     photos_dir.mkdir(parents=True, exist_ok=True)
     catalog = SqlitePictureCatalog(data_dir / "catalog.sqlite3")
-    thumbnails = DiskThumbnailCache(data_dir / "thumbnails")
-    scanned: list[ScannedFile] = []
-    for name, size, color, taken_at in _SAMPLES:
-        path = photos_dir / name
-        image = Image.new("RGB", size, color)
-        draw = ImageDraw.Draw(image)
-        w, h = size
-        draw.ellipse(
-            (w // 6, h // 6, w * 5 // 6, h * 5 // 6),
-            fill=(
-                min(255, color[0] + 45),
-                min(255, color[1] + 45),
-                min(255, color[2] + 45),
-            ),
-        )
-        draw.rectangle((0, h * 3 // 4, w, h), fill=(45, 75, 55))
-        image.save(path, format="JPEG", quality=88)
-        ts = taken_at.timestamp()
-        os.utime(path, (ts, ts))
-        stat = path.stat()
-        scanned.append(
-            ScannedFile(
-                path=path, file_size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns
+    thumbnails = SqliteThumbnailCache(data_dir / "thumbnails.sqlite3")
+    try:
+        scanned: list[ScannedFile] = []
+        for name, size, color, taken_at in _SAMPLES:
+            path = photos_dir / name
+            image = Image.new("RGB", size, color)
+            draw = ImageDraw.Draw(image)
+            w, h = size
+            draw.ellipse(
+                (w // 6, h // 6, w * 5 // 6, h * 5 // 6),
+                fill=(
+                    min(255, color[0] + 45),
+                    min(255, color[1] + 45),
+                    min(255, color[2] + 45),
+                ),
             )
-        )
-    catalog.save_folders((photos_dir,), recursive=True)
-    catalog.sync_scanned_files(tuple(scanned))
-    thumbnails.prewarm_thumbnails(catalog.query_pictures())
+            draw.rectangle((0, h * 3 // 4, w, h), fill=(45, 75, 55))
+            image.save(path, format="JPEG", quality=88)
+            ts = taken_at.timestamp()
+            os.utime(path, (ts, ts))
+            stat = path.stat()
+            scanned.append(
+                ScannedFile(
+                    path=path, file_size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns
+                )
+            )
+        catalog.save_folders((photos_dir,), recursive=True)
+        catalog.sync_scanned_files(tuple(scanned))
+        thumbnails.prewarm_thumbnails(catalog.query_pictures())
+    finally:
+        thumbnails.close()
+
+
+def _pump(application: QApplication) -> None:
+    for _ in range(8):
+        application.processEvents()
+        time.sleep(0.02)
 
 
 def _capture(
@@ -95,6 +105,7 @@ def _capture(
     data_dir: Path,
     settings_tab: bool = False,
     filter_2023_2024: bool = False,
+    open_viewer: bool = False,
 ) -> None:
     window = create_main_window(language=language, data_dir=data_dir, load_cached=True)
     window.resize(1160, 740)
@@ -105,8 +116,13 @@ def _capture(
         window.date_filter_bar.to_edit.setDate(QDate(2024, 12, 31))
         window.date_filter_bar.enable_checkbox.setChecked(True)
     window.show()
-    for _ in range(5):
-        application.processEvents()
+    _pump(application)
+    window._loader.wait_for_done(2000)
+    _pump(application)
+    if open_viewer:
+        window.preview_panel.open_single_view(1)
+        window.preview_panel.single_view._loader.wait_for_done(2000)
+        _pump(application)
     try:
         if not window.grab().save(str(output_path)):
             raise OSError(f"Could not save GUI screenshot to {output_path}")
@@ -116,7 +132,7 @@ def _capture(
 
 
 def on_pre_build(config: Config) -> None:
-    """Regenerate German, Settings, and English screenshots from the real app."""
+    """Regenerate German overview, viewer, Settings, and English screenshots."""
     global _application
     instance = QApplication.instance()
     application = (
@@ -136,6 +152,13 @@ def on_pre_build(config: Config) -> None:
         _create_sample_library(data_dir, root / "Familienfotos")
         _capture(
             image_dir / "gui-main-de.png", application, language="de", data_dir=data_dir
+        )
+        _capture(
+            image_dir / "gui-viewer-de.png",
+            application,
+            language="de",
+            data_dir=data_dir,
+            open_viewer=True,
         )
         _capture(
             image_dir / "gui-settings-de.png",

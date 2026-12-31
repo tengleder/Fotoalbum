@@ -105,10 +105,14 @@ class SettingsStore(Protocol):
 class ThumbnailProvider(Protocol):
     """Port for reading and lazily generating cached preview images."""
 
-    def get_cached_thumbnail_path(self, picture: PictureItem) -> Path | None:
-        """Return an existing cached thumbnail path without generating one."""
+    def get_cached_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
+        """Return cached JPEG thumbnail bytes without generating a new one."""
         ...
 
-    def get_or_create_thumbnail(self, picture: PictureItem) -> Path | None:
-        """Return the cached thumbnail path, creating it if missing."""
+    def get_or_create_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
+        """Return cached JPEG thumbnail bytes, creating and storing if missing."""
+        ...
+
+    def close(self) -> None:
+        """Release any open storage connections or handles."""
         ...

@@ -16,9 +16,10 @@ thumbnails, bilingual Android-style JSON localization, and MkDocs docs.
   tables (`albums`, `album_pictures`).
 - Fast **64 KB JPEG APP1 EXIF capture-date reader** with parallel multi-core
   indexing across all available CPU cores (`os.cpu_count()`).
-- Lazy persistent **320×240 JPEG thumbnail cache** (`data/thumbnails/`,
-  EXIF-transposed, atomic writes) plus multi-core `QThreadPool` loader and
-  batch pre-warmer.
+- Packed **SQLite WAL BLOB thumbnail cache** (`data/thumbnails.sqlite3`,
+  zero loose NTFS files, `BytesIO` encoding, shrink-before-rotate, EXIF
+  orientation transpose) plus multi-core LIFO `QThreadPool` loader decoding
+  `QImage.fromData()` off the UI thread.
 - Sizable **4:3 preview grid** plus **Full window** (`Vollbild`) sharp preview
   toggle (`QListView` + `QAbstractListModel` + `QStyledItemDelegate`) with
   filename and capture date underneath each image.

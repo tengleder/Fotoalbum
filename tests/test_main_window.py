@@ -1,8 +1,9 @@
-"""Offscreen Qt tests for tabs, 16 pt font, full-window, counts, and marker."""
+"""Offscreen Qt tests for tabs, 16 pt font, original viewer, and back button."""
 
 from __future__ import annotations
 
 import os
+import tempfile
 import threading
 import unittest
 from datetime import date, datetime
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PIL import Image
 from PySide6.QtWidgets import QApplication
 
 from fotoalbum.application.library_service import PictureLibraryService
@@ -74,11 +76,14 @@ class _StubCatalog:
 
 
 class _NullThumbnails:
-    def get_cached_thumbnail_path(self, picture: PictureItem) -> Path | None:
+    def get_cached_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
         return None
 
-    def get_or_create_thumbnail(self, picture: PictureItem) -> Path | None:
+    def get_or_create_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
         return None
+
+    def close(self) -> None:
+        pass
 
 
 def _make_window(
@@ -88,9 +93,8 @@ def _make_window(
 ) -> tuple[MainWindow, LibraryController]:
     service = PictureLibraryService(_BlockingScanner(gate=gate), _StubCatalog())
     controller = LibraryController(service=service)
-    provider = _NullThumbnails()
-    loader = AsyncThumbnailLoader(provider=provider, max_threads=1)
-    window = MainWindow(controller, Translator(language), provider, loader)
+    loader = AsyncThumbnailLoader(provider=_NullThumbnails(), max_threads=1)
+    window = MainWindow(controller, Translator(language), loader)
     return window, controller
 
 
@@ -104,6 +108,10 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(window.tabs.tabText(0), "Bilder")
         self.assertEqual(window.tabs.tabText(1), "Einstellungen")
         self.assertEqual(window.preview_panel.full_window_button.text(), "Vollbild")
+        self.assertEqual(
+            window.preview_panel.single_view.back_button.text(),
+            "← Zurück zur Übersicht",
+        )
         self.assertEqual(window.font_size_spinbox.maximum(), 16)
 
         window.font_size_spinbox.setValue(16)
@@ -115,48 +123,59 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(window.tabs.tabText(0), "Pictures")
         self.assertEqual(window.tabs.tabText(1), "Settings")
         self.assertEqual(window.preview_panel.full_window_button.text(), "Full window")
+        self.assertEqual(
+            window.preview_panel.single_view.back_button.text(),
+            "← Back to overview",
+        )
         window.close()
 
-    def test_full_window_toggle_date_count_and_red_marker_date(self) -> None:
-        window, _ = _make_window()
-        newest = PictureItem(
-            path=Path("p/new.jpg"),
-            file_name="new.jpg",
-            file_size_bytes=10,
-            mtime_ns=0,
-            taken_at=datetime(2025, 6, 3),
-        )
-        older = PictureItem(
-            path=Path("p/old.jpg"),
-            file_name="old.jpg",
-            file_size_bytes=10,
-            mtime_ns=0,
-            taken_at=datetime(2022, 1, 10),
-        )
-        summary = OrganizationSummary(
-            source_dirs=(Path("p"),),
-            pictures=(newest, older),
-            total_bytes=20,
-            earliest_date=date(2022, 1, 10),
-            latest_date=date(2025, 6, 3),
-            total_catalog_count=8,
-        )
-        window.date_filter_bar.enable_checkbox.setChecked(True)
-        window._on_library_updated(summary)
-        self.assertEqual(
-            window.date_filter_bar.selection_count_label.text(),
-            "Ausgewählt: 2 von 8 Bildern",
-        )
-        self.assertEqual(
-            window.preview_panel.timeline_rail.current_date,
-            date(2025, 6, 3),
-        )
+    def test_original_viewer_navigation_back_button_and_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p1 = Path(tmp) / "new.jpg"
+            p2 = Path(tmp) / "old.jpg"
+            Image.new("RGB", (800, 600), (40, 120, 200)).save(p1, "JPEG")
+            Image.new("RGB", (600, 800), (200, 90, 40)).save(p2, "JPEG")
+            newest = PictureItem(
+                p1, "new.jpg", p1.stat().st_size, 0, datetime(2025, 6, 3)
+            )
+            older = PictureItem(
+                p2, "old.jpg", p2.stat().st_size, 0, datetime(2022, 1, 10)
+            )
+            summary = OrganizationSummary(
+                source_dirs=(Path(tmp),),
+                pictures=(newest, older),
+                total_bytes=newest.file_size_bytes + older.file_size_bytes,
+                earliest_date=date(2022, 1, 10),
+                latest_date=date(2025, 6, 3),
+                total_catalog_count=8,
+            )
 
-        window.preview_panel.full_window_button.setChecked(True)
-        self.assertTrue(window.preview_panel.is_full_window)
-        window.preview_panel.smaller_button.click()
-        self.assertFalse(window.preview_panel.is_full_window)
-        window.close()
+            window, _ = _make_window()
+            window.date_filter_bar.enable_checkbox.setChecked(True)
+            window._on_library_updated(summary)
+            self.assertEqual(
+                window.date_filter_bar.selection_count_label.text(),
+                "Ausgewählt: 2 von 8 Bildern",
+            )
+            self.assertEqual(
+                window.preview_panel.timeline_rail.current_date, date(2025, 6, 3)
+            )
+
+            clicked: list[object] = []
+            window.preview_panel.picture_clicked.connect(clicked.append)
+            window.preview_panel._on_item_clicked(
+                window.preview_panel._model.index(0, 0)
+            )
+            self.assertEqual(clicked, [newest])
+            self.assertTrue(window.preview_panel.is_single_view)
+            self.assertEqual(window.preview_panel.single_view.current_index, 0)
+
+            window.preview_panel.single_view.next_button.click()
+            self.assertEqual(window.preview_panel.single_view.current_index, 1)
+
+            window.preview_panel.single_view.back_button.click()
+            self.assertFalse(window.preview_panel.is_single_view)
+            window.close()
 
     def test_help_and_close_guard(self) -> None:
         gate = threading.Event()

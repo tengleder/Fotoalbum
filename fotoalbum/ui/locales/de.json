@@ -23,6 +23,11 @@
   "button.size_smaller": "Kleiner",
   "button.size_larger": "Größer",
   "button.size_full": "Vollbild",
+  "button.back_to_overview": "← Zurück zur Übersicht",
+  "button.prev_picture": "← Vorheriges",
+  "button.next_picture": "Nächstes →",
+  "viewer.position": "Bild {current} von {total}",
+  "viewer.loading": "Originalbild wird geladen...",
   "preview.empty": "Noch keine Bilder geladen. Wählen Sie im Reiter „Einstellungen“ einen Ordner aus und klicken Sie auf „Bilder laden“.",
   "preview.no_matches": "In diesem Zeitraum wurden keine Bilder gefunden.",
   "preview.count": "{count} Bilder",
@@ -56,5 +61,5 @@
   "month.11": "Nov",
   "month.12": "Dez",
   "help.title": "Hilfe zu Fotoalbum",
-  "help.body": "So einfach geht es:\n\n1. Im Reiter „Einstellungen“ wählen Sie Ihre Bilder-Ordner, die Sprache und eine angenehme Schriftgröße (bis 16 pt).\n2. Klicken Sie auf „Bilder laden“. Die neuesten Bilder erscheinen immer ganz oben.\n3. Mit „Kleiner“, „Größer“ oder dem Schieberegler ändern Sie die Bildgröße. Mit „Vollbild“ füllt ein Bild das ganze Vorschaufenster.\n4. Rechts zeigt die Jahres- und Monatsleiste den Zeitraum. Die dicke rote Linie zeigt das aktuelle Datum. Klicken oder ziehen Sie dort, um schnell zu springen.\n5. Mit „Zeitraum eingrenzen“ wählen Sie Start- und Enddatum. Rechts daneben sehen Sie sofort, wie viele Bilder ausgewählt sind.\n\nKeine Sorge: Ihre Originalbilder werden nur gelesen. Nichts wird verändert, verschoben oder gelöscht."
+  "help.body": "So einfach geht es:\n\n1. Im Reiter „Einstellungen“ wählen Sie Ihre Bilder-Ordner, die Sprache und eine angenehme Schriftgröße (bis 16 pt).\n2. Klicken Sie auf „Bilder laden“. Die neuesten Bilder erscheinen immer ganz oben.\n3. Mit „Kleiner“, „Größer“ oder dem Schieberegler ändern Sie die Bildgröße in der Übersicht.\n4. Klicken Sie ein Bild an (oder auf „Vollbild“), um das scharfe Originalbild groß zu sehen. Mit „← Zurück zur Übersicht“ kommen Sie sofort zurück.\n5. Rechts zeigt die Jahres- und Monatsleiste den Zeitraum. Die dicke rote Linie zeigt das aktuelle Datum. Klicken oder ziehen Sie dort, um schnell zu springen.\n6. Mit „Zeitraum eingrenzen“ wählen Sie Start- und Enddatum. Rechts daneben sehen Sie sofort, wie viele Bilder ausgewählt sind.\n\nKeine Sorge: Ihre Originalbilder werden nur gelesen. Nichts wird verändert, verschoben oder gelöscht."
 }

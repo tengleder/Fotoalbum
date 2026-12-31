@@ -5,19 +5,11 @@ from __future__ import annotations
 from collections import OrderedDict
 from typing import Any
 
-from PySide6.QtCore import (
-    QAbstractListModel,
-    QModelIndex,
-    QPersistentModelIndex,
-    QSize,
-    Qt,
-)
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import QAbstractListModel, QModelIndex, QPersistentModelIndex, Qt
+from PySide6.QtGui import QImage, QPixmap
 
 from fotoalbum.domain.models import PictureItem
-from fotoalbum.domain.protocols import ThumbnailProvider
 
-from .full_image_loader import load_fitted_pixmap
 from .thumbnail_loader import AsyncThumbnailLoader, make_thumbnail_key
 
 PICTURE_ROLE = int(Qt.ItemDataRole.UserRole) + 1
@@ -25,8 +17,7 @@ PIXMAP_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 CAPTION_NAME_ROLE = int(Qt.ItemDataRole.UserRole) + 3
 CAPTION_DATE_ROLE = int(Qt.ItemDataRole.UserRole) + 4
 
-_MAX_MEMORY_PIXMAPS = 600
-_MAX_FULL_PIXMAPS = 16
+_MAX_MEMORY_PIXMAPS = 1000
 
 
 def format_picture_date(picture: PictureItem, language: str) -> str:
@@ -37,27 +28,23 @@ def format_picture_date(picture: PictureItem, language: str) -> str:
 
 
 class PictureGalleryModel(QAbstractListModel):
-    """Expose up to 45,000+ pictures lazily with bounded LRU pixmap caches."""
+    """Expose up to 45,000+ pictures with zero UI-thread disk I/O."""
 
     def __init__(
         self,
-        provider: ThumbnailProvider,
         loader: AsyncThumbnailLoader,
         *,
         language: str = "de",
         max_cache_items: int = _MAX_MEMORY_PIXMAPS,
     ) -> None:
-        """Initialize the model with thumbnail provider and async loader."""
+        """Initialize the model with an asynchronous multi-core loader."""
         super().__init__()
-        self._provider = provider
         self._loader = loader
         self._language = language
         self._max_cache_items = max(1, max_cache_items)
-        self._full_target_size: QSize | None = None
         self._pictures: tuple[PictureItem, ...] = ()
         self._rows_by_key: dict[str, list[int]] = {}
         self._pixmaps: OrderedDict[str, QPixmap] = OrderedDict()
-        self._full_pixmaps: OrderedDict[str, QPixmap] = OrderedDict()
         self._loader.thumbnail_ready.connect(self._on_thumbnail_ready)
 
     def rowCount(
@@ -68,7 +55,7 @@ class PictureGalleryModel(QAbstractListModel):
         return 0 if parent.isValid() else len(self._pictures)
 
     def set_pictures(self, pictures: tuple[PictureItem, ...]) -> None:
-        """Replace displayed pictures and rebuild the reverse cache-key lookup."""
+        """Replace displayed pictures and rebuild reverse lookup keys."""
         self.beginResetModel()
         self._pictures = pictures
         rows_by_key: dict[str, list[int]] = {}
@@ -77,13 +64,6 @@ class PictureGalleryModel(QAbstractListModel):
             rows_by_key.setdefault(key, []).append(row)
         self._rows_by_key = rows_by_key
         self.endResetModel()
-
-    def set_full_target_size(self, target_size: QSize | None) -> None:
-        """Enable/disable full-window sharp decoding target size."""
-        if self._full_target_size == target_size:
-            return
-        self._full_target_size = target_size
-        self._full_pixmaps.clear()
 
     def set_language(self, language: str) -> None:
         """Switch date formatting language and refresh visible captions."""
@@ -98,6 +78,10 @@ class PictureGalleryModel(QAbstractListModel):
     def picture_at(self, row: int) -> PictureItem | None:
         """Return the :class:`PictureItem` at ``row``, or ``None`` if invalid."""
         return self._pictures[row] if 0 <= row < len(self._pictures) else None
+
+    def cached_pixmap_for(self, picture: PictureItem) -> QPixmap | None:
+        """Return an already-cached thumbnail pixmap for instant placeholder display."""
+        return self._pixmaps.get(make_thumbnail_key(picture))
 
     def data(
         self,
@@ -117,25 +101,8 @@ class PictureGalleryModel(QAbstractListModel):
         if role == CAPTION_DATE_ROLE:
             return format_picture_date(picture, self._language)
         if role == PIXMAP_ROLE:
-            if self._full_target_size is not None:
-                return self._get_full_pixmap(picture, self._full_target_size)
             return self._get_or_request_pixmap(picture)
         return None
-
-    def _get_full_pixmap(self, picture: PictureItem, target: QSize) -> QPixmap | None:
-        key = f"{make_thumbnail_key(picture)}|{target.width()}x{target.height()}"
-        cached = self._full_pixmaps.get(key)
-        if cached is not None:
-            self._full_pixmaps.move_to_end(key)
-            return cached
-        pixmap = load_fitted_pixmap(picture.path, target)
-        if pixmap is not None:
-            self._full_pixmaps[key] = pixmap
-            self._full_pixmaps.move_to_end(key)
-            while len(self._full_pixmaps) > _MAX_FULL_PIXMAPS:
-                self._full_pixmaps.popitem(last=False)
-            return pixmap
-        return self._get_or_request_pixmap(picture)
 
     def _get_or_request_pixmap(self, picture: PictureItem) -> QPixmap | None:
         key = make_thumbnail_key(picture)
@@ -143,12 +110,6 @@ class PictureGalleryModel(QAbstractListModel):
         if cached is not None:
             self._pixmaps.move_to_end(key)
             return cached
-        disk_path = self._provider.get_cached_thumbnail_path(picture)
-        if disk_path is not None:
-            pixmap = QPixmap(str(disk_path))
-            if not pixmap.isNull():
-                self._store_pixmap(key, pixmap)
-                return pixmap
         self._loader.request(picture)
         return None
 
@@ -158,13 +119,13 @@ class PictureGalleryModel(QAbstractListModel):
         while len(self._pixmaps) > self._max_cache_items:
             self._pixmaps.popitem(last=False)
 
-    def _on_thumbnail_ready(self, key: str, path_str: str) -> None:
-        if not path_str:
+    def _on_thumbnail_ready(self, key: str, image: object) -> None:
+        if not isinstance(image, QImage) or image.isNull():
             return
         rows = self._rows_by_key.get(key)
         if not rows:
             return
-        pixmap = QPixmap(path_str)
+        pixmap = QPixmap.fromImage(image)
         if pixmap.isNull():
             return
         self._store_pixmap(key, pixmap)
