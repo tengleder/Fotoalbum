@@ -11,6 +11,7 @@ from .sqlite_schema import SCHEMA_SQL
 
 _KEY_FONT_SIZE = "font_size"
 _KEY_LANGUAGE = "language"
+_KEY_ACTIVE_ALBUM_ID = "active_album_id"
 
 
 class SqliteSettingsStore:
@@ -72,3 +73,24 @@ class SqliteSettingsStore:
     def save_language(self, language: str) -> None:
         """Persist the selected language code."""
         self._set(_KEY_LANGUAGE, language)
+
+    def load_active_album_id(self) -> int | None:
+        """Return persisted active default album ID, or ``None`` if unset."""
+        raw = self._get(_KEY_ACTIVE_ALBUM_ID)
+        if raw is None:
+            return None
+        try:
+            return int(raw)
+        except ValueError:
+            return None
+
+    def save_active_album_id(self, album_id: int | None) -> None:
+        """Persist or clear the active default album ID."""
+        if album_id is None:
+            with self._connection() as conn:
+                conn.execute(
+                    "DELETE FROM app_settings WHERE key = ?",
+                    (_KEY_ACTIVE_ALBUM_ID,),
+                )
+            return
+        self._set(_KEY_ACTIVE_ALBUM_ID, str(album_id))

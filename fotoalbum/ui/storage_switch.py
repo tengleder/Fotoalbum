@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from fotoalbum.domain.models import OrganizationSummary
 from fotoalbum.domain.protocols import StorageBackend, StorageBackendFactory
@@ -13,6 +14,9 @@ from .database_folder_bar import DatabaseFolderPanel
 from .date_filter_bar import DateFilterBar
 from .folder_bar import FolderSelectionPanel
 from .thumbnail_loader import AsyncThumbnailLoader
+
+if TYPE_CHECKING:
+    from .album_coordinator import AlbumCoordinator
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +41,7 @@ def apply_storage_backend(
     controller: LibraryController,
     folder_panel: FolderSelectionPanel,
     database_panel: DatabaseFolderPanel,
+    album_coordinator: AlbumCoordinator | None = None,
 ) -> tuple[OrganizationSummary, str, dict[str, object]]:
     """Bind ``backend`` to UI components and return summary plus status key."""
     if backend.settings_store.load_font_size() is None:
@@ -52,6 +57,8 @@ def apply_storage_backend(
     summary = controller.replace_catalog(backend.catalog)
     folder_panel.set_folders(controller.load_initial_folders())
     database_panel.set_data_dir(backend.data_dir)
+    if album_coordinator is not None:
+        album_coordinator.replace_backend(backend.albums, backend.settings_store)
 
     if summary.picture_count > 0:
         return (
@@ -78,6 +85,7 @@ def switch_storage_folder(
     controller: LibraryController,
     folder_panel: FolderSelectionPanel,
     database_panel: DatabaseFolderPanel,
+    album_coordinator: AlbumCoordinator | None = None,
 ) -> StorageSwitchOutcome | None:
     """Validate, open, and apply a new database directory with safe rollback."""
     if not isinstance(target_dir, Path) or controller.is_busy:
@@ -102,6 +110,7 @@ def switch_storage_folder(
         controller=controller,
         folder_panel=folder_panel,
         database_panel=database_panel,
+        album_coordinator=album_coordinator,
     )
     return StorageSwitchOutcome(
         backend=backend,

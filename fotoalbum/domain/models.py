@@ -152,3 +152,30 @@ class OrganizationSummary:
     def picture_count(self) -> int:
         """Return the number of pictures in this summary."""
         return len(self.pictures)
+
+
+@dataclass(frozen=True, slots=True)
+class Album:
+    """Named album referencing indexed pictures without copying image files.
+
+    Attributes:
+        album_id: Persistent SQLite primary key of the album.
+        name: User-chosen unique display name of the album.
+        created_at: Timestamp when the album was created.
+        picture_count: Number of picture references currently in the album.
+    """
+
+    album_id: int
+    name: str
+    created_at: datetime
+    picture_count: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class SubfolderAlbumResult:
+    """Summary returned after generating albums from picture subfolders."""
+
+    albums_created: int = 0
+    albums_updated: int = 0
+    pictures_linked: int = 0
+    subfolder_count: int = 0

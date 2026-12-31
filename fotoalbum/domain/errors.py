@@ -41,3 +41,15 @@ class SourcePathNotDirectoryError(FotoalbumError):
         """
         super().__init__(str(path))
         self.path = path
+
+
+class InvalidAlbumNameError(FotoalbumError):
+    """Raised when an album name is blank or invalid."""
+
+
+class DuplicateAlbumNameError(FotoalbumError):
+    """Raised when trying to create or rename an album to an existing name."""
+
+
+class AlbumNotFoundError(FotoalbumError):
+    """Raised when an album ID does not exist in the database."""

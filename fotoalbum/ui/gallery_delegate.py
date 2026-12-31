@@ -6,7 +6,12 @@ from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QRect, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
-from .gallery_model import CAPTION_DATE_ROLE, CAPTION_NAME_ROLE, PIXMAP_ROLE
+from .gallery_model import (
+    CAPTION_DATE_ROLE,
+    CAPTION_NAME_ROLE,
+    IN_ALBUM_ROLE,
+    PIXMAP_ROLE,
+)
 from .styles import DEFAULT_FONT_POINT_SIZE, clamp_font_size
 
 DEFAULT_TILE_WIDTH: int = 220
@@ -93,10 +98,21 @@ class PictureTileDelegate(QStyledItemDelegate):
         card_rect = option.rect.adjusted(2, 2, -2, -2)
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
+        in_album = bool(index.data(IN_ALBUM_ROLE))
 
-        painter.setBrush(QColor("#ebf8ff" if selected else "#ffffff"))
-        border = "#2b6cb0" if selected else "#90cdf4" if hovered else "#e2e8f0"
-        painter.setPen(QPen(QColor(border), 2 if selected else 1))
+        bg = "#f0fff4" if in_album else "#ebf8ff" if selected else "#ffffff"
+        painter.setBrush(QColor(bg))
+        border = (
+            "#2f855a"
+            if in_album
+            else "#2b6cb0"
+            if selected
+            else "#90cdf4"
+            if hovered
+            else "#e2e8f0"
+        )
+        pen_width = 3 if in_album else 2 if selected else 1
+        painter.setPen(QPen(QColor(border), pen_width))
         painter.drawRoundedRect(card_rect, 6, 6)
 
         image_h = compute_image_height(self._tile_width)
@@ -115,6 +131,23 @@ class PictureTileDelegate(QStyledItemDelegate):
         else:
             painter.setPen(QColor("#cbd5e0"))
             painter.drawRect(frame_rect.adjusted(0, 0, -1, -1))
+
+        if in_album:
+            badge_size = 26
+            badge_rect = QRect(
+                frame_rect.right() - badge_size - 4,
+                frame_rect.top() + 5,
+                badge_size,
+                badge_size,
+            )
+            painter.setBrush(QColor("#2f855a"))
+            painter.setPen(QPen(QColor("#ffffff"), 1.5))
+            painter.drawRoundedRect(badge_rect, 13, 13)
+            badge_font = QFont(option.font)
+            badge_font.setPointSize(13)
+            badge_font.setBold(True)
+            painter.setFont(badge_font)
+            painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, "✓")
 
         caption_top = frame_rect.bottom() + _IMAGE_GAP + 1
         caption_h = compute_caption_height(self._font_point_size)

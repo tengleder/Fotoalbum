@@ -82,17 +82,23 @@ Fotoalbum detects available logical CPU cores via `os.cpu_count() or 1`:
 | `fotoalbum.ui` | stdlib, `PySide6`, `domain`, `application` | `infrastructure` |
 | `main.py` (composition root) | All layers | — |
 
-## Step 2 album readiness
+## Step 2 album architecture
 
-Step 1 deliberately prepares the contracts needed for Step 2 without coupling
-UI or business logic:
+Step 2 builds reference-only albums directly on the existing `albums` and
+`album_pictures` tables (zero file duplication or edits to original photos):
 
-- SQLite already creates `albums(id, name, created_at)` and
-  `album_pictures(album_id, picture_id, added_at)` referencing `pictures(id)`
-  with `ON DELETE CASCADE`.
-- `PictureItem` carries the persistent `picture_id: int | None` column value.
-- `PicturePreviewPanel` emits `picture_clicked(PictureItem)` on tile click so
-  Step 2 can toggle membership in the active album immediately.
+- `SqliteAlbumRepository` (`fotoalbum/infrastructure/sqlite_albums.py`) manages
+  CRUD, newest-first ordering, single & batch (`add_pictures_to_album`)
+  reference linking, and cascade-safe deletion (`ON DELETE CASCADE` removes
+  only `album_pictures` rows, never `pictures` or files on disk).
+- `AlbumService` (`fotoalbum/application/album_service.py`) validates names,
+  toggles membership, and implements **Albums from subfolders** via
+  `extract_subfolder_album_name()` (using `os.path.commonpath` and normalized
+  keys so direct children of configured root folders are skipped).
+- `ActiveAlbumBar`, `AlbumViewerTab`, `AlbumAddPicturesDialog`, and
+  `AlbumCoordinator` connect one-click green `✓` badge toggling in the
+  **Pictures** tab (`IN_ALBUM_ROLE`) with full album viewing, renaming,
+  deletion, and batch subfolder generation in the **Albums** tab.
 
 ## Bilingual GUI rendering
 

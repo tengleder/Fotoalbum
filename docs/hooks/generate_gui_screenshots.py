@@ -17,6 +17,7 @@ from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
 from fotoalbum.domain.protocols import ScannedFile
+from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 from main import create_main_window
@@ -86,7 +87,14 @@ def _create_sample_library(data_dir: Path, photos_dir: Path) -> None:
             )
         catalog.save_folders((photos_dir,), recursive=True)
         catalog.sync_scanned_files(tuple(scanned))
-        thumbnails.prewarm_thumbnails(catalog.query_pictures())
+        indexed = catalog.query_pictures()
+        thumbnails.prewarm_thumbnails(indexed)
+        albums = SqliteAlbumRepository(data_dir / "catalog.sqlite3")
+        album = albums.create_album("Familienhighlights")
+        albums.add_pictures_to_album(
+            album.album_id,
+            [p.picture_id for p in indexed[:3] if p.picture_id is not None],
+        )
     finally:
         thumbnails.close()
 
@@ -103,6 +111,7 @@ def _capture(
     *,
     language: str,
     data_dir: Path,
+    albums_tab: bool = False,
     settings_tab: bool = False,
     filter_2023_2024: bool = False,
     open_viewer: bool = False,
@@ -114,8 +123,10 @@ def _capture(
         check_references=False,
     )
     window.resize(1360, 760) if settings_tab else window.resize(1160, 740)
-    if settings_tab:
+    if albums_tab:
         window.tabs.setCurrentIndex(1)
+    elif settings_tab:
+        window.tabs.setCurrentIndex(2)
     if filter_2023_2024:
         window.date_filter_bar.from_edit.setDate(QDate(2023, 1, 1))
         window.date_filter_bar.to_edit.setDate(QDate(2024, 12, 31))
@@ -164,6 +175,13 @@ def on_pre_build(config: Config) -> None:
             language="de",
             data_dir=data_dir,
             open_viewer=True,
+        )
+        _capture(
+            image_dir / "gui-albums-de.png",
+            application,
+            language="de",
+            data_dir=data_dir,
+            albums_tab=True,
         )
         _capture(
             image_dir / "gui-settings-de.png",

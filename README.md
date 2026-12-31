@@ -32,8 +32,11 @@ thumbnails, bilingual Android-style JSON localization, and MkDocs docs.
   images and featuring a **fat red horizontal marker line with current date**.
 - Inclusive **start/end date filter** querying SQLite instantly and showing the
   **selected picture count** (`Selected: X of Y pictures`).
-- Step 2 readiness via `PictureItem.picture_id` and
-  `PicturePreviewPanel.picture_clicked`.
+- **Step 2 reference-only albums**: create named albums (auto-set as active
+  default), click pictures in the **Pictures** tab to add/remove references
+  with green `✓` badges, view/add/remove/rename/delete albums in the **Albums**
+  (`Alben`) tab, and auto-generate **Albums from subfolders** (`Alben aus
+  Unterordnern`) in one click.
 
 ## Language policy
 
@@ -42,6 +45,10 @@ thumbnails, bilingual Android-style JSON localization, and MkDocs docs.
   **simple, polite German** for elderly users with no IT knowledge.
 - **Bilingual GUI**: separate JSON dictionaries (`fotoalbum/ui/locales/de.json`
   and `en.json`) with live switching in the top-right corner.
+- **Standalone offline HTML help**: [Fotoalbum-Hilfe.html](Fotoalbum-Hilfe.html)
+  (large high-contrast German guide with embedded screenshots, A−/Normal/A+
+  text buttons, and print CSS), regenerated via
+  `.\.venv\Scripts\python.exe scripts/build_standalone_help.py`.
 
 ## Quick start
 

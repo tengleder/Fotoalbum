@@ -18,6 +18,8 @@ from PySide6.QtWidgets import (
 
 from fotoalbum.application.config import DEFAULT_DATA_DIR
 
+from .album_bar import ActiveAlbumBar
+from .album_viewer_tab import AlbumViewerTab
 from .date_filter_bar import DateFilterBar
 from .i18n import Translator
 from .preview_panel import PicturePreviewPanel
@@ -42,7 +44,9 @@ class MainWindowWidgets:
     quit_button: QPushButton
     warning_banner: ReferenceWarningBanner
     date_filter_bar: DateFilterBar
+    album_bar: ActiveAlbumBar
     preview_panel: PicturePreviewPanel
+    album_tab: AlbumViewerTab
     settings_tab: SettingsTab
     status_label: QLabel
     progress_bar: QProgressBar
@@ -76,6 +80,7 @@ def build_main_window_ui(
     progress_bar.setVisible(False)
 
     date_filter_bar = DateFilterBar(translator)
+    album_bar = ActiveAlbumBar(translator)
     preview_panel = PicturePreviewPanel(
         loader, translator, font_point_size=initial_font_size
     )
@@ -84,7 +89,10 @@ def build_main_window_ui(
     pictures_layout.setContentsMargins(6, 8, 6, 6)
     pictures_layout.setSpacing(8)
     pictures_layout.addWidget(date_filter_bar)
+    pictures_layout.addWidget(album_bar)
     pictures_layout.addWidget(preview_panel, stretch=1)
+
+    album_tab = AlbumViewerTab(loader, translator, font_point_size=initial_font_size)
 
     settings_tab = SettingsTab(
         translator,
@@ -97,6 +105,7 @@ def build_main_window_ui(
 
     tabs = QTabWidget()
     tabs.addTab(pictures_tab, "")
+    tabs.addTab(album_tab, "")
     tabs.addTab(settings_tab, "")
 
     container = QWidget(parent)
@@ -121,7 +130,9 @@ def build_main_window_ui(
         quit_button=quit_button,
         warning_banner=warning_banner,
         date_filter_bar=date_filter_bar,
+        album_bar=album_bar,
         preview_panel=preview_panel,
+        album_tab=album_tab,
         settings_tab=settings_tab,
         status_label=status_label,
         progress_bar=progress_bar,

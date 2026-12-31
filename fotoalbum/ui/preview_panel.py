@@ -46,6 +46,7 @@ class PicturePreviewPanel(QWidget):
         self._font_point_size = clamp_font_size(font_point_size)
         self._tile_width = DEFAULT_TILE_WIDTH
         self._has_loaded_once = False
+        self._album_click_mode = False
         self._pictures: tuple[PictureItem, ...] = ()
 
         self._model = PictureGalleryModel(loader, language=translator.language)
@@ -130,6 +131,15 @@ class PicturePreviewPanel(QWidget):
             self.list_view.setCurrentIndex(idx)
             self.list_view.scrollTo(idx, QListView.ScrollHint.PositionAtCenter)
 
+    def set_album_selection_mode(
+        self,
+        active: bool,
+        member_ids: frozenset[int] = frozenset(),
+    ) -> None:
+        """Enable/disable click-to-add album mode and update tile checkmarks."""
+        self._album_click_mode = active
+        self._model.set_album_member_ids(member_ids if active else frozenset())
+
     def set_tile_width(self, width: int) -> None:
         """Set 4:3 thumbnail card width."""
         self._tile_width = width
@@ -188,7 +198,8 @@ class PicturePreviewPanel(QWidget):
         picture = self._model.picture_at(index.row())
         if picture is not None:
             self.picture_clicked.emit(picture)
-            self.open_single_view(index.row())
+            if not self._album_click_mode:
+                self.open_single_view(index.row())
 
     def shutdown(self) -> None:
         """Stop prefetch timer and wait for viewer worker threads."""

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Protocol
 
-from .models import DEFAULT_IMAGE_EXTENSIONS, DateRange, PictureItem, ScanStatus
+from .models import DEFAULT_IMAGE_EXTENSIONS, Album, DateRange, PictureItem, ScanStatus
 
 ProgressCallback = Callable[[int, int], None]
 """Callback receiving ``(completed, total)`` item counts during long operations."""
@@ -101,6 +101,54 @@ class SettingsStore(Protocol):
         """Persist the selected language code."""
         ...
 
+    def load_active_album_id(self) -> int | None:
+        """Return the persisted active default album ID, or ``None`` if unset."""
+        ...
+
+    def save_active_album_id(self, album_id: int | None) -> None:
+        """Persist or clear the active default album ID."""
+        ...
+
+
+class AlbumRepository(Protocol):
+    """Port for creating, managing, and populating reference-only albums."""
+
+    def list_albums(self) -> tuple[Album, ...]:
+        """Return all albums ordered newest-first with picture counts."""
+        ...
+
+    def create_album(self, name: str) -> Album:
+        """Create and return a new named album."""
+        ...
+
+    def rename_album(self, album_id: int, new_name: str) -> Album:
+        """Rename an existing album and return its updated record."""
+        ...
+
+    def delete_album(self, album_id: int) -> None:
+        """Delete an album and its references without touching original files."""
+        ...
+
+    def list_album_pictures(self, album_id: int) -> tuple[PictureItem, ...]:
+        """Return pictures referenced by ``album_id`` sorted newest-first."""
+        ...
+
+    def list_album_picture_ids(self, album_id: int) -> frozenset[int]:
+        """Return all indexed picture IDs currently referenced by ``album_id``."""
+        ...
+
+    def add_picture_to_album(self, album_id: int, picture_id: int) -> bool:
+        """Add a picture reference; return ``True`` if newly inserted."""
+        ...
+
+    def add_pictures_to_album(self, album_id: int, picture_ids: Sequence[int]) -> int:
+        """Bulk-link picture references; return the count of newly inserted rows."""
+        ...
+
+    def remove_picture_from_album(self, album_id: int, picture_id: int) -> bool:
+        """Remove a picture reference; return ``True`` if a row was deleted."""
+        ...
+
 
 class ThumbnailProvider(Protocol):
     """Port for reading and lazily generating cached preview images."""
@@ -120,10 +168,11 @@ class ThumbnailProvider(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class StorageBackend:
-    """Swappable set of persistent catalog, thumbnail, and settings adapters."""
+    """Swappable set of persistent catalog, album, thumbnail, and settings adapters."""
 
     data_dir: Path
     catalog: PictureCatalog
+    albums: AlbumRepository
     thumbnails: ThumbnailProvider
     settings_store: SettingsStore
 

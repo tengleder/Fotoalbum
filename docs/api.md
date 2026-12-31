@@ -25,6 +25,8 @@ docstrings.
 
 ::: fotoalbum.application.library_service
 
+::: fotoalbum.application.album_service
+
 ## Infrastructure layer
 
 ::: fotoalbum.infrastructure.concurrency
@@ -36,6 +38,8 @@ docstrings.
 ::: fotoalbum.infrastructure.sqlite_schema
 
 ::: fotoalbum.infrastructure.sqlite_catalog
+
+::: fotoalbum.infrastructure.sqlite_albums
 
 ::: fotoalbum.infrastructure.sqlite_settings
 
@@ -74,6 +78,16 @@ docstrings.
 ::: fotoalbum.ui.single_picture_view
 
 ::: fotoalbum.ui.preview_panel
+
+::: fotoalbum.ui.album_bar
+
+::: fotoalbum.ui.album_add_dialog
+
+::: fotoalbum.ui.album_viewer_layout
+
+::: fotoalbum.ui.album_viewer_tab
+
+::: fotoalbum.ui.album_coordinator
 
 ::: fotoalbum.ui.folder_bar
 

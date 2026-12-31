@@ -106,7 +106,8 @@ class MainWindowTests(unittest.TestCase):
     def test_tabs_font_size_16pt_and_live_language_switch(self) -> None:
         window, _ = _make_window()
         self.assertEqual(window.tabs.tabText(0), "Bilder")
-        self.assertEqual(window.tabs.tabText(1), "Einstellungen")
+        self.assertEqual(window.tabs.tabText(1), "Alben")
+        self.assertEqual(window.tabs.tabText(2), "Einstellungen")
         self.assertEqual(window.preview_panel.full_window_button.text(), "Vollbild")
         self.assertEqual(
             window.preview_panel.single_view.back_button.text(),
@@ -121,7 +122,8 @@ class MainWindowTests(unittest.TestCase):
             window.language_selector.findData("en")
         )
         self.assertEqual(window.tabs.tabText(0), "Pictures")
-        self.assertEqual(window.tabs.tabText(1), "Settings")
+        self.assertEqual(window.tabs.tabText(1), "Albums")
+        self.assertEqual(window.tabs.tabText(2), "Settings")
         self.assertEqual(window.preview_panel.full_window_button.text(), "Full window")
         self.assertEqual(
             window.preview_panel.single_view.back_button.text(),

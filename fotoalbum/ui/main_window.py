@@ -7,10 +7,12 @@ from pathlib import Path
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow
 
+from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, build_config
 from fotoalbum.domain.models import OrganizationSummary
 from fotoalbum.domain.protocols import SettingsStore, StorageBackendFactory
 
+from .album_coordinator import AlbumCoordinator
 from .controller import LibraryController
 from .help_dialog import show_help_dialog
 from .i18n import Translator
@@ -36,6 +38,7 @@ class MainWindow(QMainWindow):
         initial_data_dir: Path = DEFAULT_DATA_DIR,
         default_data_dir: Path = DEFAULT_DATA_DIR,
         storage_switcher: StorageBackendFactory | None = None,
+        album_service: AlbumService | None = None,
     ) -> None:
         """Initialize widgets, persisted preferences, and signal bindings."""
         super().__init__()
@@ -63,12 +66,27 @@ class MainWindow(QMainWindow):
         self.tabs, self.help_button = w.tabs, w.help_button
         self.quit_button, self.warning_banner = w.quit_button, w.warning_banner
         self.date_filter_bar, self.preview_panel = w.date_filter_bar, w.preview_panel
-        self.settings_tab = w.settings_tab
+        self.album_bar, self.album_tab, self.settings_tab = (
+            w.album_bar,
+            w.album_tab,
+            w.settings_tab,
+        )
         self.folder_panel = w.settings_tab.folder_panel
         self.database_panel = w.settings_tab.database_panel
         self.language_selector = w.settings_tab.language_selector
         self.font_size_spinbox = w.settings_tab.font_size_spinbox
         self.status_label, self.progress_bar = w.status_label, w.progress_bar
+        self.album_coordinator: AlbumCoordinator | None = None
+        if album_service is not None:
+            self.album_coordinator = AlbumCoordinator(
+                parent_widget=self, album_service=album_service,
+                controller=controller, loader=loader, translator=translator,
+                album_bar=self.album_bar, album_tab=self.album_tab,
+                preview_panel=self.preview_panel, settings_store=settings_store,
+                get_font_size=lambda: self._font_point_size,
+                on_status=self._set_status, on_error=self._show_error,
+                on_open_album_tab=lambda: self.tabs.setCurrentIndex(1),
+            )  # fmt: skip
         self._connect_signals()
         self.retranslate_ui()
 
@@ -95,12 +113,15 @@ class MainWindow(QMainWindow):
         t = self._translator.t
         self.setWindowTitle(t("window.title"))
         self.tabs.setTabText(0, t("tab.pictures"))
-        self.tabs.setTabText(1, t("tab.settings"))
+        self.tabs.setTabText(1, t("tab.albums"))
+        self.tabs.setTabText(2, t("tab.settings"))
         self.help_button.setText(t("button.help"))
         self.quit_button.setText(t("button.quit"))
         self.warning_banner.retranslate_ui(self._translator)
         self.date_filter_bar.retranslate_ui(self._translator)
+        self.album_bar.retranslate_ui(self._translator)
         self.preview_panel.retranslate_ui(self._translator)
+        self.album_tab.retranslate_ui(self._translator)
         self.settings_tab.retranslate_ui(self._translator)
         self.status_label.setText(self._state.render_status(self._translator))
 
@@ -109,6 +130,7 @@ class MainWindow(QMainWindow):
         self._font_point_size = clamp_font_size(point_size)
         apply_readable_font(self._container, self._font_point_size)
         self.preview_panel.set_font_point_size(self._font_point_size)
+        self.album_tab.set_font_point_size(self._font_point_size)
         if self._settings_store is not None:
             self._settings_store.save_font_size(self._font_point_size)
 
@@ -135,6 +157,9 @@ class MainWindow(QMainWindow):
         self.retranslate_ui()
 
     def _on_tab_changed(self, index: int) -> None:
+        if index == 1 and self.album_coordinator is not None:
+            self.album_coordinator.refresh()
+            return
         if index != 0 or self._controller.is_busy or not self._has_catalog_pictures:
             return
         if folders_differ_from_saved(
@@ -155,6 +180,8 @@ class MainWindow(QMainWindow):
     def _on_sync_succeeded(self) -> None:
         self._ref_checker.reset_dismissed()
         self.warning_banner.setVisible(False)
+        if self.album_coordinator is not None:
+            self.album_coordinator.refresh()
 
     def _on_data_dir_changed(self, target_dir: object) -> None:
         outcome = switch_storage_folder(
@@ -168,6 +195,7 @@ class MainWindow(QMainWindow):
             controller=self._controller,
             folder_panel=self.folder_panel,
             database_panel=self.database_panel,
+            album_coordinator=self.album_coordinator,
         )
         if outcome is None:
             return
@@ -263,6 +291,7 @@ class MainWindow(QMainWindow):
             return
         self._ref_checker.cancel_pending()
         self._ref_checker.wait_for_idle()
+        self.album_tab.shutdown()
         self.preview_panel.shutdown()
         self._loader.shutdown()
         event.accept()

@@ -43,6 +43,28 @@ Rechts neben den Bildern zeigt die Leiste alle Jahre und Monate.
 - Mit dem blauen Knopf **← Zurück zur Übersicht** (oder der Taste **Esc**)
   kehren Sie sofort zur Übersicht zurück.
 
+## Reiter „Alben“ – Eigene Fotoalben
+
+![Reiter Alben mit ausgewähltem Fotoalbum](images/gui-albums-de.png)
+
+Alben speichern **nur Verweise** auf Ihre Fotos – Ihre Originalbilder werden
+weder kopiert noch verändert.
+
+- **Neues Album anlegen:** Klicken Sie auf **+ Neues Album...** und geben Sie
+  einen Namen ein. Das neue Album wird sofort als **Standard-Album**
+  ausgewählt.
+- **Bilder durch Anklicken hinzufügen:** Solange oben im Reiter „Bilder“ ein
+  aktives Album gewählt ist, fügt jeder Klick auf ein Bild es mit einem
+  **grünen Haken** zum Album hinzu (ein weiterer Klick entfernt es wieder).
+  Mit **Vollbild** öffnen Sie weiterhin das scharfe Originalbild.
+- **Alben aus Unterordnern:** Klicken Sie links auf **Alben aus
+  Unterordnern**, um für jeden Unterordner automatisch ein Album mit dem
+  jeweiligen Ordnernamen anzulegen.
+- **Verwalten:** Rechts können Sie mit **+ Bilder hinzufügen...** weitere
+  Bilder auswählen oder mit **Aus Album entfernen** Verknüpfungen lösen. Links
+  können Sie ein Album **Als Standard setzen**, **Umbenennen...** oder
+  **Album löschen** (Ihre Originalfotos bleiben immer erhalten).
+
 ## Reiter „Einstellungen“
 
 ![Hauptfenster von Fotoalbum – Reiter Einstellungen](images/gui-settings-de.png)

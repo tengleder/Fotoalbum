@@ -8,10 +8,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from fotoalbum import __version__
+from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, DEFAULT_STORAGE_CONFIG_PATH
 from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.domain.protocols import StorageBackend
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
+from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
 from fotoalbum.infrastructure.storage_location import JsonStorageLocationStore
@@ -32,12 +34,14 @@ def _open_storage_backend(
     db_path = target_dir / "catalog.sqlite3"
     settings_store = SqliteSettingsStore(db_path)
     catalog = SqlitePictureCatalog(db_path)
+    albums = SqliteAlbumRepository(db_path)
     thumbnails = SqliteThumbnailCache(target_dir / "thumbnails.sqlite3")
     if location_store is not None:
         location_store.save_data_dir(target_dir)
     return StorageBackend(
         data_dir=target_dir,
         catalog=catalog,
+        albums=albums,
         thumbnails=thumbnails,
         settings_store=settings_store,
     )
@@ -85,6 +89,7 @@ def create_main_window(
 
     scanner = FileSystemPictureScanner()
     service = PictureLibraryService(scanner=scanner, catalog=backend.catalog)
+    album_service = AlbumService(repository=backend.albums)
     controller = LibraryController(service=service)
     loader = AsyncThumbnailLoader(provider=backend.thumbnails)
     translator = Translator(language=active_lang)
@@ -101,6 +106,7 @@ def create_main_window(
         initial_data_dir=active_data_dir,
         default_data_dir=DEFAULT_DATA_DIR,
         storage_switcher=switch_storage,
+        album_service=album_service,
     )
     if load_cached:
         summary = controller.load_cached_library()
