@@ -2,17 +2,22 @@
 
 Fotoalbum is a Python / Qt 6 (`PySide6`) desktop application for browsing and
 organizing large picture collections (designed for **up to 45,000 images**).
-Step 1 delivers multi-folder scanning, incremental SQLite WAL indexing,
+Step 1 delivers multi-folder scanning, a configurable database folder,
+background reference-drift checking, incremental SQLite WAL indexing,
 multi-core EXIF parsing and thumbnail generation, a sizable 4:3 preview grid,
 a Year/Month timeline scrollbar, and inclusive start/end date filtering.
+Step 2 adds reference-only albums, one-click album assignment, an Albums
+viewer with batch removal and Undo, subfolder-based album creation, and an
+embedded offline German HTML user guide.
 
 ## Language policy
 
 - **Technical documentation** (comments, Google-style docstrings, `README.md`,
-  `CHANGELOG.md`, `docs/index.md`, `docs/architecture.md`,
+  `CHANGELOG.md`, `docs/index.md`, `docs/architecture.md`, `docs/database.md`,
   `docs/development.md`, `docs/api.md`) is written strictly in **English**.
-- **User interface and user help** (`docs/guide.md` and the in-app Help dialog)
-  default to **simple, warm German** for elderly users with no IT knowledge.
+- **User interface and user help** (`docs/guide.md`, `Fotoalbum-Hilfe.html`,
+  and the in-app Help dialog) default to **simple, warm German** for elderly
+  users with no IT knowledge.
 - **Bilingual GUI** supports **German (`de`, default)** and **English (`en`)**
   via separate Android-style UTF-8 JSON dictionaries under
   `fotoalbum/ui/locales/` with instant live switching.
@@ -21,9 +26,11 @@ a Year/Month timeline scrollbar, and inclusive start/end date filtering.
 
 - [Benutzerhilfe (User guide)](guide.md) — simple German step-by-step help.
 - [Architecture](architecture.md) — 45,000-image design decisions, multi-core
-  processing, layered architecture, and Step 2 album readiness.
-- [Development](development.md) — setup, quality checks, tests, and read-only
-  `E:\RENATE_BILDER` testing notes.
+  processing, layered architecture, and Step 2 album design.
+- [Database](database.md) — SQLite WAL schemas, ER diagram, thumbnail BLOB
+  cache, PRAGMA settings, live storage switching, and backup notes.
+- [Development](development.md) — module map, coding rules, CPU budget, i18n
+  workflow, tests, screenshot/help builds, and release checklist.
 - [API reference](api.md) — generated Python API documentation.
 
 ## Quick commands

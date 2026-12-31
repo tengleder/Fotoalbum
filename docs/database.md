@@ -1,0 +1,413 @@
+# Database and storage reference
+
+Fotoalbum persists all local state in two **SQLite WAL** databases plus one tiny
+JSON bootstrap file inside the active database folder (`data/` by default).
+Original user photo folders (for example `E:\RENATE_BILDER`) are strictly
+**read-only** — Fotoalbum never writes, renames, moves, or deletes any image
+file.
+
+## Storage overview
+
+| Artifact | Default path | Adapter / owner | Purpose |
+| --- | --- | --- | --- |
+| Bootstrap pointer | `data/database_location.json` | `JsonStorageLocationStore` (`fotoalbum/infrastructure/storage_location.py`) | Records the user's chosen database directory across restarts |
+| Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, and UI preferences |
+| Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `320×240` JPEG preview BLOBs (regenerable cache) |
+
+While a SQLite database is open in **Write-Ahead Logging (WAL)** mode, SQLite
+may also create sibling `<name>.sqlite3-wal` and `<name>.sqlite3-shm` sidecar
+files. These files are managed automatically by SQLite and must not be edited
+manually.
+
+All files under `data/` are gitignored.
+
+---
+
+## Entity-relationship diagram
+
+```text
++-----------------------+
+|   catalog.sqlite3     |
++-----------------------+
+
+  +------------------------+          +----------------------------------+
+  | source_folders         |          | app_settings                     |
+  +------------------------+          +----------------------------------+
+  | PK path       TEXT     |          | PK key   TEXT                    |
+  |    recursive  INTEGER  |          |    value TEXT                    |
+  +------------------------+          +----------------------------------+
+                                      keys: "font_size", "language",
+                                            "active_album_id"
+
+  +-------------------------------+     +-----------------------------------+
+  | pictures                      |     | albums                            |
+  +-------------------------------+     +-----------------------------------+
+  | PK id              INTEGER AI |     | PK id          INTEGER AI         |
+  | UQ path            TEXT       |     | UQ name        TEXT               |
+  |    file_name       TEXT       |     |    created_at  TEXT               |
+  |    file_size_bytes INTEGER    |     +-----------------+-----------------+
+  |    mtime_ns        INTEGER    |                       | 1
+  |    taken_at        TEXT       |                       | ON DELETE CASCADE
+  |    date_source     TEXT       |                       |
+  +---------------+---------------+                       | *
+                  | 1                   +-----------------+-----------------+
+                  | ON DELETE CASCADE   | album_pictures                    |
+                  |                     +-----------------------------------+
+                  | *                   | PK,FK album_id    INTEGER         |
+                  +---------------------+ PK,FK picture_id  INTEGER         |
+                                        |       added_at    TEXT            |
+                                        +-----------------------------------+
+
+  Secondary index:
+    idx_pictures_taken_at ON pictures (taken_at, path)
+
+
++-----------------------+
+|  thumbnails.sqlite3   |   (separate regenerable cache database)
++-----------------------+
+
+  +-------------------------------+
+  | thumbnails                    |
+  +-------------------------------+
+  | PK cache_key  TEXT (SHA-1)    |  SHA-1(f"{path}|{mtime_ns}|"
+  |    data       BLOB (JPEG)     |        f"{file_size_bytes}|{W}x{H}")
+  |    updated_at INTEGER (epoch) |
+  +-------------------------------+
+```
+
+---
+
+## Bootstrap pointer (`data/database_location.json`)
+
+The active database folder is stored in `DEFAULT_STORAGE_CONFIG_PATH`
+(`data/database_location.json`, defined in `fotoalbum/application/config.py`)
+via `JsonStorageLocationStore` (`fotoalbum/infrastructure/storage_location.py`).
+
+Example payload (UTF-8, 2-space indent, trailing newline):
+
+```json
+{
+  "data_dir": "D:\\Fotoalbum-Daten"
+}
+```
+
+### Write and fallback semantics
+
+- **Atomic write**: `save_data_dir()` writes to a sibling temporary file
+  (`database_location.json.tmp`) and swaps it into place with `Path.replace()`
+  so a crash cannot leave a half-written JSON file.
+- **Safe fallback**: `load_data_dir()` falls back to `DEFAULT_DATA_DIR`
+  (`<repo>/data`) if the file is missing, unreadable, invalid JSON, not a JSON
+  object, or has an empty/non-string `data_dir` value.
+- **Test and doc-build isolation**: `create_main_window(..., data_dir=...,
+  storage_config_path=...)` accepts explicit overrides so automated tests and
+  the MkDocs screenshot hook never touch the user's real
+  `data/database_location.json`.
+
+---
+
+## Catalog and album database (`catalog.sqlite3`)
+
+`SqlitePictureCatalog`, `SqliteAlbumRepository`, and `SqliteSettingsStore` all
+share the single `catalog.sqlite3` file and run the same idempotent DDL
+(`SCHEMA_SQL` in `fotoalbum/infrastructure/sqlite_schema.py`) during
+initialization.
+
+### Connection and PRAGMA configuration
+
+Every adapter opens short-lived connections inside a `@contextmanager`
+`_connection()` helper:
+
+| Setting | Value | Reason |
+| --- | --- | --- |
+| `timeout` | `30.0` s | Avoids spurious `database is locked` errors during concurrent reads/writes |
+| `PRAGMA journal_mode` | `WAL` | Concurrent readers without blocking writers; atomic commits |
+| `PRAGMA foreign_keys` | `ON` | Enforces `album_pictures` foreign keys and `ON DELETE CASCADE` (`SqlitePictureCatalog` and `SqliteAlbumRepository`) |
+| Commit / rollback | Explicit per context | Commits on clean exit, rolls back on exception |
+| Close | Always in `finally:` | Critical on Windows to prevent `WinError 32` when switching or deleting folders |
+
+### Complete DDL
+
+```sql
+CREATE TABLE IF NOT EXISTS source_folders (
+    path TEXT PRIMARY KEY,
+    recursive INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS pictures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    path TEXT NOT NULL UNIQUE,
+    file_name TEXT NOT NULL,
+    file_size_bytes INTEGER NOT NULL,
+    mtime_ns INTEGER NOT NULL,
+    taken_at TEXT NOT NULL,
+    date_source TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pictures_taken_at
+    ON pictures (taken_at, path);
+CREATE TABLE IF NOT EXISTS albums (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS album_pictures (
+    album_id INTEGER NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
+    picture_id INTEGER NOT NULL REFERENCES pictures(id) ON DELETE CASCADE,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (album_id, picture_id)
+);
+CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+```
+
+### Table: `source_folders`
+
+Stores the root directories configured on the **Settings** tab.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `path` | `TEXT PRIMARY KEY` | Absolute path to a configured root photo folder |
+| `recursive` | `INTEGER NOT NULL DEFAULT 1` | `1` to scan subdirectories, `0` for top-level files only |
+
+- Loaded via `ORDER BY rowid ASC` to preserve user insertion order.
+- `save_folders()` replaces all rows inside a single transaction (`DELETE` +
+  `executemany`).
+
+### Table: `pictures`
+
+Stores one metadata row per indexed picture file.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` | Stable surrogate key referenced by `album_pictures.picture_id` |
+| `path` | `TEXT NOT NULL UNIQUE` | Full filesystem path to the original image |
+| `file_name` | `TEXT NOT NULL` | Basename displayed under each thumbnail |
+| `file_size_bytes` | `INTEGER NOT NULL` | File size in bytes (non-negative) |
+| `mtime_ns` | `INTEGER NOT NULL` | Filesystem modification time in nanoseconds (`stat().st_mtime_ns`) |
+| `taken_at` | `TEXT NOT NULL` | Naive local ISO-8601 capture timestamp (`YYYY-MM-DDTHH:MM:SS`, optional microseconds) |
+| `date_source` | `TEXT NOT NULL` | Origin of `taken_at`: `'exif'` or `'file_mtime'` (`DateSource` enum) |
+
+**Index:** `idx_pictures_taken_at ON pictures (taken_at, path)`.
+
+#### Capture-date extraction rules
+
+During indexing, `fotoalbum/infrastructure/exif_reader.py` reads at most **64 KB**
+per JPEG or TIFF header across a multi-core `ThreadPoolExecutor` (capped at 80%
+of logical CPUs):
+
+1. EXIF IFD tag `0x9003` (`DateTimeOriginal`)
+2. EXIF IFD tag `0x9004` (`DateTimeDigitized`)
+3. IFD0 tag `0x0132` (`DateTime`)
+4. Fallback: filesystem `mtime_ns` converted to local naive `datetime`
+   (`date_source = 'file_mtime'`)
+
+#### Querying and date-range filtering
+
+- Pictures are returned **newest-first**: `ORDER BY taken_at DESC, path DESC`.
+- Optional inclusive `DateRange` filters add:
+  - `taken_at >= '<YYYY-MM-DD>T00:00:00'` when `start` is set.
+  - `taken_at <= '<YYYY-MM-DD>T23:59:59.999999'` when `end` is set.
+- `get_date_bounds()` runs `SELECT MIN(taken_at), MAX(taken_at) FROM pictures`.
+
+#### Incremental sync semantics
+
+`SqlitePictureCatalog.sync_scanned_files()` keeps synchronization fast and
+preserves album links:
+
+1. Loads existing `(path, mtime_ns, file_size_bytes)` tuples into memory.
+2. Skips unchanged files whose `(mtime_ns, file_size_bytes)` match disk.
+3. Parses EXIF dates in parallel only for new or modified files.
+4. Upserts changed rows using `ON CONFLICT(path) DO UPDATE` — this **preserves
+   `pictures.id`** so existing `album_pictures` references remain intact.
+5. Deletes rows whose `path` is no longer present on disk; `ON DELETE CASCADE`
+   automatically removes any orphaned rows from `album_pictures`.
+
+### Table: `albums`
+
+Stores user-defined reference-only albums.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` | Unique album identifier |
+| `name` | `TEXT NOT NULL UNIQUE` | Trimmed non-empty album name |
+| `created_at` | `TEXT NOT NULL` | Local ISO-8601 creation timestamp |
+
+- `SqliteAlbumRepository` trims leading/trailing whitespace via
+  `_normalize_name()` and raises `InvalidAlbumNameError` for blank names,
+  `DuplicateAlbumNameError` on unique-constraint violations, and
+  `AlbumNotFoundError` when updating or deleting an unknown ID.
+- `list_albums()` joins `album_pictures` via `LEFT JOIN` to compute
+  `picture_count` and orders albums newest-first
+  (`ORDER BY a.created_at DESC, a.id DESC`).
+
+### Table: `album_pictures`
+
+Many-to-many join table linking albums to indexed pictures by reference only.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `album_id` | `INTEGER NOT NULL` | FK → `albums(id) ON DELETE CASCADE` |
+| `picture_id` | `INTEGER NOT NULL` | FK → `pictures(id) ON DELETE CASCADE` |
+| `added_at` | `TEXT NOT NULL` | Local ISO-8601 timestamp when the reference was added |
+
+- **Primary key**: composite `(album_id, picture_id)` prevents duplicate links.
+- **Safety guarantee**: deleting an album deletes only its rows in
+  `album_pictures`; rows in `pictures` and original image files on disk are
+  never touched.
+- Single and batch inserts use `INSERT OR IGNORE` (idempotent).
+- `add_pictures_to_album()` and `remove_pictures_from_album()` execute inside a
+  single transaction and return the exact `conn.total_changes` delta.
+- `list_album_pictures()` joins `pictures` and sorts newest-first
+  (`ORDER BY p.taken_at DESC, p.path DESC`).
+
+### Table: `app_settings`
+
+Lightweight key-value table persisting UI preferences inside the active
+`catalog.sqlite3`.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `key` | `TEXT PRIMARY KEY` | Preference identifier |
+| `value` | `TEXT NOT NULL` | Serialized string value |
+
+Currently stored keys (`fotoalbum/infrastructure/sqlite_settings.py`):
+
+| Key | Format / allowed values | Semantics |
+| --- | --- | --- |
+| `font_size` | Integer string (`"10"`–`"16"`) | Accessible UI font size in points |
+| `language` | `"de"` or `"en"` | Active GUI language code |
+| `active_album_id` | Integer album ID string | Default album for one-click assignment; row is deleted when cleared (`None`) |
+
+---
+
+## Packed thumbnail cache database (`thumbnails.sqlite3`)
+
+Rather than storing up to 45,000 tiny loose `.jpg` files on NTFS (which incurs
+heavy Windows open/close overhead), `SqliteThumbnailCache` packs all preview
+images as BLOB rows inside one SQLite WAL database.
+
+### Schema
+
+```sql
+CREATE TABLE IF NOT EXISTS thumbnails (
+    cache_key TEXT PRIMARY KEY,
+    data BLOB NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+```
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `cache_key` | `TEXT PRIMARY KEY` | Lowercase hex SHA-1 digest of `"{path}\|{mtime_ns}\|{file_size_bytes}\|{max_width}x{max_height}"` |
+| `data` | `BLOB NOT NULL` | Encoded JPEG preview bytes |
+| `updated_at` | `INTEGER NOT NULL` | Unix epoch timestamp (`int(time.time())`) when written |
+
+Because `mtime_ns`, `file_size_bytes`, and target dimensions are hashed into
+`cache_key`, modified files or resized preview targets invalidate stale entries
+automatically.
+
+### BLOB encoding pipeline
+
+Default configuration: `max_width=320`, `max_height=240`, `jpeg_quality=80`,
+`optimize=False`.
+
+1. Open source image with Pillow and read EXIF orientation tag (`0x0112`).
+2. Call `image.draft("RGB", (320, 240))` when supported to skip decoding full
+   DCT detail for large JPEGs.
+3. Resize **before** rotating (`image.thumbnail(..., Image.Resampling.BILINEAR)`)
+   so full 12+ MP bitmaps are never transposed.
+4. Apply EXIF orientation transpose (`_TRANSPOSE_MAP` for values `2`–`8`) and
+   convert to `RGB` if needed.
+5. Encode directly into `io.BytesIO()` with zero temporary files on disk.
+
+### Connection and PRAGMA settings
+
+| Setting | Value | Reason |
+| --- | --- | --- |
+| `timeout` | `30.0` s | Tolerates concurrent worker writes |
+| `check_same_thread` | `False` | Allows clean cross-thread closing during `close()` |
+| `PRAGMA journal_mode` | `WAL` | Lock-free parallel reads across worker threads |
+| `PRAGMA wal_autocheckpoint` | `200` | Keeps the WAL file compact for fast application exit |
+| `PRAGMA synchronous` | `NORMAL` | Fast commits with WAL crash safety (cache is regenerable) |
+| `PRAGMA cache_size` | `-32000` | ~32 MB in-memory SQLite page cache per connection |
+| `PRAGMA temp_store` | `MEMORY` | Avoids temporary disk files for internal operations |
+
+### Concurrency and cooperative shutdown
+
+- **Thread-local connections**: each worker thread owns a dedicated SQLite
+  connection stored on `threading.local()` and tracked in `_connections`
+  (guarded by `_conn_lock`).
+- **Serialized writes**: `_write_lock` serializes `INSERT OR REPLACE` commits so
+  multi-core encoders never collide on write transactions.
+- **Fast cooperative exit**: `request_stop()` sets `_stop_event`
+  (`threading.Event`). In-flight workers check `_stop_event.is_set()` before
+  lookup, before encoding, and before writing to SQLite, aborting immediately
+  on shutdown before `close()` closes every tracked connection.
+
+---
+
+## Live storage folder switching
+
+Users can switch the active database directory at runtime from the **Settings**
+tab without restarting Fotoalbum (`main.py` `_open_storage_backend()` and
+`fotoalbum/ui/storage_switch.py`):
+
+1. `switch_storage_folder()` ignores no-op requests (same resolved path) and
+   blocks switching while a sync is busy.
+2. `_open_storage_backend()` creates the target directory, opens
+   `SqliteSettingsStore`, `SqlitePictureCatalog`, `SqliteAlbumRepository` on
+   `<target_dir>/catalog.sqlite3`, opens `SqliteThumbnailCache` on
+   `<target_dir>/thumbnails.sqlite3`, and writes `<target_dir>` atomically to
+   `database_location.json`.
+3. `apply_storage_backend()` seeds the current `font_size` and `language` into
+   the new `app_settings` if unset, clears any active date filter, drains and
+   closes the old thumbnail provider (`loader.replace_provider(...)`), swaps the
+   catalog (`controller.replace_catalog(...)`), refreshes the folder/database
+   panels, and rebinds `album_coordinator.replace_backend(...)`.
+4. If opening the target directory fails with `OSError` (for example an
+   unwritable location), the previous backend remains active, the UI reverts
+   the displayed path, and `error.database_folder_unwritable` is reported.
+5. If the newly opened catalog already contains indexed pictures, a background
+   reference drift check starts automatically.
+
+---
+
+## Operational notes: inspection, backup, and schema evolution
+
+### Read-only inspection
+
+Run read-only queries with the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -c "import sqlite3; c=sqlite3.connect('file:data/catalog.sqlite3?mode=ro', uri=True); print('pictures:', c.execute('SELECT COUNT(*) FROM pictures').fetchone()[0]); print('albums:', c.execute('SELECT id, name FROM albums').fetchall())"
+```
+
+```powershell
+.\.venv\Scripts\python.exe -c "import sqlite3; c=sqlite3.connect('file:data/thumbnails.sqlite3?mode=ro', uri=True); print('thumbnails:', c.execute('SELECT COUNT(*) FROM thumbnails').fetchone()[0])"
+```
+
+### Backup and recovery
+
+- **Close Fotoalbum first** so SQLite checkpoints WAL files cleanly and
+  releases all file handles on Windows.
+- Back up `catalog.sqlite3` (and `database_location.json` if using a custom
+  location): this holds all source folders, album definitions, picture
+  references, and UI settings.
+- `thumbnails.sqlite3` is a **regenerable cache**; deleting it simply causes
+  previews to be rebuilt lazily on demand without losing any albums or metadata.
+
+### Schema evolution guidelines
+
+- Keep `SCHEMA_SQL` in `fotoalbum/infrastructure/sqlite_schema.py` idempotent
+  (`CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`).
+- When adding columns or changing constraints on existing tables, write an
+  explicit migration helper checking `PRAGMA table_info(<table>)` before
+  running `ALTER TABLE`, and add unit tests covering both fresh creation and
+  upgrade from the previous schema.
+- Never drop and recreate `pictures` rows during resyncs — use
+  `ON CONFLICT(path) DO UPDATE` so `album_pictures.picture_id` foreign keys
+  stay valid.
+- Always open SQLite connections with a `finally: conn.close()` guard (or the
+  shared `_connection()` context manager) so temporary test directories can be
+  deleted cleanly on Windows.

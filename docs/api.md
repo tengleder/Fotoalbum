@@ -17,6 +17,8 @@ docstrings.
 
 ::: fotoalbum.domain.protocols
 
+::: fotoalbum.domain.concurrency
+
 ::: fotoalbum.domain.reference_check
 
 ## Application layer

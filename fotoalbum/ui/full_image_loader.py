@@ -7,6 +7,8 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, Signal
 from PySide6.QtGui import QImage, QImageReader, QPixmap
 
+from fotoalbum.domain.concurrency import compute_background_worker_count
+
 
 def load_original_qimage(path: Path, target_size: QSize) -> QImage | None:
     """Decode ``path`` fitted inside ``target_size`` with EXIF auto-rotation."""
@@ -61,7 +63,7 @@ class AsyncOriginalLoader(QObject):
         """Create a small dedicated thread pool for full-resolution decodes."""
         super().__init__(parent)
         self._pool = QThreadPool(self)
-        self._pool.setMaxThreadCount(2)
+        self._pool.setMaxThreadCount(min(2, compute_background_worker_count()))
         self._signals = _OriginalSignals()
         self._signals.ready.connect(self.image_ready.emit)
         self._next_id = 0

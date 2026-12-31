@@ -58,19 +58,25 @@ heavy Windows open/close overhead. Instead:
   asynchronously with adjacent-photo prefetching and a wide
   **← Back to overview** (`← Zurück zur Übersicht`) button.
 
-### 3. Multi-core CPU auto-detection
+### 3. Multi-core CPU auto-detection (max 80% budget)
 
-Fotoalbum detects available logical CPU cores via `os.cpu_count() or 1`:
+Fotoalbum detects available logical CPU cores via `os.cpu_count() or 1` and
+caps all background worker pools at **at most 80%** via
+`fotoalbum.domain.concurrency.compute_background_worker_count()`, leaving
+**at least 20% reserved for the operating system** (minimum 1 worker):
 
 - `fotoalbum.infrastructure.concurrency.detect_worker_count()` drives
   `ThreadPoolExecutor` pools for:
   - Parallel JPEG APP1 EXIF capture-date reading (`resolve_dates_in_parallel`),
     reading only the first 64 KB per file instead of decoding images.
-  - Parallel batch thumbnail pre-warming (`DiskThumbnailCache.prewarm_thumbnails`)
-    leveraging Pillow's GIL-releasing C JPEG decoder and resizer.
+  - Parallel batch thumbnail pre-warming
+    (`SqliteThumbnailCache.prewarm_thumbnails`) leveraging Pillow's
+    GIL-releasing C JPEG decoder and resizer.
 - `fotoalbum.ui.thumbnail_loader.AsyncThumbnailLoader` sizes its private
-  `QThreadPool` to `os.cpu_count() or 1` so on-demand thumbnail sizing uses all
-  available cores automatically while keeping the Qt UI responsive.
+  `QThreadPool` to `compute_background_worker_count()` (with background-only
+  pre-warm workers further capped to keep scrolling and dialogs responsive).
+- `fotoalbum.ui.full_image_loader.AsyncOriginalLoader` sizes its pool to
+  `min(2, compute_background_worker_count())`.
 
 ## Layer diagram and dependency rules
 

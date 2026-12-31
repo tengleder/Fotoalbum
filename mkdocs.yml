@@ -26,5 +26,6 @@ nav:
   - Overview: index.md
   - Benutzerhilfe (User guide): guide.md
   - Architecture: architecture.md
+  - Database: database.md
   - Development: development.md
   - API reference: api.md

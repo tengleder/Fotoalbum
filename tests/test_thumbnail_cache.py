@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from fotoalbum.domain.concurrency import compute_background_worker_count
 from fotoalbum.domain.models import PictureItem
 from fotoalbum.infrastructure.concurrency import detect_worker_count
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
@@ -27,9 +28,20 @@ def _make_picture(path: Path) -> PictureItem:
 
 
 class ThumbnailCacheTests(unittest.TestCase):
-    def test_detect_worker_count_is_positive(self) -> None:
+    def test_detect_worker_count_caps_at_80_percent_and_reserves_20_percent(
+        self,
+    ) -> None:
         self.assertGreaterEqual(detect_worker_count(), 1)
+        self.assertEqual(detect_worker_count(), compute_background_worker_count())
         self.assertEqual(detect_worker_count(3), 3)
+
+        expected = {1: 1, 2: 1, 4: 3, 5: 4, 8: 6, 10: 8, 16: 12, 32: 25}
+        for total_cpus, exp_workers in expected.items():
+            workers = compute_background_worker_count(total_cpus)
+            self.assertEqual(workers, exp_workers, f"cpu_count={total_cpus}")
+            if total_cpus >= 2:
+                self.assertLessEqual(workers / total_cpus, 0.80)
+                self.assertGreaterEqual((total_cpus - workers) / total_cpus, 0.20)
 
     def test_stores_blobs_in_single_sqlite_file_without_loose_jpegs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

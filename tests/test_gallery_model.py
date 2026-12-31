@@ -16,6 +16,7 @@ from PySide6.QtCore import QEventLoop, QRect, QSize
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 
+from fotoalbum.domain.concurrency import compute_background_worker_count
 from fotoalbum.domain.models import PictureItem
 from fotoalbum.ui.full_image_loader import load_fitted_pixmap
 from fotoalbum.ui.gallery_delegate import (
@@ -67,9 +68,9 @@ class GalleryModelTests(unittest.TestCase):
             assert pixmap is not None
             self.assertEqual((pixmap.width(), pixmap.height()), (600, 300))
 
-    def test_loader_defaults_to_all_available_cpu_cores(self) -> None:
+    def test_loader_defaults_to_80_percent_cpu_budget(self) -> None:
         loader = AsyncThumbnailLoader(_StubThumbnailProvider())
-        self.assertEqual(loader.worker_count, max(1, os.cpu_count() or 1))
+        self.assertEqual(loader.worker_count, compute_background_worker_count())
         loader.shutdown()
 
     def test_model_formats_dates_and_decodes_in_memory_qimage(self) -> None:

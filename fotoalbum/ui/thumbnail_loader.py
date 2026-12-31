@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import threading
 from collections import deque
 from collections.abc import Sequence
@@ -10,6 +9,7 @@ from collections.abc import Sequence
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 from PySide6.QtGui import QImage
 
+from fotoalbum.domain.concurrency import compute_background_worker_count
 from fotoalbum.domain.models import PictureItem
 from fotoalbum.domain.protocols import ThumbnailProvider
 
@@ -50,8 +50,10 @@ class AsyncThumbnailLoader(QObject):
         super().__init__(parent)
         self._provider = provider
         self._pool = QThreadPool(self)
-        workers = max(
-            1, max_threads if max_threads is not None else os.cpu_count() or 1
+        workers = (
+            max(1, max_threads)
+            if max_threads is not None
+            else compute_background_worker_count()
         )
         self._pool.setMaxThreadCount(workers)
         self._signals = _LoaderSignals()

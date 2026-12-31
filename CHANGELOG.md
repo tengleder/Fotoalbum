@@ -3,9 +3,34 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.1.2] - 2026-12-31
 
-Future enhancements and fixes will be listed here.
+### Added
+
+- Comprehensive English developer documentation in
+  [docs/development.md](docs/development.md) covering the module map, 4-layer
+  AST rules (`<= 300` lines), 80% CPU budget, i18n workflow, testing,
+  screenshot/help generation, and release checklist.
+- Dedicated English SQLite database and storage reference in
+  [docs/database.md](docs/database.md) (ER diagram, `catalog.sqlite3` and
+  `thumbnails.sqlite3` DDL, `database_location.json`, PRAGMAs, incremental
+  sync, live storage switching, and backup/migration notes), wired into
+  `mkdocs.yml`, `docs/index.md`, and `README.md`.
+
+### Changed
+
+- Capped all background worker pools (EXIF indexing, thumbnail pre-warming,
+  on-demand thumbnail loading, and original-image loading) to **at most 80% of
+  available logical CPU cores**, leaving **at least 20% reserved for the
+  operating system** via `fotoalbum.domain.concurrency.compute_background_worker_count()`.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`85 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 55 source files.
+- All 61 tests pass under both `unittest` and `pytest`.
+- `mkdocs build --strict` (`4.57 s`) and `Fotoalbum-Hilfe.html` (`321030 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.1.2`.
 
 ## [2.1.1] - 2026-12-31
 

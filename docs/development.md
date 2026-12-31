@@ -1,20 +1,139 @@
 # Development guide
 
-## Language rules
+This guide covers repository layout, architecture rules, database pointers,
+concurrency, localization, testing, documentation builds, and release steps
+for **Fotoalbum**.
 
-- Technical docs, comments, docstrings, and `CHANGELOG.md`: **English**.
-- UI strings and end-user help (`docs/guide.md`, Help dialog): **simple, polite
-  German** for elderly users with no IT knowledge.
-- Bilingual dictionaries: `fotoalbum/ui/locales/de.json` and `en.json` must
-  keep identical keys and format placeholders (`tests/test_i18n.py`).
+## Language and documentation policy
 
-## Small-module rule
+- **Technical documentation** (code comments, Google-style docstrings,
+  `README.md`, `CHANGELOG.md`, `docs/index.md`, `docs/architecture.md`,
+  `docs/database.md`, `docs/development.md`, `docs/api.md`): strictly
+  **English**.
+- **User interface and end-user help** (`docs/guide.md`,
+  `Fotoalbum-Hilfe.html`, and the in-app Help dialog): **simple, polite
+  German** designed for elderly users with no IT knowledge.
+- **Bilingual GUI**: separate Android-style UTF-8 JSON dictionaries live in
+  `fotoalbum/ui/locales/de.json` and `fotoalbum/ui/locales/en.json`. Both files
+  must keep identical keys and format placeholders (`tests/test_i18n.py`).
+
+## Project structure and module map
+
+| Path | Responsibility |
+| --- | --- |
+| `main.py` | Composition root and CLI entry point (`--version`, `--lang`) |
+| `fotoalbum/__init__.py` | Package metadata and canonical `__version__` string |
+| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `reference_check.py`, `timeline.py` |
+| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`) and default paths/config normalization (`config.py`) |
+| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_settings.py`, `thumbnail_cache.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
+| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
+| `scripts/build_standalone_help.py` | Builds the single-file offline German guide `Fotoalbum-Hilfe.html` with Base64-embedded screenshots |
+| `docs/` | MkDocs documentation source, `docs/hooks/generate_gui_screenshots.py`, and generated screenshots under `docs/images/` |
+| `tests/` | `unittest`/`pytest` suite covering domain logic, SQLite, albums, reference drift, concurrency, i18n parity, offscreen Qt widgets, standalone help, and AST architecture rules |
+
+## Architecture and coding standards
+
+### Layer dependency rules
+
+One-way dependencies are enforced automatically by AST checks in
+`tests/test_architecture.py`:
+
+| Layer | May import | Must NOT import |
+| --- | --- | --- |
+| `fotoalbum.domain` | Python stdlib only | `PySide6`, `application`, `infrastructure`, `ui` |
+| `fotoalbum.application` | stdlib, `domain` | `PySide6`, `infrastructure`, `ui` |
+| `fotoalbum.infrastructure` | stdlib, `PIL`, `domain` | `PySide6`, `ui` |
+| `fotoalbum.ui` | stdlib, `PySide6`, `domain`, `application` | `infrastructure` |
+| `main.py` | All layers | — |
+
+### Small-module rule
 
 Every production `.py` module under `fotoalbum/` and `main.py` must stay
-**<= 200 lines** (`test_production_modules_stay_small` in
-`tests/test_architecture.py`).
+**<= 300 lines** (`MAX_PRODUCTION_MODULE_LINES = 300` in
+`tests/test_architecture.py`). When a module approaches this limit, split
+cohesive layout builders, dialog helpers, or coordinators into a sibling
+module.
+
+### Typing, linting, and docstrings
+
+Configuration lives in `pyproject.toml`:
+
+- **Ruff**: `line-length = 88`, `target-version = "py312"`, rules
+  `E, F, I, UP, B, SIM, D` with Google-style docstrings (`D` ignored in
+  `tests/*`).
+- **Mypy**: `python_version = "3.14"`, `strict = true`,
+  `warn_unreachable = true`, checking `main.py` and `fotoalbum/`.
+
+## Database and storage
+
+Fotoalbum stores local state inside a user-configurable database directory
+(`data/` by default) using two SQLite WAL databases and one JSON bootstrap
+pointer:
+
+- `data/database_location.json` — active database folder pointer.
+- `<data_dir>/catalog.sqlite3` — `source_folders`, `pictures`, `albums`,
+  `album_pictures`, and `app_settings`.
+- `<data_dir>/thumbnails.sqlite3` — packed `320×240` JPEG preview BLOB cache.
+
+See the dedicated [Database reference](database.md) for the ER diagram, exact
+SQL DDL, PRAGMA settings, incremental sync semantics, live folder switching,
+and backup/migration guidance.
+
+## Concurrency, CPU budget, and shutdown
+
+### 80% maximum CPU budget
+
+All background worker pools share a single policy in
+`fotoalbum.domain.concurrency`:
+
+- `MAX_BACKGROUND_CPU_PERCENT = 80`
+- `compute_background_worker_count(cpu_count=None)` returns
+  `max(1, (total * 80) // 100)`, reserving **at least 20%** of logical CPU
+  cores for the operating system (minimum 1 worker).
+
+### Worker pools
+
+| Component | Pool type | Sizing / behavior |
+| --- | --- | --- |
+| `exif_reader.resolve_dates_in_parallel()` | `ThreadPoolExecutor` | `detect_worker_count(max_workers)` (64 KB header reads) |
+| `SqliteThumbnailCache.prewarm_thumbnails()` | `ThreadPoolExecutor` | `detect_worker_count(max_workers)` (GIL-releasing Pillow JPEG encode) |
+| `AsyncThumbnailLoader` | `QThreadPool` | `compute_background_worker_count()`; LIFO visible queue (cap 96) + throttled idle background pre-warm (`max(1, min(4, workers // 4))`, pausable via `set_background_paused()`) |
+| `AsyncOriginalLoader` | `QThreadPool` | `min(2, compute_background_worker_count())` for full-resolution viewing & neighbor prefetch |
+| `TaskWorker` (`worker.py`) | `QThread` | Syncs library off the UI thread; throttles progress updates to ~100 emissions |
+| `SimpleWorker` (`reference_checker.py`) | `QThread` | Runs non-blocking disk-vs-catalog reference drift checks with generation-based cancellation |
+
+### Clean shutdown sequence
+
+`MainWindow.closeEvent()` blocks closing while a library sync is running
+(`status.wait_before_close`). Otherwise it executes:
+
+1. `self.hide()` immediately so the UI disappears without lag.
+2. Cancel and wait (up to 1 s) for `ReferenceCheckCoordinator`.
+3. Shut down `album_tab` and `preview_panel` original-image loaders.
+4. `AsyncThumbnailLoader.shutdown(2000)`: clears queued tasks, calls
+   `SqliteThumbnailCache.request_stop()` (setting `_stop_event` so active
+   encodes/writes abort immediately), waits up to 2 s, and closes all
+   thread-local SQLite connections.
+
+Background thumbnail pre-warming is also paused via
+`set_background_paused(True)` around folder picker dialogs and active syncs
+so Windows stays responsive.
+
+## Localization (i18n) workflow
+
+1. Add every new key to **both** `fotoalbum/ui/locales/de.json` and
+   `fotoalbum/ui/locales/en.json` with identical `{placeholder}` names.
+2. Keep German text warm, concise, and jargon-free for elderly users.
+3. Read strings via `translator.t("section.key", param=value)` and refresh
+   them inside each widget's `retranslate_ui(translator)` method so live
+   language switching works without restarting.
+4. Run `pytest tests/test_i18n.py` to confirm key parity, placeholder parity,
+   and non-empty entries.
 
 ## Environment setup
+
+On Windows, always invoke the virtual environment interpreter explicitly
+(`.\.venv\Scripts\python.exe`), not bare `python`:
 
 ```powershell
 & "C:\Users\englt\AppData\Local\Python\pythoncore-3.14-64\python.exe" -m venv .venv
@@ -26,7 +145,9 @@ Note: `C:\ProgramData\pip\pip.ini` configures an unreachable extra index URL
 (`pypi.ngc.nvidia.com`). Fotoalbum uses **no** NVIDIA packages; `--retries 0`
 avoids retry stalls when installing from PyPI.
 
-## Read-only test picture dataset
+## Testing and read-only dataset
+
+### Read-only test picture dataset
 
 ```text
 E:\RENATE_BILDER
@@ -37,10 +158,29 @@ Never modify, move, rename, or delete files inside `E:\RENATE_BILDER`. Local
 SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
 (gitignored).
 
-## Quality checks & tests
+### Test suite conventions
+
+- Tests live in `tests/test_*.py` and run cleanly under both `unittest` and
+  `pytest`.
+- Every test uses isolated `tempfile.TemporaryDirectory()` directories and
+  explicit `data_dir` overrides so the real `data/` folder and
+  `database_location.json` are never touched.
+- GUI tests set `QT_QPA_PLATFORM=offscreen`. Under `offscreen`,
+  `HtmlHelpDialog` automatically uses `QTextBrowser` instead of
+  `QWebEngineView` (`fotoalbum/ui/help_dialog.py`).
+- Key guardrails:
+  - `tests/test_architecture.py` — 4-layer AST imports & `<= 300` line limit.
+  - `tests/test_i18n.py` — `de.json` / `en.json` key & placeholder parity.
+  - `tests/test_sqlite_catalog.py`, `tests/test_albums.py`,
+    `tests/test_thumbnail_cache.py`, `tests/test_storage_location.py` — SQLite
+    schemas, cascade deletes, CPU cap, BLOB cache, and storage switching.
+  - `tests/test_standalone_help.py` — validates generated
+    `Fotoalbum-Hilfe.html` structure and embedded assets.
+
+## Quality checks and build commands
 
 ```powershell
-.\.venv\Scripts\python.exe -m compileall -q main.py fotoalbum tests docs/hooks
+.\.venv\Scripts\python.exe -m compileall -q main.py fotoalbum tests docs/hooks scripts
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m ruff format --check .
 .\.venv\Scripts\python.exe -m mypy
@@ -49,10 +189,43 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
 .\.venv\Scripts\python.exe -m mkdocs build --strict
 ```
 
-## Documentation screenshots
+## Documentation screenshots and standalone HTML help
 
-`docs/hooks/generate_gui_screenshots.py` generates synthetic landscape and
-portrait sample JPEGs in a temporary directory, indexes them with SQLite +
-`SqliteThumbnailCache`, and captures `docs/images/gui-main-de.png`,
-`docs/images/gui-viewer-de.png`, `docs/images/gui-settings-de.png`, and
-`docs/images/gui-main-en.png` automatically before each MkDocs build.
+### Automatic MkDocs screenshots
+
+`docs/hooks/generate_gui_screenshots.py` runs during `on_pre_build` on every
+`mkdocs build`. It generates synthetic sample JPEGs in a temporary directory,
+indexes them into temporary SQLite databases, and captures five screenshots:
+
+- `docs/images/gui-main-de.png` — German Pictures overview
+- `docs/images/gui-viewer-de.png` — German full-resolution single-picture view
+- `docs/images/gui-albums-de.png` — German Albums tab
+- `docs/images/gui-settings-de.png` — German Settings tab (`1360×760`)
+- `docs/images/gui-main-en.png` — English Pictures overview with active date filter
+
+### Standalone offline German HTML help
+
+After rebuilding MkDocs (so `docs/images/*.png` are up to date), regenerate
+the single-file offline user guide `Fotoalbum-Hilfe.html`:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/build_standalone_help.py
+```
+
+The output embeds screenshots as Base64 data URIs with zero external network
+dependencies and is also displayed directly inside Fotoalbum's embedded Help
+viewer (`HtmlHelpDialog`).
+
+## Release checklist
+
+1. Update `__version__` in `fotoalbum/__init__.py` and `version` in
+   `pyproject.toml`.
+2. Add the new version section and validation summary to `CHANGELOG.md`.
+3. Run `.\.venv\Scripts\python.exe -m mkdocs build --strict` so all five
+   screenshots reflect the new version title and all links validate.
+4. Run `.\.venv\Scripts\python.exe scripts/build_standalone_help.py` so
+   `Fotoalbum-Hilfe.html` embeds the fresh screenshots.
+5. Run all quality checks (`compileall`, `ruff check`, `ruff format --check`,
+   `mypy`, `unittest`, `pytest`, and `main.py --version`).
+6. Commit all changes, create an annotated bare semver tag
+   (`git tag -a X.Y.Z -m "Release X.Y.Z"`), and push `main` and the tag.

@@ -20,7 +20,8 @@ thumbnails, bilingual Android-style JSON localization, and MkDocs docs.
   **latest-first** (`taken_at DESC`) with `app_settings` and Step 2 album
   tables (`albums`, `album_pictures`).
 - Fast **64 KB JPEG APP1 EXIF capture-date reader** with parallel multi-core
-  indexing across all available CPU cores (`os.cpu_count()`).
+  indexing capped at **80% of available CPU cores** (reserving at least **20%**
+  for the system).
 - Packed **SQLite WAL BLOB thumbnail cache** (`data/thumbnails.sqlite3`,
   zero loose NTFS files, `BytesIO` encoding, shrink-before-rotate, EXIF
   orientation transpose) plus multi-core LIFO `QThreadPool` loader decoding
@@ -49,6 +50,18 @@ thumbnails, bilingual Android-style JSON localization, and MkDocs docs.
   (large high-contrast German guide with embedded screenshots, A−/Normal/A+
   text buttons, and print CSS), regenerated via
   `.\.venv\Scripts\python.exe scripts/build_standalone_help.py`.
+
+## Documentation
+
+- [Development guide](docs/development.md) — English developer guide (project
+  structure, coding standards, concurrency, i18n, tests, and releases).
+- [Database reference](docs/database.md) — SQLite WAL schemas, ER diagram,
+  packed thumbnail BLOB cache, storage switching, and backup/migration notes.
+- [Architecture](docs/architecture.md) — 45,000-image design decisions and
+  layered architecture.
+- [API reference](docs/api.md) — generated Python API documentation.
+- [Benutzerhilfe (User guide)](docs/guide.md) &
+  [Fotoalbum-Hilfe.html](Fotoalbum-Hilfe.html) — simple German user help.
 
 ## Quick start
 
