@@ -21,7 +21,11 @@ from fotoalbum.domain.models import (
     ScanPhase,
     ScanStatus,
 )
-from fotoalbum.domain.protocols import ProgressCallback, StatusCallback
+from fotoalbum.domain.protocols import (
+    PictureCatalog,
+    ProgressCallback,
+    StatusCallback,
+)
 
 from .worker import TaskWorker
 
@@ -56,6 +60,7 @@ class LibraryController(QObject):
     status_changed = Signal(str, object)
     progress_changed = Signal(int, int)
     library_updated = Signal(object)
+    sync_succeeded = Signal()
     operation_failed = Signal(str)
 
     def __init__(
@@ -73,6 +78,15 @@ class LibraryController(QObject):
         """Return ``True`` while a background sync worker is running."""
         return self._worker is not None and self._worker.isRunning()
 
+    @property
+    def service(self) -> PictureLibraryService:
+        """Return the underlying :class:`PictureLibraryService`."""
+        return self._service
+
+    def saved_folders(self) -> tuple[Path, ...]:
+        """Return persisted source folders directly from the catalog."""
+        return self._service.load_saved_folders()
+
     def load_initial_folders(self) -> tuple[Path, ...]:
         """Return saved folders or the read-only test dataset path if available."""
         return self._service.load_initial_folders()
@@ -83,6 +97,13 @@ class LibraryController(QObject):
         if summary.picture_count > 0:
             self.library_updated.emit(summary)
             self.status_changed.emit("status.found", {"count": summary.picture_count})
+        return summary
+
+    def replace_catalog(self, catalog: PictureCatalog) -> OrganizationSummary:
+        """Swap the active catalog backend and emit the reloaded summary."""
+        self._service.set_catalog(catalog)
+        summary = self._service.query_library()
+        self.library_updated.emit(summary)
         return summary
 
     def start_sync(
@@ -150,6 +171,7 @@ class LibraryController(QObject):
 
     def _handle_succeeded(self, result: object) -> None:
         self.library_updated.emit(result)
+        self.sync_succeeded.emit()
 
     def _handle_failed(self, error: object) -> None:
         self.operation_failed.emit(_map_error_to_key(error))

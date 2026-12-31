@@ -116,3 +116,33 @@ class ThumbnailProvider(Protocol):
     def close(self) -> None:
         """Release any open storage connections or handles."""
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class StorageBackend:
+    """Swappable set of persistent catalog, thumbnail, and settings adapters."""
+
+    data_dir: Path
+    catalog: PictureCatalog
+    thumbnails: ThumbnailProvider
+    settings_store: SettingsStore
+
+
+StorageBackendFactory = Callable[[Path], StorageBackend]
+"""Factory opening a :class:`StorageBackend` for a chosen database directory."""
+
+
+class StorageLocationStore(Protocol):
+    """Port for persisting which folder holds the SQLite database files."""
+
+    def default_data_dir(self) -> Path:
+        """Return the built-in default database folder."""
+        ...
+
+    def load_data_dir(self) -> Path:
+        """Return the persisted database folder, or the default if unset."""
+        ...
+
+    def save_data_dir(self, data_dir: Path) -> None:
+        """Persist ``data_dir`` as the active database folder."""
+        ...

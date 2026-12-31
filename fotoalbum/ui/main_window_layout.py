@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,12 +16,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from fotoalbum.application.config import DEFAULT_DATA_DIR
+
 from .date_filter_bar import DateFilterBar
 from .i18n import Translator
 from .preview_panel import PicturePreviewPanel
+from .reference_check_dialog import ReferenceWarningBanner
 from .settings_tab import SettingsTab
 from .styles import (
     DEFAULT_FONT_POINT_SIZE,
+    PROGRESS_BAR_STYLE,
     QUIT_BUTTON_STYLE,
     SECONDARY_BUTTON_STYLE,
     apply_readable_font,
@@ -35,6 +40,7 @@ class MainWindowWidgets:
     tabs: QTabWidget
     help_button: QPushButton
     quit_button: QPushButton
+    warning_banner: ReferenceWarningBanner
     date_filter_bar: DateFilterBar
     preview_panel: PicturePreviewPanel
     settings_tab: SettingsTab
@@ -49,16 +55,23 @@ def build_main_window_ui(
     *,
     initial_folders: tuple[Path, ...] = (),
     initial_font_size: int = DEFAULT_FONT_POINT_SIZE,
+    initial_data_dir: Path = DEFAULT_DATA_DIR,
+    default_data_dir: Path = DEFAULT_DATA_DIR,
+    dialog_pause_callback: Callable[[bool], None] | None = None,
 ) -> tuple[QWidget, MainWindowWidgets]:
     """Assemble the tabbed desktop window (Pictures + Settings)."""
     help_button = QPushButton()
     help_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     quit_button = QPushButton()
     quit_button.setStyleSheet(QUIT_BUTTON_STYLE)
+    warning_banner = ReferenceWarningBanner(translator)
 
     status_label = QLabel()
     status_label.setWordWrap(True)
     progress_bar = QProgressBar()
+    progress_bar.setStyleSheet(PROGRESS_BAR_STYLE)
+    progress_bar.setMinimumWidth(240)
+    progress_bar.setTextVisible(True)
     progress_bar.setRange(0, 0)
     progress_bar.setVisible(False)
 
@@ -77,6 +90,9 @@ def build_main_window_ui(
         translator,
         initial_folders=initial_folders,
         initial_font_size=initial_font_size,
+        initial_data_dir=initial_data_dir,
+        default_data_dir=default_data_dir,
+        dialog_pause_callback=dialog_pause_callback,
     )
 
     tabs = QTabWidget()
@@ -95,6 +111,7 @@ def build_main_window_ui(
     root.setContentsMargins(12, 10, 12, 10)
     root.setSpacing(8)
     root.addLayout(top_bar)
+    root.addWidget(warning_banner)
     root.addWidget(tabs, stretch=1)
     apply_readable_font(container, initial_font_size)
 
@@ -102,6 +119,7 @@ def build_main_window_ui(
         tabs=tabs,
         help_button=help_button,
         quit_button=quit_button,
+        warning_banner=warning_banner,
         date_filter_bar=date_filter_bar,
         preview_panel=preview_panel,
         settings_tab=settings_tab,

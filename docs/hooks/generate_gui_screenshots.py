@@ -107,8 +107,13 @@ def _capture(
     filter_2023_2024: bool = False,
     open_viewer: bool = False,
 ) -> None:
-    window = create_main_window(language=language, data_dir=data_dir, load_cached=True)
-    window.resize(1160, 740)
+    window = create_main_window(
+        language=language,
+        data_dir=data_dir,
+        load_cached=True,
+        check_references=False,
+    )
+    window.resize(1360, 760) if settings_tab else window.resize(1160, 740)
     if settings_tab:
         window.tabs.setCurrentIndex(1)
     if filter_2023_2024:

@@ -63,6 +63,9 @@ class AsyncThumbnailLoader(QObject):
         self._in_flight: set[str] = set()
         self._failed_keys: set[str] = set()
         self._active_workers = 0
+        self._max_bg_workers = max(1, min(4, workers // 4))
+        self._active_bg_workers = 0
+        self._bg_paused = False
         self._shutting_down = False
 
     @property
@@ -105,6 +108,13 @@ class AsyncThumbnailLoader(QObject):
                     self._bg_queue.append((key, picture))
             self._schedule_locked()
 
+    def set_background_paused(self, paused: bool) -> None:
+        """Pause or resume background thumbnail pre-warming."""
+        with self._lock:
+            self._bg_paused = paused
+            if not paused and self._bg_queue:
+                self._schedule_locked()
+
     def clear_pending(self) -> None:
         """Drop stale queued high-priority items after a large timeline jump."""
         with self._lock:
@@ -113,10 +123,17 @@ class AsyncThumbnailLoader(QObject):
             self._high_queue.clear()
 
     def _schedule_locked(self) -> None:
-        needed = self._pool.maxThreadCount() - self._active_workers
-        pending = len(self._high_queue) + len(self._bg_queue)
-        to_start = min(needed, pending)
-        for _ in range(to_start):
+        if self._shutting_down:
+            return
+        available = self._pool.maxThreadCount() - self._active_workers
+        high_needed = min(available, len(self._high_queue))
+        bg_slots = (
+            0
+            if self._bg_paused
+            else max(0, self._max_bg_workers - self._active_bg_workers)
+        )
+        bg_needed = min(available - high_needed, bg_slots, len(self._bg_queue))
+        for _ in range(max(0, high_needed + bg_needed)):
             self._active_workers += 1
             self._pool.start(_WorkerRunnable(self))
 
@@ -130,12 +147,14 @@ class AsyncThumbnailLoader(QObject):
                 self._queued_keys.discard(key)
                 self._in_flight.add(key)
                 return key, picture, True
-            while self._bg_queue:
-                key, picture = self._bg_queue.popleft()
-                if key in self._in_flight or key in self._failed_keys:
-                    continue
-                self._in_flight.add(key)
-                return key, picture, False
+            if not self._bg_paused and self._active_bg_workers < self._max_bg_workers:
+                while self._bg_queue:
+                    key, picture = self._bg_queue.popleft()
+                    if key in self._in_flight or key in self._failed_keys:
+                        continue
+                    self._in_flight.add(key)
+                    self._active_bg_workers += 1
+                    return key, picture, False
             self._active_workers -= 1
             return None
 
@@ -145,17 +164,22 @@ class AsyncThumbnailLoader(QObject):
             if item is None:
                 return
             key, picture, is_high = item
-            thumb_bytes = self._provider.get_or_create_thumbnail_bytes(picture)
+            thumb_bytes: bytes | None = None
             image: QImage | None = None
-            if thumb_bytes is not None:
-                loaded = QImage.fromData(thumb_bytes)
-                if not loaded.isNull():
-                    image = loaded
-            with self._lock:
-                self._in_flight.discard(key)
-                if image is None:
-                    self._failed_keys.add(key)
-            if is_high or image is not None:
+            try:
+                thumb_bytes = self._provider.get_or_create_thumbnail_bytes(picture)
+                if is_high and thumb_bytes is not None:
+                    loaded = QImage.fromData(thumb_bytes)
+                    if not loaded.isNull():
+                        image = loaded
+            finally:
+                with self._lock:
+                    self._in_flight.discard(key)
+                    if not is_high:
+                        self._active_bg_workers -= 1
+                    if thumb_bytes is None or (is_high and image is None):
+                        self._failed_keys.add(key)
+            if is_high:
                 self._signals.ready.emit(key, image)
 
     def _on_ready(self, key: str, image: object) -> None:
@@ -167,6 +191,22 @@ class AsyncThumbnailLoader(QObject):
     def wait_for_done(self, timeout_ms: int = 5000) -> bool:
         """Wait for active thumbnail worker loops to exit."""
         return self._pool.waitForDone(timeout_ms)
+
+    def replace_provider(
+        self, provider: ThumbnailProvider, timeout_ms: int = 5000
+    ) -> None:
+        """Swap the thumbnail backend after draining active worker threads."""
+        with self._lock:
+            self._shutting_down = True
+            self._high_queue.clear()
+            self._bg_queue.clear()
+            self._queued_keys.clear()
+        self._pool.waitForDone(timeout_ms)
+        self._provider.close()
+        with self._lock:
+            self._provider = provider
+            self._failed_keys.clear()
+            self._shutting_down = False
 
     def shutdown(self, timeout_ms: int = 5000) -> None:
         """Stop accepting work, clear queues, and wait for workers to finish."""

@@ -108,6 +108,48 @@ class GalleryModelTests(unittest.TestCase):
         self.assertFalse(pixmap.isNull())
         loader.shutdown()
 
+    def test_background_prewarm_does_not_emit_ui_signals_and_respects_pause(
+        self,
+    ) -> None:
+        buf = io.BytesIO()
+        Image.new("RGB", (160, 120), (40, 120, 200)).save(buf, "JPEG")
+        calls: list[str] = []
+
+        class _CountingProvider:
+            def get_cached_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
+                return None
+
+            def get_or_create_thumbnail_bytes(
+                self, picture: PictureItem
+            ) -> bytes | None:
+                calls.append(picture.file_name)
+                return buf.getvalue()
+
+            def close(self) -> None:
+                pass
+
+        loader = AsyncThumbnailLoader(_CountingProvider(), max_threads=2)
+        emitted: list[str] = []
+        loader.thumbnail_ready.connect(lambda key, _img: emitted.append(key))
+        pic = PictureItem(
+            path=Path("pics/bg.jpg"),
+            file_name="bg.jpg",
+            file_size_bytes=200,
+            mtime_ns=2,
+            taken_at=datetime(2024, 3, 1, 9, 0),
+        )
+        loader.set_background_paused(True)
+        loader.start_background_prewarm((pic,))
+        loader.wait_for_done(500)
+        self.assertEqual(calls, [])
+
+        loader.set_background_paused(False)
+        loader.wait_for_done(2000)
+        self.application.processEvents()
+        self.assertEqual(calls, ["bg.jpg"])
+        self.assertEqual(emitted, [])
+        loader.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

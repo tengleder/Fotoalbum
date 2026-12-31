@@ -13,6 +13,9 @@ DEFAULT_TEST_DATA_DIR: Path = Path(r"E:\RENATE_BILDER")
 DEFAULT_DATA_DIR: Path = Path(__file__).resolve().parents[2] / "data"
 """Local directory storing the SQLite catalog and cached thumbnails."""
 
+DEFAULT_STORAGE_CONFIG_PATH: Path = DEFAULT_DATA_DIR / "database_location.json"
+"""Bootstrap JSON file recording the user's chosen database directory."""
+
 DEFAULT_CONFIG: AppConfig = AppConfig(source_dirs=(DEFAULT_TEST_DATA_DIR,))
 """Safe read-only default configuration pointing to the test dataset."""
 

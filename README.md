@@ -2,14 +2,19 @@
 
 Desktop Qt 6 (`PySide6`) application for browsing and organizing large picture
 collections (engineered for **up to 45,000 images**). Built with strict layered
-separation of concerns, small single-responsibility modules (`<= 200` lines),
+separation of concerns, small single-responsibility modules (`<= 300` lines),
 multi-core EXIF & thumbnail processing, SQLite WAL indexing, persistent disk
 thumbnails, bilingual Android-style JSON localization, and MkDocs docs.
 
 ## Step 1 features implemented
 
 - Tabbed layout with **Pictures** (`Bilder`) and **Settings** (`Einstellungen`)
-  tabs, including persisted **language** and **font size (10–16 pt)**.
+  tabs: compact **Picture folders** card, configurable **Database folder**
+  (`data/database_location.json` bootstrap with live switching), persisted
+  **language**, and **font size (10–16 pt)**.
+- Automatic background **reference drift check** comparing folders and files
+  against the existing SQLite database; prompts to update and warns clearly if
+  rejected that original images might not be available.
 - Multi-folder selection (**Add folder...**, **Remove folder**, subfolder toggle).
 - Incremental **SQLite WAL catalog** (`data/catalog.sqlite3`, gitignored) sorted
   **latest-first** (`taken_at DESC`) with `app_settings` and Step 2 album

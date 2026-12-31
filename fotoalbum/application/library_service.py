@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fotoalbum.domain.errors import MissingSourceFolderError
 from fotoalbum.domain.models import (
+    DEFAULT_IMAGE_EXTENSIONS,
     AppConfig,
     DateRange,
     OrganizationSummary,
@@ -17,6 +18,10 @@ from fotoalbum.domain.protocols import (
     PictureScanner,
     ProgressCallback,
     StatusCallback,
+)
+from fotoalbum.domain.reference_check import (
+    ReferenceCheckResult,
+    compare_catalog_references,
 )
 
 from .config import DEFAULT_TEST_DATA_DIR
@@ -39,6 +44,14 @@ class PictureLibraryService:
         self._scanner = scanner
         self._catalog = catalog
 
+    def set_catalog(self, catalog: PictureCatalog) -> None:
+        """Swap the active :class:`PictureCatalog` adapter."""
+        self._catalog = catalog
+
+    def load_saved_folders(self) -> tuple[Path, ...]:
+        """Return persisted source folders directly without fallback defaults."""
+        return self._catalog.load_folders()
+
     def load_initial_folders(self) -> tuple[Path, ...]:
         """Return persisted folders, falling back to the test dataset if present."""
         saved = self._catalog.load_folders()
@@ -47,6 +60,41 @@ class PictureLibraryService:
         if DEFAULT_TEST_DATA_DIR.is_dir():
             return (DEFAULT_TEST_DATA_DIR,)
         return ()
+
+    def check_references(
+        self,
+        *,
+        expected_folders: tuple[Path, ...] | None = None,
+        recursive: bool = True,
+        allowed_extensions: frozenset[str] = DEFAULT_IMAGE_EXTENSIONS,
+    ) -> ReferenceCheckResult:
+        """Compare existing catalog references against current folders and files."""
+        saved_folders = self._catalog.load_folders()
+        indexed_pictures = self._catalog.query_pictures()
+        if not saved_folders and not indexed_pictures:
+            return ReferenceCheckResult()
+
+        target_folders = (
+            expected_folders if expected_folders is not None else saved_folders
+        )
+        missing_folders = tuple(path for path in target_folders if not path.is_dir())
+        existing_folders = tuple(path for path in target_folders if path.is_dir())
+        scanned_files = (
+            self._scanner.scan_folders(
+                existing_folders,
+                recursive=recursive,
+                allowed_extensions=allowed_extensions,
+            )
+            if existing_folders
+            else ()
+        )
+        return compare_catalog_references(
+            saved_folders=saved_folders,
+            target_folders=target_folders,
+            missing_folders=missing_folders,
+            indexed_pictures=indexed_pictures,
+            scanned_files=scanned_files,
+        )
 
     def sync_library(
         self,
@@ -80,6 +128,7 @@ class PictureLibraryService:
             config.source_dirs,
             recursive=config.recursive,
             allowed_extensions=config.allowed_extensions,
+            progress_callback=progress_callback,
         )
         self._catalog.save_folders(config.source_dirs, recursive=config.recursive)
 

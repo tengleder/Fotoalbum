@@ -49,6 +49,13 @@ PANEL_STYLE: str = (
     "border-radius: 6px; }"
 )
 
+PROGRESS_BAR_STYLE: str = (
+    "QProgressBar { border: 1px solid #cbd5e0; border-radius: 4px; "
+    "background-color: #edf2f7; color: #1a202c; font-weight: bold; "
+    "text-align: center; min-height: 24px; }"
+    "QProgressBar::chunk { background-color: #63b3ed; border-radius: 3px; }"
+)
+
 
 def clamp_font_size(point_size: int) -> int:
     """Clamp ``point_size`` into ``[MIN_FONT_POINT_SIZE, MAX_FONT_POINT_SIZE]``."""

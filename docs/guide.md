@@ -49,11 +49,26 @@ Rechts neben den Bildern zeigt die Leiste alle Jahre und Monate.
 
 Hier stellen Sie alles einmal in Ruhe ein:
 
-- **Bilder-Ordner:** Fügen Sie einen oder mehrere Ordner mit **Ordner
-  hinzufügen...** hinzu und klicken Sie auf **Bilder laden**.
-- **Sprache:** Wechseln Sie jederzeit zwischen **Deutsch** und **English**.
-- **Schriftgröße:** Stellen Sie mit dem Regler oder den Pfeilen eine angenehme
+- **Bilder-Ordner:** Oben sehen Sie alle Ordner, in denen Ihre Fotos liegen.
+  Mit **Ordner hinzufügen...** nehmen Sie einen neuen Ordner auf. Wenn Sie
+  einen Eintrag anklicken, können Sie ihn mit **Ordner entfernen** wieder aus
+  der Liste nehmen. Klicken Sie danach auf **Bilder laden**.
+- **Speicherort der Datenbank:** Hier legt Fotoalbum seinen Bild-Index und die
+  kleinen Vorschaubilder ab. Ihre Originalfotos bleiben davon völlig unberührt.
+  Mit **Ordner wählen...** können Sie einen anderen Speicherort festlegen; mit
+  **Standard** kehren Sie jederzeit zum ursprünglichen Ordner zurück.
+- **Anzeige und Sprache:** Wechseln Sie jederzeit zwischen **Deutsch** und
+  **English** und stellen Sie mit dem Regler oder den Pfeilen eine angenehme
   Schriftgröße von **10 bis 16 pt** ein. Das Programm merkt sich Ihre Auswahl.
+
+## Hinweis bei geänderten Ordnern oder Bildern
+
+Wenn Sie Ordner hinzufügen, entfernen oder Dateien auf der Festplatte ändern,
+erkennt Fotoalbum dies beim Start oder nach einem Datenbankwechsel automatisch
+und fragt Sie, ob die Datenbank aktualisiert werden soll. Wenn Sie ablehnen,
+erscheint ein deutlicher Warnhinweis, dass manche Originalbilder möglicherweise
+nicht mehr verfügbar sind. Über **Jetzt aktualisieren** können Sie das
+Aktualisieren jederzeit nachholen.
 
 ## Hilfe und Beenden
 

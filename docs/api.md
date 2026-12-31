@@ -17,6 +17,8 @@ docstrings.
 
 ::: fotoalbum.domain.protocols
 
+::: fotoalbum.domain.reference_check
+
 ## Application layer
 
 ::: fotoalbum.application.config
@@ -36,6 +38,8 @@ docstrings.
 ::: fotoalbum.infrastructure.sqlite_catalog
 
 ::: fotoalbum.infrastructure.sqlite_settings
+
+::: fotoalbum.infrastructure.storage_location
 
 ::: fotoalbum.infrastructure.thumbnail_cache
 
@@ -73,6 +77,8 @@ docstrings.
 
 ::: fotoalbum.ui.folder_bar
 
+::: fotoalbum.ui.database_folder_bar
+
 ::: fotoalbum.ui.date_filter_bar
 
 ::: fotoalbum.ui.settings_tab
@@ -80,6 +86,12 @@ docstrings.
 ::: fotoalbum.ui.controller
 
 ::: fotoalbum.ui.worker
+
+::: fotoalbum.ui.reference_checker
+
+::: fotoalbum.ui.reference_check_dialog
+
+::: fotoalbum.ui.storage_switch
 
 ::: fotoalbum.ui.main_window_layout
 

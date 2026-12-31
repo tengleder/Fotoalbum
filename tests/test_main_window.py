@@ -13,7 +13,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PIL import Image
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QFileDialog, QSizePolicy
 
 from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.domain.models import (
@@ -176,6 +176,97 @@ class MainWindowTests(unittest.TestCase):
             window.preview_panel.single_view.back_button.click()
             self.assertFalse(window.preview_panel.is_single_view)
             window.close()
+
+    def test_settings_cards_do_not_stretch_vertically_and_remove_tracks_selection(
+        self,
+    ) -> None:
+        window, _ = _make_window()
+        try:
+            for card in (
+                window.folder_panel,
+                window.database_panel,
+                window.settings_tab.display_frame,
+            ):
+                self.assertEqual(
+                    card.sizePolicy().verticalPolicy(),
+                    QSizePolicy.Policy.Maximum,
+                )
+
+            # No item selected -> Remove disabled.
+            self.assertFalse(window.folder_panel.remove_button.isEnabled())
+            window.folder_panel.folder_list.setCurrentRow(0)
+            self.assertTrue(window.folder_panel.remove_button.isEnabled())
+
+            # Language switch updates database folder card too.
+            window.language_selector.setCurrentIndex(
+                window.language_selector.findData("en")
+            )
+            self.assertEqual(
+                window.database_panel.title_label.text(), "Database folder"
+            )
+            self.assertEqual(
+                window.database_panel.choose_button.text(), "Choose folder..."
+            )
+            self.assertEqual(window.database_panel.reset_button.text(), "Default")
+        finally:
+            window.close()
+
+    def test_load_button_shows_inline_and_top_progress_bars(self) -> None:
+        gate = threading.Event()
+        window, controller = _make_window(gate=gate)
+        try:
+            self.assertTrue(window.progress_bar.isHidden())
+            self.assertTrue(window.folder_panel.progress_container.isHidden())
+
+            window.folder_panel.load_button.click()
+            self.assertTrue(controller.is_busy)
+            self.assertFalse(window.progress_bar.isHidden())
+            self.assertFalse(window.folder_panel.progress_container.isHidden())
+            self.assertFalse(window.folder_panel.progress_bar.isHidden())
+
+            window._update_progress(400, 0)
+            self.assertEqual(window.progress_bar.maximum(), 0)
+            self.assertIn("400", window.folder_panel.progress_bar.format())
+
+            window._update_progress(50, 100)
+            self.assertEqual(window.progress_bar.maximum(), 100)
+            self.assertEqual(window.progress_bar.value(), 50)
+            self.assertEqual(window.folder_panel.progress_bar.value(), 50)
+            self.assertIn("50 %", window.folder_panel.progress_bar.format())
+        finally:
+            gate.set()
+            controller.wait_for_idle()
+            self.application.processEvents()
+        self.assertTrue(window.progress_bar.isHidden())
+        self.assertTrue(window.folder_panel.progress_container.isHidden())
+        window.close()
+
+    def test_choose_folder_uses_parent_dir_safe_options_and_pauses_bg(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "archive"
+            archive.mkdir()
+            pause_events: list[bool] = []
+            from fotoalbum.ui.folder_bar import FolderSelectionPanel
+
+            panel = FolderSelectionPanel(
+                Translator("de"),
+                initial_folders=(archive,),
+                dialog_pause_callback=pause_events.append,
+            )
+            with patch(
+                "fotoalbum.ui.folder_bar.QFileDialog.getExistingDirectory",
+                return_value=str(root / "extra"),
+            ) as dlg_mock:
+                panel._choose_folder()
+
+            self.assertEqual(pause_events, [True, False])
+            args, _kwargs = dlg_mock.call_args
+            self.assertEqual(args[2], str(root))
+            expected_opts = (
+                QFileDialog.Option.ShowDirsOnly | QFileDialog.Option.DontResolveSymlinks
+            )
+            self.assertEqual(args[3], expected_opts)
 
     def test_help_and_close_guard(self) -> None:
         gate = threading.Event()

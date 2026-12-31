@@ -76,12 +76,21 @@ class FileSystemPictureScanner:
                                     mtime_ns=stat.st_mtime_ns,
                                 )
                             )
+                            if progress_callback is not None and (
+                                len(found) == 1 or len(found) % 200 == 0
+                            ):
+                                progress_callback(len(found), 0)
                         except OSError:
                             continue
             except OSError:
                 continue
 
         found.sort(key=lambda item: str(item.path).casefold())
-        if progress_callback is not None and found:
-            progress_callback(len(found), len(found))
+        if (
+            progress_callback is not None
+            and found
+            and len(found) != 1
+            and len(found) % 200 != 0
+        ):
+            progress_callback(len(found), 0)
         return tuple(found)

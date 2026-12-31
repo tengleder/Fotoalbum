@@ -1,7 +1,7 @@
 # Architecture
 
 Fotoalbum uses a strictly layered, modular architecture (every production file
-`<= 200` lines, enforced automatically by `tests/test_architecture.py`) built
+`<= 300` lines, enforced automatically by `tests/test_architecture.py`) built
 to handle **up to 45,000 images** smoothly on desktop hardware and ready for
 Step 2 album features.
 
@@ -17,8 +17,21 @@ Step 2 album features.
 | Crash safety | Partial write risks corruption | ACID atomic commits |
 | Step 2 albums | Fragile duplicated paths | Relational `albums` + `album_pictures` tables with FK cascade |
 
-The local catalog lives under `data/catalog.sqlite3` (gitignored). Original
-user photos (such as `E:\RENATE_BILDER`) are strictly **read-only**.
+The local catalog lives under `data/catalog.sqlite3` (gitignored) and the
+packed thumbnail cache lives under `data/thumbnails.sqlite3` (configurable via
+the **Database folder** setting persisted in `data/database_location.json` via
+`JsonStorageLocationStore`). Original user photos (such as `E:\RENATE_BILDER`)
+are strictly **read-only**.
+
+## Reference drift check
+
+`PictureLibraryService.check_references()` compares saved catalog folders and
+indexed `(path, mtime_ns, file_size_bytes)` records against the current folders
+and disk scan on a background thread (`ReferenceCheckCoordinator`). When
+folders are missing/changed or files were added/removed/modified, the UI
+prompts the user to update the database. If rejected, a modal warning and
+persistent `ReferenceWarningBanner` clearly state that original images may not
+be available.
 
 ### 2. Why a packed SQLite WAL BLOB thumbnail cache (`320×240` JPEG)?
 

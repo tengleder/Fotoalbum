@@ -68,3 +68,24 @@ class TaskWorker(QThread):
             return
 
         self.succeeded.emit(result)
+
+
+class SimpleWorker(QThread):
+    """Execute a zero-argument callable off the Qt main thread."""
+
+    succeeded = Signal(object)
+    failed = Signal(object)
+
+    def __init__(self, task: Callable[[], Any]) -> None:
+        """Configure the worker thread with a zero-argument callable."""
+        super().__init__()
+        self._task = task
+
+    def run(self) -> None:
+        """Execute ``task`` and emit either ``succeeded`` or ``failed``."""
+        try:
+            result = self._task()
+        except Exception as error:
+            self.failed.emit(error)
+            return
+        self.succeeded.emit(result)

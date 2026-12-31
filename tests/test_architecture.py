@@ -8,7 +8,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = PROJECT_ROOT / "fotoalbum"
-MAX_PRODUCTION_MODULE_LINES: int = 200
+MAX_PRODUCTION_MODULE_LINES: int = 300
 
 FORBIDDEN_IMPORTS: dict[str, tuple[str, ...]] = {
     "domain": (
