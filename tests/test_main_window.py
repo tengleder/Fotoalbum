@@ -293,7 +293,7 @@ class MainWindowTests(unittest.TestCase):
             url="https://github.com/tengleder/Fotoalbum",
         )
         self.assertIn("Thomas Engleder", about_text)
-        self.assertIn("MIT License", about_text)
+        self.assertIn("PolyForm Noncommercial License 1.0.0", about_text)
         self.assertIn("https://github.com/tengleder/Fotoalbum", about_text)
 
         from fotoalbum.ui.help_dialog import HtmlHelpDialog, show_help_dialog

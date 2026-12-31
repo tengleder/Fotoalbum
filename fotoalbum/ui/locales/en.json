@@ -69,7 +69,7 @@
   "button.help": "Help",
   "button.about": "About",
   "about.title": "About Fotoalbum",
-  "about.body": "<h3>Fotoalbum {version}</h3><p>Simple desktop app for browsing and organizing pictures.</p><p><b>Author:</b> {author}<br><b>License:</b> MIT License<br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
+  "about.body": "<h3>Fotoalbum {version}</h3><p>Simple desktop app for browsing and organizing pictures.</p><p><b>Author:</b> {author}<br><b>License:</b> <a href=\"https://polyformproject.org/licenses/noncommercial/1.0.0\">PolyForm Noncommercial License 1.0.0</a> (noncommercial use only)<br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
   "button.quit": "Close",
   "dialog.choose_folder_title": "Choose picture folder",
   "dialog.choose_database_folder_title": "Choose database folder",

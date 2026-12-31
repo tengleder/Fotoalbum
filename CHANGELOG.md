@@ -3,6 +3,14 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Switched project license from MIT to **PolyForm Noncommercial License 1.0.0**
+  (`PolyForm-Noncommercial-1.0.0`) in `LICENSE`, `pyproject.toml`, `README.md`,
+  and the localized **About / Über** dialog.
+
 ## [2.1.2] - 2026-12-31
 
 ### Added

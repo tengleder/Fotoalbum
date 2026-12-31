@@ -157,4 +157,9 @@ images — real photo archives are never modified.
 
 ## License & Author
 
-Released under the [MIT License](LICENSE) — © **Thomas Engleder**.
+Released under the [PolyForm Noncommercial License 1.0.0](LICENSE)
+(`PolyForm-Noncommercial-1.0.0`) — free for personal, family, educational, and
+other noncommercial uses; commercial use or selling requires a separate license
+from the author.
+
+Required Notice: Copyright 2026 Thomas Engleder (https://github.com/tengleder/Fotoalbum)

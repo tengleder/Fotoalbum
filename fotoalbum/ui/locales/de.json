@@ -69,7 +69,7 @@
   "button.help": "Hilfe",
   "button.about": "Über",
   "about.title": "Über Fotoalbum",
-  "about.body": "<h3>Fotoalbum {version}</h3><p>Einfaches Programm zum Anschauen und Ordnen von Fotos.</p><p><b>Autor:</b> {author}<br><b>Lizenz:</b> MIT License<br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
+  "about.body": "<h3>Fotoalbum {version}</h3><p>Einfaches Programm zum Anschauen und Ordnen von Fotos.</p><p><b>Autor:</b> {author}<br><b>Lizenz:</b> <a href=\"https://polyformproject.org/licenses/noncommercial/1.0.0\">PolyForm Noncommercial License 1.0.0</a> (nur nicht-kommerzielle Nutzung)<br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
   "button.quit": "Beenden",
   "dialog.choose_folder_title": "Bilder-Ordner auswählen",
   "dialog.choose_database_folder_title": "Datenbank-Ordner auswählen",
