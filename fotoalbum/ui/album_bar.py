@@ -19,6 +19,19 @@ from fotoalbum.domain.models import Album
 from .i18n import Translator
 from .styles import PANEL_STYLE, PRIMARY_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
 
+_ACTIVE_PANEL_STYLE = (
+    "QFrame#panel { background-color: #dcfce7; border: 3px solid #15803d; "
+    "border-radius: 8px; }"
+)
+_ACTIVE_BADGE_STYLE = (
+    "QLabel { background-color: #15803d; color: #ffffff; font-weight: bold; "
+    "border-radius: 4px; padding: 4px 10px; }"
+)
+_ACTIVE_COMBO_STYLE = (
+    "QComboBox { border: 2px solid #15803d; border-radius: 4px; "
+    "background-color: #ffffff; color: #14532d; font-weight: bold; padding: 4px 8px; }"
+)
+
 
 class ActiveAlbumBar(QFrame):
     """Choose the default album for one-click photo adding in the preview grid."""
@@ -32,20 +45,22 @@ class ActiveAlbumBar(QFrame):
         translator: Translator,
         parent: QWidget | None = None,
     ) -> None:
-        """Initialize album selector dropdown, create/view buttons, and hint."""
+        """Initialize album selector dropdown, status badge, buttons, and hint."""
         super().__init__(parent)
         self.setObjectName("panel")
-        self.setStyleSheet(PANEL_STYLE)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         self._translator = translator
         self._albums: tuple[Album, ...] = ()
         self._active_album_id: int | None = None
         self._updating = False
 
+        self.active_badge_label: QLabel = QLabel()
+        self.active_badge_label.setStyleSheet(_ACTIVE_BADGE_STYLE)
+        self.active_badge_label.setVisible(False)
         self.title_label: QLabel = QLabel()
         self.title_label.setStyleSheet("font-weight: bold;")
         self.album_combo: QComboBox = QComboBox()
-        self.album_combo.setMinimumWidth(240)
+        self.album_combo.setMinimumWidth(250)
         self.new_album_button: QPushButton = QPushButton()
         self.new_album_button.setStyleSheet(PRIMARY_BUTTON_STYLE)
         self.view_album_button: QPushButton = QPushButton()
@@ -53,7 +68,7 @@ class ActiveAlbumBar(QFrame):
 
         self.hint_label: QLabel = QLabel()
         self.hint_label.setWordWrap(True)
-        self.hint_label.setStyleSheet("color: #276749; font-weight: bold;")
+        self.hint_label.setStyleSheet("color: #14532d; font-weight: bold;")
         self.hint_label.setVisible(False)
 
         self._build_layout()
@@ -64,6 +79,7 @@ class ActiveAlbumBar(QFrame):
     def _build_layout(self) -> None:
         top_row = QHBoxLayout()
         top_row.setSpacing(10)
+        top_row.addWidget(self.active_badge_label)
         top_row.addWidget(self.title_label)
         top_row.addWidget(self.album_combo)
         top_row.addWidget(self.new_album_button)
@@ -71,7 +87,7 @@ class ActiveAlbumBar(QFrame):
         top_row.addStretch()
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(12, 8, 12, 8)
+        root.setContentsMargins(14, 10, 14, 10)
         root.setSpacing(6)
         root.addLayout(top_row)
         root.addWidget(self.hint_label)
@@ -80,6 +96,16 @@ class ActiveAlbumBar(QFrame):
         self.album_combo.currentIndexChanged.connect(self._on_combo_changed)
         self.new_album_button.clicked.connect(self.create_album_requested.emit)
         self.view_album_button.clicked.connect(self._on_view_clicked)
+
+    def _apply_active_visuals(self, has_active: bool) -> None:
+        self.setStyleSheet(_ACTIVE_PANEL_STYLE if has_active else PANEL_STYLE)
+        self.active_badge_label.setVisible(has_active)
+        self.title_label.setStyleSheet(
+            "color: #14532d; font-weight: bold;" if has_active else "font-weight: bold;"
+        )
+        self.album_combo.setStyleSheet(_ACTIVE_COMBO_STYLE if has_active else "")
+        self.view_album_button.setEnabled(has_active)
+        self.hint_label.setVisible(has_active)
 
     def selected_album_id(self) -> int | None:
         """Return the currently selected active album ID, or ``None``."""
@@ -107,13 +133,12 @@ class ActiveAlbumBar(QFrame):
             self.album_combo.setCurrentIndex(selected_index)
         finally:
             self._updating = False
-        has_active = self.selected_album_id() is not None
-        self.view_album_button.setEnabled(has_active)
-        self.hint_label.setVisible(has_active)
+        self._apply_active_visuals(self.selected_album_id() is not None)
 
     def retranslate_ui(self, translator: Translator) -> None:
         """Refresh all labels and dropdown text in the active language."""
         self._translator = translator
+        self.active_badge_label.setText(translator.t("album.active_badge"))
         self.title_label.setText(translator.t("label.active_album"))
         self.new_album_button.setText(translator.t("button.new_album"))
         self.view_album_button.setText(translator.t("button.view_album"))
@@ -125,9 +150,7 @@ class ActiveAlbumBar(QFrame):
             return
         album_id = self.selected_album_id()
         self._active_album_id = album_id
-        has_active = album_id is not None
-        self.view_album_button.setEnabled(has_active)
-        self.hint_label.setVisible(has_active)
+        self._apply_active_visuals(album_id is not None)
         self.active_album_changed.emit(album_id)
 
     def _on_view_clicked(self) -> None:

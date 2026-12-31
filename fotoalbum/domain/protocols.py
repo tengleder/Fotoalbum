@@ -149,6 +149,12 @@ class AlbumRepository(Protocol):
         """Remove a picture reference; return ``True`` if a row was deleted."""
         ...
 
+    def remove_pictures_from_album(
+        self, album_id: int, picture_ids: Sequence[int]
+    ) -> int:
+        """Bulk-remove picture references; return the count of deleted rows."""
+        ...
+
 
 class ThumbnailProvider(Protocol):
     """Port for reading and lazily generating cached preview images."""

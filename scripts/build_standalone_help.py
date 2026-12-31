@@ -361,10 +361,14 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
           <span class="ui">Alben</span> links auf
           <span class="ui">Alben aus Unterordnern</span>. Fotoalbum legt automatisch
           für jeden Unterordner ein passendes Album mit dem Ordnernamen an.</li>
-      <li><strong>Bilder verwalten:</strong> Rechts können Sie über
-          <span class="ui">+ Bilder hinzufügen...</span> bequem weitere Fotos auswählen
-          oder ein markiertes Bild mit <span class="ui">Aus Album entfernen</span>
-          wieder aus dem Album nehmen.</li>
+      <li><strong>Bilder verwalten:</strong> Rechts öffnen Sie über
+          <span class="ui">+ Bilder hinzufügen...</span> ein großes Auswahlfenster
+          mit Zeitraum-Filter und Zeitleiste. Zum Entfernen markieren Sie Bilder per
+          Klick (<strong>grüner Haken</strong>) und drücken
+          <span class="ui">Aus Album entfernen</span> oder die Taste
+          <span class="ui">Entf</span>. Mit
+          <span class="ui">Rückgängig</span> holen Sie das letzte Entfernen
+          sofort zurück.</li>
       <li><strong>Standard, Umbenennen und Löschen:</strong> Links können Sie ein Album
           <span class="ui">Als Standard setzen</span>,
           <span class="ui">Umbenennen...</span> oder mit
@@ -415,7 +419,8 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
     </div>
     <ul>
       <li><strong>Hilfe im Programm:</strong> Oben rechts öffnet
-          <span class="ui">Hilfe</span> jederzeit eine kurze Übersicht.</li>
+          <span class="ui">Hilfe</span> diese Anleitung direkt in Fotoalbum (auf
+          Wunsch auch über <span class="ui">Im Browser öffnen</span>).</li>
       <li><strong>Sicher beenden:</strong> Klicken Sie oben rechts auf
           <span class="ui">Beenden</span>, um Fotoalbum sauber zu schließen.</li>
     </ul>

@@ -29,6 +29,7 @@ from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
+from fotoalbum.ui.album_add_dialog import AlbumAddPicturesDialog
 from fotoalbum.ui.gallery_model import IN_ALBUM_ROLE
 from main import create_main_window
 
@@ -195,6 +196,17 @@ class AlbumWindowFlowTests(unittest.TestCase):
                 self.assertIsNotNone(fav_id)
                 self.assertEqual(window.album_bar.selected_album_id(), fav_id)
 
+                # Switch back to None -> top status line updates & badge hides.
+                window.album_bar.album_combo.setCurrentIndex(0)
+                self.assertIsNone(window.album_coordinator.active_album_id)
+                self.assertTrue(window.album_bar.active_badge_label.isHidden())
+                self.assertIn("Kein aktives Album", window.status_label.text())
+
+                # Re-select Favoriten -> active badge shows cleanly.
+                idx_fav = window.album_bar.album_combo.findData(fav_id)
+                window.album_bar.album_combo.setCurrentIndex(idx_fav)
+                self.assertFalse(window.album_bar.active_badge_label.isHidden())
+
                 # Clicking a picture in preview toggles it with green check badge
                 # and stays in overview mode (does not jump to single viewer).
                 idx0 = window.preview_panel._model.index(0, 0)
@@ -209,15 +221,62 @@ class AlbumWindowFlowTests(unittest.TestCase):
                     bool(window.preview_panel._model.data(idx0, IN_ALBUM_ROLE))
                 )
 
-                # Add via album tab dialog callback and remove via button.
+                # In Alben tab: click marks with green hook, button shows count,
+                # confirm removal deletes, and Undo restores it.
                 window.preview_panel._on_item_clicked(idx0)
                 window.tabs.setCurrentIndex(1)
                 self.assertEqual(window.album_tab._model.rowCount(), 1)
+                self.assertFalse(window.album_tab.remove_picture_button.isEnabled())
+                self.assertFalse(window.album_tab.undo_remove_button.isEnabled())
+
+                album_idx0 = window.album_tab._model.index(0, 0)
+                window.album_tab._on_item_clicked(album_idx0)
+                self.assertEqual(len(window.album_tab.marked_picture_ids()), 1)
+                self.assertTrue(window.album_tab.remove_picture_button.isEnabled())
+                self.assertIn("(1)", window.album_tab.remove_picture_button.text())
+
+                window.album_tab.remove_picture_button.click()
+                self.assertEqual(window.album_tab._model.rowCount(), 0)
+                self.assertTrue(window.album_tab.undo_remove_button.isEnabled())
+
+                # Single-step Undo restores the removed picture and disables Undo.
+                window.album_tab.undo_remove_button.click()
+                self.assertEqual(window.album_tab._model.rowCount(), 1)
+                self.assertFalse(window.album_tab.undo_remove_button.isEnabled())
+
+                # Delete shortcut (ENTF/DEL) removes marked or focused picture.
                 window.album_tab.list_view.setCurrentIndex(
                     window.album_tab._model.index(0, 0)
                 )
-                window.album_tab.remove_picture_button.click()
+                window.album_tab._stack.setCurrentIndex(1)
+                window.album_tab._on_delete_shortcut()
                 self.assertEqual(window.album_tab._model.rowCount(), 0)
+                self.assertTrue(window.album_tab.undo_remove_button.isEnabled())
+
+                # Add-pictures dialog uses ~80% of main window and reuses Bilder UI.
+                dialog = AlbumAddPicturesDialog(
+                    album_name="Favoriten",
+                    query_pictures=window._controller.service.query_library,
+                    member_ids=frozenset(),
+                    loader=window._loader,
+                    translator=window._translator,
+                    on_toggle=lambda p: (
+                        frozenset({p.picture_id}) if p.picture_id else frozenset()
+                    ),
+                    parent=window,
+                )
+                try:
+                    self.assertEqual(
+                        dialog.width(), max(860, round(window.width() * 0.80))
+                    )
+                    self.assertEqual(
+                        dialog.height(), max(600, round(window.height() * 0.80))
+                    )
+                    self.assertIsNotNone(dialog.date_filter_bar)
+                    self.assertIsNotNone(dialog.preview_panel.timeline_rail)
+                    self.assertEqual(dialog.preview_panel._model.rowCount(), 2)
+                finally:
+                    dialog.close()
 
                 # Generate albums from subfolders button.
                 window.album_tab.generate_from_folders_button.click()

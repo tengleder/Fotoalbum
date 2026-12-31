@@ -1,10 +1,11 @@
-"""Visual 4:3 picture picker dialog for adding/removing album references."""
+"""Full-featured 4:3 picture picker dialog reusing Bilder tab navigation."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import date
 
-from PySide6.QtCore import QModelIndex, Qt
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -12,29 +13,32 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
-    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from fotoalbum.domain.models import PictureItem
+from fotoalbum.domain.models import (
+    DateRange,
+    OrganizationSummary,
+    PictureItem,
+    SubfolderAlbumResult,
+)
 
-from .gallery_delegate import DEFAULT_TILE_WIDTH, PictureTileDelegate
-from .gallery_model import PictureGalleryModel
-from .gallery_view_factory import create_gallery_list_view
+from .date_filter_bar import DateFilterBar
 from .i18n import Translator
+from .preview_panel import PicturePreviewPanel
 from .styles import DEFAULT_FONT_POINT_SIZE, PRIMARY_BUTTON_STYLE, apply_readable_font
 from .thumbnail_loader import AsyncThumbnailLoader
 
 
 class AlbumAddPicturesDialog(QDialog):
-    """Allow clicking indexed pictures to toggle their membership in an album."""
+    """Reuse DateFilterBar and PicturePreviewPanel for consistent album picking."""
 
     def __init__(
         self,
         *,
         album_name: str,
-        pictures: tuple[PictureItem, ...],
+        query_pictures: Callable[[DateRange | None], OrganizationSummary],
         member_ids: frozenset[int],
         loader: AsyncThumbnailLoader,
         translator: Translator,
@@ -42,36 +46,33 @@ class AlbumAddPicturesDialog(QDialog):
         font_point_size: int = DEFAULT_FONT_POINT_SIZE,
         parent: QWidget | None = None,
     ) -> None:
-        """Initialize the modal 4:3 picture picker dialog."""
+        """Initialize the modal picker sized to ~80% of ``parent``."""
         super().__init__(parent)
         self._album_name = album_name
+        self._query_pictures = query_pictures
         self._translator = translator
         self._on_toggle = on_toggle
         self._member_ids = member_ids
-        self.resize(980, 680)
+        if parent is not None and parent.width() > 0 and parent.height() > 0:
+            self.resize(
+                max(860, round(parent.width() * 0.80)),
+                max(600, round(parent.height() * 0.80)),
+            )
+        else:
+            self.resize(980, 680)
         self.setWindowTitle(translator.t("album.add_dialog_title", name=album_name))
 
         self.header_label = QLabel()
         self.header_label.setStyleSheet("font-weight: bold;")
         self.hint_label = QLabel(translator.t("album.add_dialog_hint"))
         self.hint_label.setWordWrap(True)
-        self.hint_label.setStyleSheet("color: #4a5568;")
+        self.hint_label.setStyleSheet("color: #14532d; font-weight: bold;")
 
-        self._model = PictureGalleryModel(loader, language=translator.language)
-        self._delegate = PictureTileDelegate(DEFAULT_TILE_WIDTH - 20, font_point_size)
-        self.list_view = create_gallery_list_view(self._model, self._delegate)
-        self._model.set_pictures(pictures)
-        self._model.set_album_member_ids(member_ids)
-
-        empty_label = QLabel(translator.t("album.add_dialog_no_pictures"))
-        empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        empty_label.setWordWrap(True)
-        empty_label.setStyleSheet("color: #4a5568; padding: 24px;")
-
-        stack = QStackedWidget()
-        stack.addWidget(empty_label)
-        stack.addWidget(self.list_view)
-        stack.setCurrentIndex(1 if pictures else 0)
+        self.date_filter_bar = DateFilterBar(translator)
+        self.preview_panel = PicturePreviewPanel(
+            loader, translator, font_point_size=font_point_size
+        )
+        self.preview_panel.set_album_selection_mode(True, member_ids)
 
         self.done_button = QPushButton(translator.t("button.done"))
         self.done_button.setStyleSheet(PRIMARY_BUTTON_STYLE)
@@ -83,15 +84,37 @@ class AlbumAddPicturesDialog(QDialog):
 
         root = QVBoxLayout(self)
         root.setContentsMargins(14, 12, 14, 12)
-        root.setSpacing(10)
+        root.setSpacing(8)
         root.addWidget(self.header_label)
         root.addWidget(self.hint_label)
-        root.addWidget(stack, stretch=1)
+        root.addWidget(self.date_filter_bar)
+        root.addWidget(self.preview_panel, stretch=1)
         root.addLayout(button_row)
 
-        self.list_view.clicked.connect(self._on_item_clicked)
+        self.date_filter_bar.filter_changed.connect(self._on_filter_changed)
+        self.preview_panel.picture_clicked.connect(self._on_picture_clicked)
+
+        self._load_range(None)
         self._update_header()
         apply_readable_font(self, font_point_size)
+
+    def _load_range(self, date_range: DateRange | None) -> None:
+        summary = self._query_pictures(date_range)
+        total = summary.total_catalog_count
+        count = total if total is not None else summary.picture_count
+        self.date_filter_bar.set_date_bounds(summary.earliest_date, summary.latest_date)
+        self.date_filter_bar.set_selection_counts(summary.picture_count, count)
+        self.preview_panel.set_pictures(summary.pictures, has_loaded=count > 0)
+        self.preview_panel.set_album_selection_mode(True, self._member_ids)
+
+    def _on_filter_changed(self, bounds: object) -> None:
+        if isinstance(bounds, tuple) and len(bounds) == 2:
+            start, end = bounds
+            if isinstance(start, date) and isinstance(end, date):
+                if start <= end:
+                    self._load_range(DateRange(start=start, end=end))
+                return
+        self._load_range(None)
 
     def _update_header(self) -> None:
         self.header_label.setText(
@@ -102,14 +125,23 @@ class AlbumAddPicturesDialog(QDialog):
             )
         )
 
-    def _on_item_clicked(self, index: QModelIndex) -> None:
-        picture = self._model.picture_at(index.row())
-        if picture is None:
+    def _on_picture_clicked(self, picture: object) -> None:
+        if not isinstance(picture, PictureItem):
             return
         updated_ids = self._on_toggle(picture)
         self._member_ids = updated_ids
-        self._model.set_album_member_ids(updated_ids)
+        self.preview_panel.set_album_selection_mode(True, updated_ids)
         self._update_header()
+
+    def done(self, result: int) -> None:
+        """Stop preview prefetch timers and viewer workers before closing."""
+        self.preview_panel.shutdown()
+        super().done(result)
+
+    def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
+        """Shut down embedded preview panel cleanly when closed."""
+        self.preview_panel.shutdown()
+        super().closeEvent(event)
 
 
 def prompt_new_album_name(parent: QWidget, translator: Translator) -> str | None:
@@ -170,10 +202,24 @@ def album_error_key(error: Exception) -> str:
     return "error.unexpected"
 
 
+def subfolder_result_status(
+    result: SubfolderAlbumResult,
+) -> tuple[str, dict[str, object]]:
+    """Return localization key and params summarizing subfolder album creation."""
+    if result.subfolder_count == 0:
+        return ("status.albums_from_subfolders_none", {})
+    if result.albums_created == 0 and result.pictures_linked == 0:
+        return ("status.albums_from_subfolders_unchanged", {})
+    return (
+        "status.albums_from_subfolders_done",
+        {"created": result.albums_created, "linked": result.pictures_linked},
+    )
+
+
 def run_add_pictures_dialog(
     *,
     album_name: str,
-    pictures: tuple[PictureItem, ...],
+    query_pictures: Callable[[DateRange | None], OrganizationSummary],
     member_ids: frozenset[int],
     loader: AsyncThumbnailLoader,
     translator: Translator,
@@ -181,10 +227,10 @@ def run_add_pictures_dialog(
     font_point_size: int,
     parent: QWidget,
 ) -> None:
-    """Open and run the modal 4:3 picture picker dialog for an album."""
+    """Open and run the 80%-size picture picker reusing Bilder tab widgets."""
     AlbumAddPicturesDialog(
         album_name=album_name,
-        pictures=pictures,
+        query_pictures=query_pictures,
         member_ids=member_ids,
         loader=loader,
         translator=translator,

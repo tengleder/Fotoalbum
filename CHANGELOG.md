@@ -7,6 +7,38 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Future enhancements and fixes will be listed here.
 
+## [2.1.0] - 2026-12-31
+
+### Added
+
+- Highlighted **`ActiveAlbumBar`** with solid green **`● AKTIV`** / **`● ACTIVE`**
+  badge, green tint, and thick 3 px border whenever an active album is selected.
+- Bulk album removal with green-hook marking, dynamic count label on
+  **`Aus Album entfernen (N)`**, **`ENTF` / `DEL`** keyboard shortcut, and
+  single-step **`Rückgängig` (`Undo`)** restoring the last removed batch.
+- Embedded offline HTML help viewer (`HtmlHelpDialog` using `QWebEngineView` on
+  desktop with `QTextBrowser` offscreen fallback and **Im Browser öffnen** button).
+
+### Changed
+
+- Upgraded **`AlbumAddPicturesDialog`** to open at ~80% of the main window size
+  and reuse **`DateFilterBar`** and **`PicturePreviewPanel`** directly for an
+  identical navigation experience.
+- Strengthened picture card selection and album-mark highlights (`5 px` borders
+  and larger `34 px` green **`✓`** badge).
+
+### Fixed
+
+- Fixed top status line still showing the previous active album name after
+  switching back to **`Keines (nur ansehen)`** (`status.album_default_cleared`).
+
+### Validation
+
+- `ruff check` and `ruff format --check` pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 55 source files.
+- All 60 tests pass under both `unittest` and `pytest`.
+- `mkdocs build --strict` and `Fotoalbum-Hilfe.html` rebuilt cleanly.
+
 ## [2.0.0] - 2026-12-31
 
 ### Added

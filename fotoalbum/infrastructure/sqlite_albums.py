@@ -196,3 +196,17 @@ class SqliteAlbumRepository:
                 (album_id, picture_id),
             )
         return cursor.rowcount > 0
+
+    def remove_pictures_from_album(
+        self, album_id: int, picture_ids: Sequence[int]
+    ) -> int:
+        """Bulk-remove picture references in one transaction; return deleted count."""
+        if not picture_ids:
+            return 0
+        with self._connection() as conn:
+            before = conn.total_changes
+            conn.executemany(
+                "DELETE FROM album_pictures WHERE album_id = ? AND picture_id = ?",
+                [(album_id, pic_id) for pic_id in picture_ids],
+            )
+            return conn.total_changes - before

@@ -11,11 +11,14 @@ from PySide6.QtWidgets import (
     QLabel,
     QListView,
     QListWidget,
+    QListWidgetItem,
     QPushButton,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
+
+from fotoalbum.domain.models import Album
 
 from .gallery_delegate import PictureTileDelegate
 from .gallery_model import PictureGalleryModel
@@ -43,8 +46,10 @@ class AlbumViewerWidgets:
     rename_button: QPushButton
     delete_button: QPushButton
     album_header_label: QLabel
+    selection_hint_label: QLabel
     add_pictures_button: QPushButton
     remove_picture_button: QPushButton
+    undo_remove_button: QPushButton
     toolbar: PreviewToolbar
     list_view: QListView
     single_view: SinglePictureView
@@ -78,10 +83,16 @@ def build_album_viewer_ui(
     album_header_label = QLabel()
     album_header_label.setStyleSheet("font-weight: bold;")
     album_header_label.setWordWrap(True)
+    selection_hint_label = QLabel()
+    selection_hint_label.setWordWrap(True)
+    selection_hint_label.setStyleSheet("color: #4a5568;")
     add_pictures_button = QPushButton()
     add_pictures_button.setStyleSheet(PRIMARY_BUTTON_STYLE)
     remove_picture_button = QPushButton()
     remove_picture_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+    undo_remove_button = QPushButton()
+    undo_remove_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+    undo_remove_button.setEnabled(False)
 
     toolbar = PreviewToolbar(translator)
     list_view = create_gallery_list_view(model, delegate)
@@ -114,12 +125,17 @@ def build_album_viewer_ui(
     header = QFrame()
     header.setObjectName("panel")
     header.setStyleSheet(PANEL_STYLE)
-    header_layout = QHBoxLayout(header)
+    header_top = QHBoxLayout()
+    header_top.setSpacing(8)
+    header_top.addWidget(album_header_label, stretch=1)
+    header_top.addWidget(add_pictures_button)
+    header_top.addWidget(remove_picture_button)
+    header_top.addWidget(undo_remove_button)
+    header_layout = QVBoxLayout(header)
     header_layout.setContentsMargins(12, 10, 12, 10)
-    header_layout.setSpacing(10)
-    header_layout.addWidget(album_header_label, stretch=1)
-    header_layout.addWidget(add_pictures_button)
-    header_layout.addWidget(remove_picture_button)
+    header_layout.setSpacing(6)
+    header_layout.addLayout(header_top)
+    header_layout.addWidget(selection_hint_label)
 
     right = QVBoxLayout()
     right.setContentsMargins(0, 0, 0, 0)
@@ -143,11 +159,88 @@ def build_album_viewer_ui(
         rename_button=rename_button,
         delete_button=delete_button,
         album_header_label=album_header_label,
+        selection_hint_label=selection_hint_label,
         add_pictures_button=add_pictures_button,
         remove_picture_button=remove_picture_button,
+        undo_remove_button=undo_remove_button,
         toolbar=toolbar,
         list_view=list_view,
         single_view=single_view,
         empty_label=empty_label,
         stack=stack,
     )
+
+
+def populate_album_list(
+    list_widget: QListWidget,
+    albums: tuple[Album, ...],
+    active_album_id: int | None,
+    selected_album_id: int | None,
+    default_tag: str,
+) -> None:
+    """Populate the album sidebar list preserving the active selection."""
+    list_widget.clear()
+    selected_row = -1
+    for row, album in enumerate(albums):
+        suffix = f" [{default_tag}]" if album.album_id == active_album_id else ""
+        item = QListWidgetItem(f"{album.name} ({album.picture_count}){suffix}")
+        item.setData(Qt.ItemDataRole.UserRole, album.album_id)
+        list_widget.addItem(item)
+        if album.album_id == selected_album_id:
+            selected_row = row
+    if selected_row >= 0:
+        list_widget.setCurrentRow(selected_row)
+    elif albums:
+        list_widget.setCurrentRow(0)
+
+
+def apply_album_widgets_retranslate(
+    widgets: AlbumViewerWidgets,
+    translator: object,
+) -> None:
+    """Refresh static sidebar and header widget labels from a translator."""
+    from .i18n import Translator
+
+    assert isinstance(translator, Translator)
+    t = translator.t
+    widgets.albums_title_label.setText(t("label.my_albums"))
+    widgets.new_album_button.setText(t("button.new_album"))
+    widgets.generate_from_folders_button.setText(t("button.albums_from_subfolders"))
+    widgets.set_default_button.setText(t("button.set_default_album"))
+    widgets.rename_button.setText(t("button.rename_album"))
+    widgets.delete_button.setText(t("button.delete_album"))
+    widgets.add_pictures_button.setText(t("button.add_to_album"))
+    widgets.undo_remove_button.setText(t("button.undo_remove"))
+    widgets.toolbar.retranslate_ui(translator)
+    widgets.single_view.retranslate_ui(translator)
+
+
+def connect_album_signals(
+    coord: object,
+    bar: object,
+    tab: object,
+    preview_panel: object,
+) -> None:
+    """Connect bar, tab, and preview signals to an :class:`AlbumCoordinator`."""
+    from typing import Any
+
+    c: Any = coord
+    b: Any = bar
+    t: Any = tab
+    p: Any = preview_panel
+    for sig, slot in (
+        (b.active_album_changed, c.set_active_album),
+        (b.create_album_requested, c.create_album),
+        (b.open_album_requested, c._open_album_in_tab),
+        (p.picture_clicked, c.handle_preview_click),
+        (t.album_selected, c._on_tab_album_selected),
+        (t.create_album_requested, c.create_album),
+        (t.generate_from_folders_requested, c.generate_albums_from_subfolders),
+        (t.rename_album_requested, c.rename_album),
+        (t.delete_album_requested, c.delete_album),
+        (t.set_default_requested, c.set_active_album),
+        (t.add_pictures_requested, c.open_add_pictures_dialog),
+        (t.remove_pictures_requested, c.remove_pictures_from_album),
+        (t.undo_remove_requested, c.undo_last_removal),
+    ):
+        sig.connect(slot)

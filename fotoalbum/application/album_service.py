@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
 
 from fotoalbum.domain.errors import InvalidAlbumNameError
@@ -81,6 +82,32 @@ class AlbumService:
         if picture.picture_id is None:
             raise ValueError("picture must have a persisted picture_id")
         return self._repository.remove_picture_from_album(album_id, picture.picture_id)
+
+    def add_pictures(self, album_id: int, pictures: Sequence[PictureItem]) -> int:
+        """Bulk-add references for indexed ``pictures`` to ``album_id``."""
+        ids = [pic.picture_id for pic in pictures if pic.picture_id is not None]
+        return self._repository.add_pictures_to_album(album_id, ids)
+
+    def remove_pictures(
+        self, album_id: int, pictures: Sequence[PictureItem]
+    ) -> tuple[PictureItem, ...]:
+        """Bulk-remove references and return only the pictures that were removed."""
+        candidates = [pic for pic in pictures if pic.picture_id is not None]
+        if not candidates:
+            return ()
+        existing = self._repository.list_album_picture_ids(album_id)
+        removed = tuple(
+            pic
+            for pic in candidates
+            if pic.picture_id is not None and pic.picture_id in existing
+        )
+        if not removed:
+            return ()
+        self._repository.remove_pictures_from_album(
+            album_id,
+            [pic.picture_id for pic in removed if pic.picture_id is not None],
+        )
+        return removed
 
     def toggle_picture(self, album_id: int, picture: PictureItem) -> bool:
         """Toggle ``picture`` in ``album_id``; return ``True`` if now included."""

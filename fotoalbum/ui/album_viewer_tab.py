@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QModelIndex, Qt, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QListWidgetItem, QWidget
 
 from fotoalbum.domain.models import Album, PictureItem
 
-from .album_viewer_layout import build_album_viewer_ui
+from .album_viewer_layout import (
+    apply_album_widgets_retranslate,
+    build_album_viewer_ui,
+    populate_album_list,
+)
 from .gallery_delegate import DEFAULT_TILE_WIDTH, PictureTileDelegate, compute_card_size
 from .gallery_model import PictureGalleryModel
 from .i18n import Translator
@@ -16,7 +21,7 @@ from .thumbnail_loader import AsyncThumbnailLoader
 
 
 class AlbumViewerTab(QWidget):
-    """Display named albums on the left and their picture references on the right."""
+    """Display albums on the left and markable picture references on the right."""
 
     album_selected = Signal(object)
     create_album_requested = Signal()
@@ -25,7 +30,8 @@ class AlbumViewerTab(QWidget):
     delete_album_requested = Signal(int)
     set_default_requested = Signal(int)
     add_pictures_requested = Signal(int)
-    remove_picture_requested = Signal(int, object)
+    remove_pictures_requested = Signal(int, object)
+    undo_remove_requested = Signal()
 
     def __init__(
         self,
@@ -44,26 +50,30 @@ class AlbumViewerTab(QWidget):
         self._active_album_id: int | None = None
         self._current_album: Album | None = None
         self._pictures: tuple[PictureItem, ...] = ()
+        self._marked_ids: set[int] = set()
+        self._undo_available = False
         self._updating_list = False
 
         self._model = PictureGalleryModel(loader, language=translator.language)
         self._delegate = PictureTileDelegate(DEFAULT_TILE_WIDTH, self._font_point_size)
-        widgets = build_album_viewer_ui(self, translator, self._model, self._delegate)
-        self.albums_title_label = widgets.albums_title_label
-        self.album_list = widgets.album_list
-        self.new_album_button = widgets.new_album_button
-        self.generate_from_folders_button = widgets.generate_from_folders_button
-        self.set_default_button = widgets.set_default_button
-        self.rename_button = widgets.rename_button
-        self.delete_button = widgets.delete_button
-        self.album_header_label = widgets.album_header_label
-        self.add_pictures_button = widgets.add_pictures_button
-        self.remove_picture_button = widgets.remove_picture_button
-        self.toolbar = widgets.toolbar
-        self.list_view = widgets.list_view
-        self.single_view = widgets.single_view
-        self.empty_label = widgets.empty_label
-        self._stack = widgets.stack
+        w = build_album_viewer_ui(self, translator, self._model, self._delegate)
+        self._widgets = w
+        self.albums_title_label = w.albums_title_label
+        self.album_list = w.album_list
+        self.new_album_button = w.new_album_button
+        self.generate_from_folders_button = w.generate_from_folders_button
+        self.set_default_button = w.set_default_button
+        self.rename_button, self.delete_button = w.rename_button, w.delete_button
+        self.album_header_label = w.album_header_label
+        self.selection_hint_label = w.selection_hint_label
+        self.add_pictures_button = w.add_pictures_button
+        self.remove_picture_button = w.remove_picture_button
+        self.undo_remove_button = w.undo_remove_button
+        self.toolbar, self.list_view = w.toolbar, w.list_view
+        self.single_view, self.empty_label = w.single_view, w.empty_label
+        self._stack = w.stack
+        self._delete_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Delete), self)
+        self._delete_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
 
         self._connect_signals()
         self._apply_card_geometry()
@@ -76,15 +86,20 @@ class AlbumViewerTab(QWidget):
         self.generate_from_folders_button.clicked.connect(
             self.generate_from_folders_requested.emit
         )
-        self.set_default_button.clicked.connect(self._emit_set_default)
-        self.rename_button.clicked.connect(self._emit_rename)
-        self.delete_button.clicked.connect(self._emit_delete)
-        self.add_pictures_button.clicked.connect(self._emit_add_pictures)
-        self.remove_picture_button.clicked.connect(self._emit_remove_picture)
+        for btn, sig in (
+            (self.set_default_button, self.set_default_requested.emit),
+            (self.rename_button, self.rename_album_requested.emit),
+            (self.delete_button, self.delete_album_requested.emit),
+            (self.add_pictures_button, self.add_pictures_requested.emit),
+        ):
+            btn.clicked.connect(lambda _c=False, s=sig: self._emit_for_selected(s))
+        self.remove_picture_button.clicked.connect(self._emit_remove_marked)
+        self.undo_remove_button.clicked.connect(self.undo_remove_requested.emit)
+        self._delete_shortcut.activated.connect(self._on_delete_shortcut)
         self.toolbar.tile_width_changed.connect(self.set_tile_width)
         self.toolbar.full_window_requested.connect(self._open_current_single)
+        self.list_view.clicked.connect(self._on_item_clicked)
         self.list_view.doubleClicked.connect(self._on_double_clicked)
-        self.list_view.selectionModel().selectionChanged.connect(self._sync_buttons)
         self.single_view.back_requested.connect(self.show_overview)
 
     def selected_album_id(self) -> int | None:
@@ -95,6 +110,15 @@ class AlbumViewerTab(QWidget):
         data = item.data(Qt.ItemDataRole.UserRole)
         return data if isinstance(data, int) else None
 
+    def marked_picture_ids(self) -> frozenset[int]:
+        """Return picture IDs currently marked with a green hook for removal."""
+        return frozenset(self._marked_ids)
+
+    def set_undo_available(self, available: bool) -> None:
+        """Enable or disable the single-step Undo removal button."""
+        self._undo_available = available
+        self.undo_remove_button.setEnabled(available)
+
     def set_albums(
         self,
         albums: tuple[Album, ...],
@@ -102,27 +126,16 @@ class AlbumViewerTab(QWidget):
         selected_album_id: int | None,
     ) -> None:
         """Refresh the left sidebar album list and keep selection stable."""
-        self._albums = albums
-        self._active_album_id = active_album_id
+        self._albums, self._active_album_id = albums, active_album_id
         self._updating_list = True
         try:
-            self.album_list.clear()
-            selected_row = -1
-            default_tag = self._translator.t("album.default_tag")
-            for row, album in enumerate(albums):
-                suffix = (
-                    f" [{default_tag}]" if album.album_id == active_album_id else ""
-                )
-                text = f"{album.name} ({album.picture_count}){suffix}"
-                item = QListWidgetItem(text)
-                item.setData(Qt.ItemDataRole.UserRole, album.album_id)
-                self.album_list.addItem(item)
-                if album.album_id == selected_album_id:
-                    selected_row = row
-            if selected_row >= 0:
-                self.album_list.setCurrentRow(selected_row)
-            elif albums:
-                self.album_list.setCurrentRow(0)
+            populate_album_list(
+                self.album_list,
+                albums,
+                active_album_id,
+                selected_album_id,
+                self._translator.t("album.default_tag"),
+            )
         finally:
             self._updating_list = False
         self._sync_buttons()
@@ -140,10 +153,11 @@ class AlbumViewerTab(QWidget):
         album: Album | None,
         pictures: tuple[PictureItem, ...],
     ) -> None:
-        """Display the picture references belonging to ``album``."""
-        self._current_album = album
-        self._pictures = pictures
+        """Display ``album`` picture references and clear green-hook marks."""
+        self._current_album, self._pictures = album, pictures
+        self._marked_ids.clear()
         self._model.set_pictures(pictures)
+        self._model.set_album_member_ids(frozenset())
         self.toolbar.setVisible(True)
         self._stack.setCurrentIndex(1 if (album is not None and pictures) else 0)
         self._update_texts()
@@ -187,36 +201,46 @@ class AlbumViewerTab(QWidget):
                 )
             )
             self.empty_label.setText(t("album.empty_no_pictures"))
+        self.selection_hint_label.setText(t("album.remove_hint"))
         self.toolbar.set_count_text(t("preview.count", count=len(self._pictures)))
 
     def _sync_buttons(self) -> None:
         album_id = self.selected_album_id()
         has_album = album_id is not None
         is_default = has_album and album_id == self._active_album_id
-        has_pic = bool(self.list_view.selectionModel().selectedIndexes())
+        marked = len(self._marked_ids)
         self.set_default_button.setEnabled(has_album and not is_default)
         self.rename_button.setEnabled(has_album)
         self.delete_button.setEnabled(has_album)
         self.add_pictures_button.setEnabled(has_album)
-        self.remove_picture_button.setEnabled(has_album and has_pic)
+        self.remove_picture_button.setEnabled(has_album and marked > 0)
+        self.undo_remove_button.setEnabled(self._undo_available)
+        t = self._translator.t
+        label = (
+            t("button.remove_from_album_count", count=marked)
+            if marked > 0
+            else t("button.remove_from_album")
+        )
+        self.remove_picture_button.setText(label)
 
     def retranslate_ui(self, translator: Translator) -> None:
         """Refresh all sidebar, header, toolbar, and empty-state labels."""
         self._translator = translator
-        t = translator.t
-        self.albums_title_label.setText(t("label.my_albums"))
-        self.new_album_button.setText(t("button.new_album"))
-        self.generate_from_folders_button.setText(t("button.albums_from_subfolders"))
-        self.set_default_button.setText(t("button.set_default_album"))
-        self.rename_button.setText(t("button.rename_album"))
-        self.delete_button.setText(t("button.delete_album"))
-        self.add_pictures_button.setText(t("button.add_to_album"))
-        self.remove_picture_button.setText(t("button.remove_from_album"))
-        self.toolbar.retranslate_ui(translator)
-        self.single_view.retranslate_ui(translator)
+        apply_album_widgets_retranslate(self._widgets, translator)
         self._model.set_language(translator.language)
         self.set_albums(self._albums, self._active_album_id, self.selected_album_id())
         self._update_texts()
+
+    def _on_item_clicked(self, index: QModelIndex) -> None:
+        picture = self._model.picture_at(index.row())
+        if picture is None or picture.picture_id is None:
+            return
+        if picture.picture_id in self._marked_ids:
+            self._marked_ids.discard(picture.picture_id)
+        else:
+            self._marked_ids.add(picture.picture_id)
+        self._model.set_album_member_ids(frozenset(self._marked_ids))
+        self._sync_buttons()
 
     def _on_list_selection_changed(self) -> None:
         if self._updating_list:
@@ -224,30 +248,29 @@ class AlbumViewerTab(QWidget):
         self._sync_buttons()
         self.album_selected.emit(self.selected_album_id())
 
-    def _emit_set_default(self) -> None:
-        if (album_id := self.selected_album_id()) is not None:
-            self.set_default_requested.emit(album_id)
+    def _emit_for_selected(self, emitter: object) -> None:
+        if (album_id := self.selected_album_id()) is not None and callable(emitter):
+            emitter(album_id)
 
-    def _emit_rename(self) -> None:
-        if (album_id := self.selected_album_id()) is not None:
-            self.rename_album_requested.emit(album_id)
-
-    def _emit_delete(self) -> None:
-        if (album_id := self.selected_album_id()) is not None:
-            self.delete_album_requested.emit(album_id)
-
-    def _emit_add_pictures(self) -> None:
-        if (album_id := self.selected_album_id()) is not None:
-            self.add_pictures_requested.emit(album_id)
-
-    def _emit_remove_picture(self) -> None:
+    def _emit_remove_marked(self, *, allow_current_fallback: bool = False) -> None:
         album_id = self.selected_album_id()
-        current = self.list_view.currentIndex()
-        if album_id is None or not current.isValid():
+        if album_id is None:
             return
-        picture = self._model.picture_at(current.row())
-        if picture is not None:
-            self.remove_picture_requested.emit(album_id, picture)
+        selected = tuple(
+            pic for pic in self._pictures if pic.picture_id in self._marked_ids
+        )
+        if not selected and allow_current_fallback:
+            current = self.list_view.currentIndex()
+            if current.isValid():
+                focused = self._model.picture_at(current.row())
+                if focused is not None:
+                    selected = (focused,)
+        if selected:
+            self.remove_pictures_requested.emit(album_id, selected)
+
+    def _on_delete_shortcut(self) -> None:
+        if self._stack.currentIndex() == 1:
+            self._emit_remove_marked(allow_current_fallback=True)
 
     def _on_double_clicked(self, index: QModelIndex) -> None:
         self._open_single(index.row())

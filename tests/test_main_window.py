@@ -273,9 +273,23 @@ class MainWindowTests(unittest.TestCase):
     def test_help_and_close_guard(self) -> None:
         gate = threading.Event()
         window, controller = _make_window(gate=gate)
-        with patch("fotoalbum.ui.help_dialog.QMessageBox.information") as info_mock:
+        with patch("fotoalbum.ui.help_dialog.HtmlHelpDialog.exec") as exec_mock:
             window.help_button.click()
-        self.assertEqual(info_mock.call_args.args[1], "Hilfe zu Fotoalbum")
+        self.assertEqual(exec_mock.call_count, 1)
+
+        from fotoalbum.ui.help_dialog import HtmlHelpDialog, show_help_dialog
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_html = Path(tmp) / "help.html"
+            fake_html.write_text("<html><body><h1>Hilfe</h1></body></html>", "utf-8")
+            dlg = HtmlHelpDialog(fake_html, Translator("de"), parent=window)
+            self.assertEqual(dlg.windowTitle(), "Hilfe zu Fotoalbum")
+            dlg.close()
+
+            missing = Path(tmp) / "missing.html"
+            with patch("fotoalbum.ui.help_dialog.QMessageBox.information") as info_mock:
+                show_help_dialog(window, Translator("de"), help_html_path=missing)
+            self.assertEqual(info_mock.call_args.args[1], "Hilfe zu Fotoalbum")
 
         window.show()
         try:

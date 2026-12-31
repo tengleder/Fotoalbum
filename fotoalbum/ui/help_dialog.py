@@ -1,19 +1,112 @@
-"""Plain-language help dialog presenter for the desktop interface."""
+"""Embedded HTML help viewer dialog with browser launch and plain fallback."""
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QMessageBox, QWidget
+import os
+from pathlib import Path
+
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .i18n import Translator
+from .styles import PRIMARY_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
 
 
-def show_help_dialog(parent: QWidget, translator: Translator) -> None:
-    """Display the localized plain-language help message box.
+def default_help_html_path() -> Path:
+    """Return the path to the bundled standalone offline HTML help file."""
+    return Path(__file__).resolve().parents[2] / "Fotoalbum-Hilfe.html"
 
-    Args:
-        parent: Parent widget centering the modal dialog.
-        translator: Active dictionary translator supplying localized help copy.
-    """
+
+def _create_html_view(help_path: Path) -> QWidget:
+    """Return a ``QWebEngineView`` on desktop, or ``QTextBrowser`` offscreen."""
+    if os.environ.get("QT_QPA_PLATFORM") != "offscreen":
+        try:
+            from PySide6.QtWebEngineWidgets import QWebEngineView
+
+            web_view = QWebEngineView()
+            web_view.load(QUrl.fromLocalFile(str(help_path)))
+            return web_view
+        except Exception:
+            pass
+    browser = QTextBrowser()
+    browser.setOpenExternalLinks(False)
+    browser.setHtml(help_path.read_text(encoding="utf-8"))
+    return browser
+
+
+class HtmlHelpDialog(QDialog):
+    """Display the offline German HTML user guide inside the Fotoalbum app."""
+
+    def __init__(
+        self,
+        help_path: Path,
+        translator: Translator,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Initialize the embedded HTML viewer sized relative to ``parent``."""
+        super().__init__(parent)
+        self._help_path = help_path
+        self.setWindowTitle(translator.t("help.title"))
+        if parent is not None and parent.width() > 0 and parent.height() > 0:
+            self.resize(
+                max(880, round(parent.width() * 0.80)),
+                max(620, round(parent.height() * 0.80)),
+            )
+        else:
+            self.resize(1020, 740)
+
+        title_label = QLabel(translator.t("help.title"))
+        title_label.setStyleSheet("font-weight: bold; color: #2c5282;")
+
+        self.open_browser_button = QPushButton(
+            translator.t("button.open_help_in_browser")
+        )
+        self.open_browser_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+        self.open_browser_button.clicked.connect(self._open_in_browser)
+
+        self.close_button = QPushButton(translator.t("button.close_dialog"))
+        self.close_button.setStyleSheet(PRIMARY_BUTTON_STYLE)
+        self.close_button.clicked.connect(self.accept)
+
+        top_bar = QHBoxLayout()
+        top_bar.setSpacing(10)
+        top_bar.addWidget(title_label, stretch=1)
+        top_bar.addWidget(self.open_browser_button)
+        top_bar.addWidget(self.close_button)
+
+        self.viewer: QWidget = _create_html_view(help_path)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(12, 10, 12, 10)
+        root.setSpacing(8)
+        root.addLayout(top_bar)
+        root.addWidget(self.viewer, stretch=1)
+
+    def _open_in_browser(self) -> None:
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self._help_path)))
+
+
+def show_help_dialog(
+    parent: QWidget,
+    translator: Translator,
+    *,
+    help_html_path: Path | None = None,
+) -> None:
+    """Open the embedded HTML help viewer, falling back to a plain dialog."""
+    path = help_html_path if help_html_path is not None else default_help_html_path()
+    if path.is_file():
+        HtmlHelpDialog(path, translator, parent=parent).exec()
+        return
     QMessageBox.information(
         parent,
         translator.t("help.title"),

@@ -95,25 +95,24 @@ class PictureTileDelegate(QStyledItemDelegate):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
 
-        card_rect = option.rect.adjusted(2, 2, -2, -2)
+        card_rect = option.rect.adjusted(3, 3, -3, -3)
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
         in_album = bool(index.data(IN_ALBUM_ROLE))
 
-        bg = "#f0fff4" if in_album else "#ebf8ff" if selected else "#ffffff"
+        if in_album and selected:
+            bg, border, pen_width = "#bbf7d0", "#15803d", 5
+        elif in_album:
+            bg, border, pen_width = "#dcfce7", "#16a34a", 5
+        elif selected:
+            bg, border, pen_width = "#dbeafe", "#1d4ed8", 5
+        elif hovered:
+            bg, border, pen_width = "#f0f9ff", "#60a5fa", 2
+        else:
+            bg, border, pen_width = "#ffffff", "#e2e8f0", 1
         painter.setBrush(QColor(bg))
-        border = (
-            "#2f855a"
-            if in_album
-            else "#2b6cb0"
-            if selected
-            else "#90cdf4"
-            if hovered
-            else "#e2e8f0"
-        )
-        pen_width = 3 if in_album else 2 if selected else 1
         painter.setPen(QPen(QColor(border), pen_width))
-        painter.drawRoundedRect(card_rect, 6, 6)
+        painter.drawRoundedRect(card_rect, 7, 7)
 
         image_h = compute_image_height(self._tile_width)
         frame_rect = QRect(
@@ -133,18 +132,18 @@ class PictureTileDelegate(QStyledItemDelegate):
             painter.drawRect(frame_rect.adjusted(0, 0, -1, -1))
 
         if in_album:
-            badge_size = 26
+            badge_size = 34
             badge_rect = QRect(
-                frame_rect.right() - badge_size - 4,
+                frame_rect.right() - badge_size - 5,
                 frame_rect.top() + 5,
                 badge_size,
                 badge_size,
             )
-            painter.setBrush(QColor("#2f855a"))
-            painter.setPen(QPen(QColor("#ffffff"), 1.5))
-            painter.drawRoundedRect(badge_rect, 13, 13)
+            painter.setBrush(QColor("#15803d"))
+            painter.setPen(QPen(QColor("#ffffff"), 2.5))
+            painter.drawRoundedRect(badge_rect, 17, 17)
             badge_font = QFont(option.font)
-            badge_font.setPointSize(13)
+            badge_font.setPointSize(16)
             badge_font.setBold(True)
             painter.setFont(badge_font)
             painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, "✓")
@@ -160,6 +159,7 @@ class PictureTileDelegate(QStyledItemDelegate):
 
         name_font = QFont(option.font)
         name_font.setPointSize(self._font_point_size)
+        name_font.setBold(in_album or selected)
         painter.setFont(name_font)
         painter.setPen(QColor("#1a202c"))
         elided = painter.fontMetrics().elidedText(

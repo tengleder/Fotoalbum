@@ -60,8 +60,11 @@ weder kopiert noch verändert.
 - **Alben aus Unterordnern:** Klicken Sie links auf **Alben aus
   Unterordnern**, um für jeden Unterordner automatisch ein Album mit dem
   jeweiligen Ordnernamen anzulegen.
-- **Verwalten:** Rechts können Sie mit **+ Bilder hinzufügen...** weitere
-  Bilder auswählen oder mit **Aus Album entfernen** Verknüpfungen lösen. Links
+- **Verwalten:** Rechts öffnen Sie mit **+ Bilder hinzufügen...** ein großes
+  Auswahlfenster mit derselben Bedienung (Zeitraum, Zeitleiste, Vollbild) wie im
+  Reiter „Bilder“. Zum Entfernen klicken Sie Bilder an (**grüner Haken**) und
+  bestätigen mit **Aus Album entfernen** oder der Taste **Entf**. Mit
+  **Rückgängig** machen Sie das letzte Entfernen sofort rückgängig. Links
   können Sie ein Album **Als Standard setzen**, **Umbenennen...** oder
   **Album löschen** (Ihre Originalfotos bleiben immer erhalten).
 
