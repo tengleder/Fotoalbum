@@ -74,7 +74,8 @@ caps all background worker pools at **at most 80%** via
 - `fotoalbum.infrastructure.concurrency.detect_worker_count()` drives
   `ThreadPoolExecutor` pools for:
   - Parallel JPEG APP1 EXIF capture-date reading (`resolve_dates_in_parallel`),
-    reading only the first 64 KB per file instead of decoding images.
+    usually reading only the first 64 KB per file; the complete metadata is
+    searched only if no capture date is found there.
   - Parallel batch thumbnail pre-warming
     (`SqliteThumbnailCache.prewarm_thumbnails`) leveraging Pillow's
     GIL-releasing C JPEG decoder and resizer.

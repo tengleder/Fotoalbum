@@ -42,7 +42,8 @@ All files under `data/` are gitignored.
                                             "active_album_id",
                                             "allow_picture_deletion",
                                             "default_pictures_seeded",
-                                            "heif_entries_refreshed"
+                                            "heif_entries_refreshed",
+                                            "file_dates_rechecked"
 
   +-------------------------------+     +-----------------------------------+
   | pictures                      |     | albums                            |
@@ -260,15 +261,30 @@ rotations.
 
 #### Capture-date extraction rules
 
-During indexing, `fotoalbum/infrastructure/exif_reader.py` reads at most **64 KB**
-per JPEG or TIFF header (HEIC metadata is read by `pillow-heif`) across a multi-core `ThreadPoolExecutor` (capped at 80%
-of logical CPUs):
+`resolve_capture_date()` in `fotoalbum/infrastructure/exif_reader.py` uses the
+first valid date in this order, across a multi-core `ThreadPoolExecutor` (capped
+at 80% of logical CPUs):
 
-1. EXIF IFD tag `0x9003` (`DateTimeOriginal`)
-2. EXIF IFD tag `0x9004` (`DateTimeDigitized`)
-3. IFD0 tag `0x0132` (`DateTime`)
-4. Fallback: filesystem `mtime_ns` converted to local naive `datetime`
-   (`date_source = 'file_mtime'`)
+1. EXIF `DateTimeOriginal` (`0x9003`)
+2. EXIF `DateTimeDigitized` (`0x9004`)
+3. XMP `exif:DateTimeOriginal`, `photoshop:DateCreated`, `exif:DateTimeDigitized`
+4. General dates: XMP `xmp:CreateDate`, then EXIF `DateTime` (`0x0132`)
+5. A date in the file name that is not later than the file itself
+6. Filesystem `mtime_ns` converted to local naive `datetime`
+
+- **Quick search:** the first 64 KB of JPEG and TIFF-based files, recognized by
+  content rather than extension, usually contain date 1 or 2.
+- **Thorough search:** otherwise Pillow reads the complete metadata (also PNG,
+  WebP, and HEIC).
+- Dates before 1826, impossible dates, and dates in the future are ignored. Time
+  zone suffixes are ignored as well, so the camera's local time is displayed.
+- `date_source` stores `'exif'` for 1–4 and `'file_mtime'` for 5–6, so earlier
+  versions can still open the database. The Info & Note panel determines the exact
+  origin (`DateDetail`) again when it is displayed.
+
+Versions before 2.14.1 missed some embedded dates. `recheck_file_dates_once()`
+therefore queues all pictures with `date_source = 'file_mtime'` once, in the same
+way as the HEIC refresh above (`app_settings` key `file_dates_rechecked`).
 
 #### Querying and date-range filtering
 
@@ -363,6 +379,7 @@ Currently stored keys (`fotoalbum/infrastructure/sqlite_settings.py`):
 | `allow_picture_deletion` | `"0"` (default) or `"1"` | Opt-in flag permitting permanent file/catalog/album deletion from the Viewer tab |
 | `default_pictures_seeded` | `"0"` or `"1"` | One-time marker ensuring the Windows default Pictures folder is added automatically once without re-adding it after manual removal |
 | `heif_entries_refreshed` | `"1"` | One-time marker that HEIC pictures indexed by earlier versions were queued for re-reading |
+| `file_dates_rechecked` | `"1"` | One-time marker that pictures with only a file date were queued for a new date search |
 
 ### Table: `picture_face_scans`
 

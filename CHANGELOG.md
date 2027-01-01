@@ -3,6 +3,33 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.14.1] - 2027-01-01
+
+### Fixed
+
+- Capture dates stored in the picture are used in more cases instead of the file
+  date: PNG and WebP files, JPEG files with much other metadata, TIFF files with
+  their directory at the end, files with a wrong extension, dates stored only as
+  XMP, and other date notations.
+- Impossible dates and dates in the future are ignored in favor of the next source.
+- Files dated before 1970 no longer interrupt loading on Windows.
+
+### Added
+
+- A date in the file name (for example from WhatsApp) is used before the file date.
+- **Info & Note** shows the exact origin of the date.
+- Pictures with only a file date are reported as modified once, so that their
+  capture date is searched again. Albums, notes, and rotations are kept.
+- Added `capture_date.py`, `date_details.py`, `exif_header.py`,
+  `picture_details.py`, and `tests/test_capture_date.py`; renamed
+  `heif_upgrade.py` to `catalog_upgrades.py`.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 103 source
+  files), and `mkdocs build --strict` pass; all 165 tests pass, also in a fresh
+  clone.
+
 ## [2.14.0] - 2027-01-01
 
 ### Added

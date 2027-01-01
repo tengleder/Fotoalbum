@@ -1,167 +1,129 @@
-"""Fast EXIF capture-date reader (JPEG, TIFF, HEIC) with multi-core batch helper."""
+"""Capture-date detection with a fast header search and a thorough fallback."""
 
 from __future__ import annotations
 
-import struct
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
+from PIL import Image
+
+from fotoalbum.domain.capture_date import (
+    CaptureDate,
+    DateDetail,
+    EmbeddedDates,
+    date_from_file_name,
+    parse_date_text,
+)
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.errors import SyncCancelledError
-from fotoalbum.domain.image_decoding import HEIF_EXTENSIONS, is_heif_file
 from fotoalbum.domain.models import DateSource
 from fotoalbum.domain.protocols import ProgressCallback, ScannedFile
 
 from .concurrency import detect_worker_count
-from .heif_support import read_heif_exif_date
+from .exif_header import (
+    HEADER_READ_BYTES,
+    TAG_DATE_TIME,
+    TAG_DATE_TIME_DIGITIZED,
+    TAG_DATE_TIME_ORIGINAL,
+    TAG_EXIF_IFD,
+    parse_header_dates,
+)
+from .heif_support import IMAGE_DECODE_ERRORS
 
-_HEADER_READ_BYTES = 65536
-_EXIF_EXTENSIONS = frozenset({".jpg", ".jpeg", ".tif", ".tiff"}) | HEIF_EXTENSIONS
-_TAG_DATE_TIME = 0x0132
-_TAG_EXIF_IFD = 0x8769
-_TAG_DATE_TIME_ORIGINAL = 0x9003
-_TAG_DATE_TIME_DIGITIZED = 0x9004
+_TAG_TIFF_XMP = 700
+_XMP_CAPTURE_FIELDS = (
+    "exif:DateTimeOriginal",
+    "photoshop:DateCreated",
+    "exif:DateTimeDigitized",
+)
+_XMP_GENERAL_FIELDS = ("xmp:CreateDate",)
 
 
-def _parse_exif_datetime(raw: str) -> datetime | None:
-    cleaned = raw.strip("\x00 ").strip()
-    if len(cleaned) < 19 or cleaned.startswith("0000:00:00"):
-        return None
+def _read_xmp_date(xmp: str, fields: tuple[str, ...]) -> datetime | None:
+    for field in fields:
+        # Values are written as attribute or as element content.
+        for match in re.finditer(rf"{field}\s*(?:=\s*[\"']|>)\s*([^\"'<]+)", xmp):
+            value = parse_date_text(match.group(1))
+            if value is not None:
+                return value
+    return None
+
+
+def _read_all_dates(path: Path) -> EmbeddedDates:
+    """Search the complete metadata of any image format Pillow can open."""
     try:
-        return datetime.strptime(cleaned[:19], "%Y:%m:%d %H:%M:%S")
-    except ValueError:
-        return None
+        with Image.open(path) as image:
+            exif = image.getexif()
+            details = exif.get_ifd(TAG_EXIF_IFD)
+            raw_xmp = image.info.get("xmp") or exif.get(_TAG_TIFF_XMP) or b""
+    except IMAGE_DECODE_ERRORS:
+        return EmbeddedDates()
+    xmp = (
+        raw_xmp.decode("utf-8", errors="ignore")
+        if isinstance(raw_xmp, bytes)
+        else str(raw_xmp)
+    )
+    return EmbeddedDates(
+        captured=parse_date_text(details.get(TAG_DATE_TIME_ORIGINAL)),
+        digitized=parse_date_text(details.get(TAG_DATE_TIME_DIGITIZED)),
+        xmp=_read_xmp_date(xmp, _XMP_CAPTURE_FIELDS),
+        general=_read_xmp_date(xmp, _XMP_GENERAL_FIELDS)
+        or parse_date_text(exif.get(TAG_DATE_TIME)),
+    )
 
 
-def _read_ifd_entries(
-    tiff: bytes,
-    offset: int,
-    endian: str,
-) -> dict[int, tuple[int, int, bytes]]:
-    if offset < 0 or offset + 2 > len(tiff):
-        return {}
-    count = int(struct.unpack_from(f"{endian}H", tiff, offset)[0])
-    entries: dict[int, tuple[int, int, bytes]] = {}
-    cursor = offset + 2
-    for _ in range(count):
-        if cursor + 12 > len(tiff):
-            break
-        tag, field_type, value_count = struct.unpack_from(f"{endian}HHI", tiff, cursor)
-        raw_value = tiff[cursor + 8 : cursor + 12]
-        entries[tag] = (field_type, value_count, raw_value)
-        cursor += 12
-    return entries
+def read_embedded_date(path: Path) -> CaptureDate | None:
+    """Return the best date stored inside a local image file.
 
-
-def _read_ascii(
-    tiff: bytes,
-    entry: tuple[int, int, bytes],
-    endian: str,
-) -> str | None:
-    field_type, value_count, raw_value = entry
-    if field_type != 2 or value_count <= 0:
-        return None
-    if value_count <= 4:
-        data = raw_value[:value_count]
-    else:
-        offset = int(struct.unpack_from(f"{endian}I", raw_value, 0)[0])
-        if offset + value_count > len(tiff):
-            return None
-        data = tiff[offset : offset + value_count]
-    return data.decode("ascii", errors="ignore")
-
-
-def _extract_tiff_datetime(tiff: bytes) -> datetime | None:
-    if len(tiff) < 8:
-        return None
-    byte_order = tiff[:2]
-    if byte_order == b"II":
-        endian = "<"
-    elif byte_order == b"MM":
-        endian = ">"
-    else:
-        return None
-    if struct.unpack_from(f"{endian}H", tiff, 2)[0] != 42:
-        return None
-    ifd0_offset = int(struct.unpack_from(f"{endian}I", tiff, 4)[0])
-    ifd0 = _read_ifd_entries(tiff, ifd0_offset, endian)
-    exif_ptr = ifd0.get(_TAG_EXIF_IFD)
-    if exif_ptr is not None:
-        exif_offset = int(struct.unpack_from(f"{endian}I", exif_ptr[2], 0)[0])
-        exif_ifd = _read_ifd_entries(tiff, exif_offset, endian)
-        for tag in (_TAG_DATE_TIME_ORIGINAL, _TAG_DATE_TIME_DIGITIZED):
-            entry = exif_ifd.get(tag)
-            if entry is not None:
-                text = _read_ascii(tiff, entry, endian)
-                parsed = _parse_exif_datetime(text) if text else None
-                if parsed is not None:
-                    return parsed
-    dt_entry = ifd0.get(_TAG_DATE_TIME)
-    if dt_entry is not None:
-        text = _read_ascii(tiff, dt_entry, endian)
-        return _parse_exif_datetime(text) if text else None
-    return None
-
-
-def _find_jpeg_tiff_payload(header: bytes) -> bytes | None:
-    if len(header) < 4 or header[:2] != b"\xff\xd8":
-        return None
-    pos = 2
-    while pos + 4 <= len(header):
-        if header[pos] != 0xFF:
-            break
-        marker = header[pos + 1]
-        if marker in (0xD9, 0xDA):
-            break
-        if marker == 0xFF:
-            pos += 1
-            continue
-        seg_len = int(struct.unpack_from(">H", header, pos + 2)[0])
-        if seg_len < 2 or pos + 2 + seg_len > len(header):
-            break
-        payload = header[pos + 4 : pos + 2 + seg_len]
-        if marker == 0xE1 and payload.startswith(b"Exif\x00\x00"):
-            return payload[6:]
-        pos += 2 + seg_len
-    return None
-
-
-def read_exif_datetime(path: Path) -> datetime | None:
-    """Extract the capture timestamp of a local JPEG, TIFF, or HEIC file.
-
-    JPEG and TIFF files are read up to 64 KB; HEIC metadata needs the HEIF library.
-
-    Skips cloud-only placeholder files without triggering a download. Returns
-    ``None`` on missing EXIF headers, unreadable files, or bad dates.
+    The first 64 KB answer almost every camera photo. Only if they contain no
+    capture or digitized date, the complete metadata is searched. Cloud-only
+    placeholder files are skipped without triggering a download.
     """
     if is_cloud_only_file(path):
         return None
-    if is_heif_file(path):
-        text = read_heif_exif_date(path)
-        return _parse_exif_datetime(text) if text else None
     try:
         with path.open("rb") as stream:
-            header = stream.read(_HEADER_READ_BYTES)
+            quick = parse_header_dates(stream.read(HEADER_READ_BYTES))
     except OSError:
         return None
-    suffix = path.suffix.lower()
-    if suffix in (".jpg", ".jpeg"):
-        tiff = _find_jpeg_tiff_payload(header)
-        return _extract_tiff_datetime(tiff) if tiff is not None else None
-    if suffix in (".tif", ".tiff"):
-        return _extract_tiff_datetime(header)
-    return None
+    if quick.captured is not None or quick.digitized is not None:
+        return quick.best()
+    return _read_all_dates(path).best() or quick.best()
+
+
+def read_exif_datetime(path: Path) -> datetime | None:
+    """Return the best timestamp stored inside ``path``, or ``None``."""
+    found = read_embedded_date(path)
+    return None if found is None else found.taken_at
+
+
+def _file_date(mtime_ns: int) -> datetime:
+    try:
+        return datetime.fromtimestamp(mtime_ns / 1_000_000_000)
+    except (OSError, OverflowError, ValueError):
+        # Windows cannot convert times before 1970.
+        return datetime(1970, 1, 1)
+
+
+def resolve_capture_date(path: Path, mtime_ns: int) -> CaptureDate:
+    """Return the best date: file contents, then file name, then file date."""
+    embedded = read_embedded_date(path)
+    if embedded is not None:
+        return embedded
+    file_date = _file_date(mtime_ns)
+    named = date_from_file_name(path.stem, file_date)
+    if named is not None:
+        return CaptureDate(named, DateDetail.FILE_NAME)
+    return CaptureDate(file_date, DateDetail.FILE_MTIME)
 
 
 def resolve_picture_date(path: Path, mtime_ns: int) -> tuple[datetime, DateSource]:
-    """Return the best capture timestamp and source for ``path``."""
-    if path.suffix.lower() in _EXIF_EXTENSIONS:
-        exif_dt = read_exif_datetime(path)
-        if exif_dt is not None:
-            return exif_dt, DateSource.EXIF
-    return datetime.fromtimestamp(mtime_ns / 1_000_000_000), DateSource.FILE_MTIME
+    """Return the best capture timestamp and its coarse source for the catalog."""
+    resolved = resolve_capture_date(path, mtime_ns)
+    return resolved.taken_at, resolved.detail.source
 
 
 def resolve_dates_in_parallel(

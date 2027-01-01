@@ -24,6 +24,10 @@ from fotoalbum.domain.errors import (
     MissingBackupPartsError,
 )
 from fotoalbum.domain.models import AppConfig
+from fotoalbum.infrastructure.catalog_upgrades import (
+    recheck_file_dates_once,
+    refresh_heif_entries_once,
+)
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.full_backup import (
     CATALOG_MEMBER,
@@ -37,6 +41,7 @@ from fotoalbum.infrastructure.full_restore import (
 )
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
+from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 from fotoalbum.ui.backup_panel import BackupRestorePanel, format_byte_size
 from fotoalbum.ui.i18n import Translator
@@ -52,6 +57,8 @@ def _write_jpeg(path: Path, color: tuple[int, int, int], size: tuple[int, int]) 
 
 def _seed_library(
     root: Path,
+    *,
+    current: bool = True,
 ) -> tuple[Path, Path, Path, Path, list[Path]]:
     data_dir = root / "data"
     root_a = root / "Urlaub_Österreich"
@@ -67,6 +74,11 @@ def _seed_library(
 
     db_path = data_dir / "catalog.sqlite3"
     catalog = SqlitePictureCatalog(db_path)
+    if current:
+        # The app does this for every database it opens.
+        SqliteSettingsStore(db_path)
+        refresh_heif_entries_once(db_path)
+        recheck_file_dates_once(db_path)
     PictureLibraryService(FileSystemPictureScanner(), catalog).sync_library(
         AppConfig(source_dirs=(root_a, root_b))
     )
@@ -164,6 +176,37 @@ class FullBackupAndRestoreTests(unittest.TestCase):
                 )
             finally:
                 backend.thumbnails.close()
+
+    def test_backup_of_earlier_version_asks_once_for_date_recheck(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir, root_a, root_b, db_path, _photos = _seed_library(
+                root, current=False
+            )
+            indexed = SqlitePictureCatalog(db_path).query_pictures()
+            result = create_tar_backup(
+                root / "Old.tar",
+                data_dir,
+                (root_a, root_b),
+                indexed,
+                1,
+                app_version="2",
+            )
+            target = root / "restored_data"
+            restored = restore_tar_backup(
+                result.archive_path, root / "restored_photos", target
+            )
+            assert restored.staged_catalog_path is not None
+            backend = _install_restored_catalog(target, restored.staged_catalog_path)
+            self.addCleanup(backend.thumbnails.close)
+            service = PictureLibraryService(FileSystemPictureScanner(), backend.catalog)
+            check = service.check_references()
+            self.assertEqual((check.modified_files, check.removed_files), (4, 0))
+
+            service.sync_library(AppConfig(source_dirs=backend.catalog.load_folders()))
+            self.assertFalse(service.check_references().has_changes)
+            self.assertEqual(backend.albums.list_albums()[0].picture_count, 2)
+            backend.thumbnails.close()
 
     def test_cloud_skip_missing_cancel_and_security_guards(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -239,10 +239,16 @@ crossfade transitions:
 - **Which image formats are displayed?** JPG, PNG, TIFF, WebP, and **HEIC**
   (common on iPhones). Camera raw files (such as CR2, NEF, ARW, DNG) appear in
   the overview but currently **cannot be displayed**.
-- **iPhone photos were already in Fotoalbum?** After switching to version 2.14,
-  Fotoalbum reports **Modified picture files** once. Click **Update now**: the
-  photos then get their correct capture date. Albums, notes, and rotations of
-  these photos are kept.
+- **Which date is used?** Always the capture date stored in the photo by the
+  camera first. If it is missing, Fotoalbum looks for other dates inside the
+  picture and then for a date in the file name (such as
+  *IMG-20200506-WA0001.jpg* from WhatsApp). Only if none of these exist, the
+  file date is used. **Info & Note** shows where the date comes from.
+- **One-time message after switching:** After switching to version 2.14, Fotoalbum
+  may report **Modified picture files** once. This concerns iPhone photos and
+  photos for which only the file date was known, also after restoring an older
+  backup. Click **Update now** to search for
+  their capture date again. Albums, notes, and rotations of these photos are kept.
 - **Database folder:** Stores Fotoalbum's compact digital catalog and preview
   thumbnails for fast browsing. Your real photos are never modified. On every
   startup, Fotoalbum saves an automatic backup of your picture catalog, albums,

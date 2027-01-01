@@ -29,6 +29,8 @@ docstrings.
 
 ::: fotoalbum.domain.image_decoding
 
+::: fotoalbum.domain.capture_date
+
 ::: fotoalbum.domain.reference_check
 
 ## Application layer
@@ -49,9 +51,13 @@ docstrings.
 
 ::: fotoalbum.application.image_decoding
 
+::: fotoalbum.application.date_details
+
 ## Infrastructure layer
 
 ::: fotoalbum.infrastructure.concurrency
+
+::: fotoalbum.infrastructure.exif_header
 
 ::: fotoalbum.infrastructure.exif_reader
 
@@ -89,7 +95,7 @@ docstrings.
 
 ::: fotoalbum.infrastructure.heif_support
 
-::: fotoalbum.infrastructure.heif_upgrade
+::: fotoalbum.infrastructure.catalog_upgrades
 
 ::: fotoalbum.infrastructure.face_detector
 
@@ -140,6 +146,8 @@ docstrings.
 ::: fotoalbum.ui.metadata_controller
 
 ::: fotoalbum.ui.picture_info_panel
+
+::: fotoalbum.ui.picture_details
 
 ::: fotoalbum.ui.window_lifecycle
 

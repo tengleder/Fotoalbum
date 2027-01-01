@@ -24,9 +24,9 @@ from fotoalbum.application.image_decoding import set_extra_image_decoder
 from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.domain.models import AppConfig, DateSource
 from fotoalbum.infrastructure import heif_support
+from fotoalbum.infrastructure.catalog_upgrades import refresh_heif_entries_once
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.heif_support import HEIF_AVAILABLE, HeifImageDecoder
-from fotoalbum.infrastructure.heif_upgrade import refresh_heif_entries_once
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_faces import SqliteFaceRepository
@@ -145,7 +145,6 @@ class HeifTests(unittest.TestCase):
             decoder = HeifImageDecoder()
             self.assertIsNone(decoder.decode(good, 100, 100))
             self.assertIsNone(decoder.read_size(good))
-            self.assertIsNone(heif_support.read_heif_exif_date(good))
             opened.assert_not_called()
 
     def test_known_pictures_are_refreshed_once_and_keep_user_data(self) -> None:

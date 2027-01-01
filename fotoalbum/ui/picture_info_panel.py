@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 from PySide6.QtCore import QEvent, QObject, Qt, Signal
-from PySide6.QtGui import QHideEvent, QImageIOHandler, QImageReader, QShowEvent
+from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import (
     QFormLayout,
     QFrame,
@@ -18,15 +18,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from fotoalbum.application.image_decoding import (
-    needs_extra_decoder,
-    read_extra_image_size,
-)
-from fotoalbum.domain.cloud_files import is_cloud_only_file
-from fotoalbum.domain.models import DateSource, PictureItem
+from fotoalbum.application.date_details import read_date_detail
+from fotoalbum.domain.capture_date import DateDetail
+from fotoalbum.domain.models import PictureItem
 
 from .backup_panel import format_byte_size
 from .i18n import Translator
+from .picture_details import format_taken_at, read_pixel_size
 
 INFO_PANEL_STYLE: str = (
     "QFrame#infoPanel { background-color: #f7fbff; border: 1px solid #bfdbfe; "
@@ -57,30 +55,6 @@ def breakable(text: str) -> str:
     return re.sub(r"([\\/_.-])", "\\1\u200b", text)
 
 
-def format_taken_at(picture: PictureItem, translator: Translator) -> str:
-    """Return localized capture date/time including its source (camera or file)."""
-    fmt = "%d.%m.%Y %H:%M" if translator.language == "de" else "%Y-%m-%d %H:%M"
-    is_exif = picture.date_source == DateSource.EXIF
-    key = "info.date_exif" if is_exif else "info.date_file"
-    return translator.t(key, date=picture.taken_at.strftime(fmt))
-
-
-def read_pixel_size(picture: PictureItem) -> tuple[int, int] | None:
-    """Read upright (EXIF-aware) dimensions from the header of local files."""
-    path = picture.path
-    if is_cloud_only_file(path) or not path.is_file():
-        return None
-    if needs_extra_decoder(path):
-        return read_extra_image_size(path)
-    reader = QImageReader(str(path))
-    size = reader.size()
-    if not size.isValid() or size.isEmpty():
-        return None
-    if reader.transformation() & QImageIOHandler.Transformation.TransformationRotate90:
-        size.transpose()
-    return (size.width(), size.height())
-
-
 class PictureInfoPanel(QFrame):
     """Display name, folder, date, size, rotation, albums, and a personal note."""
 
@@ -99,6 +73,7 @@ class PictureInfoPanel(QFrame):
         self._rotation = 0
         self._album_names: tuple[str, ...] = ()
         self._pixel_size: tuple[int, int] | None = None
+        self._date_detail: DateDetail | None = None
 
         self.title_label = QLabel()
         self.title_label.setStyleSheet("color: #1e3a8a; font-weight: bold;")
@@ -184,6 +159,7 @@ class PictureInfoPanel(QFrame):
         self._picture, self._rotation = picture, rotation_deg
         self._album_names = album_names
         self._pixel_size = read_pixel_size(picture)
+        self._date_detail = read_date_detail(picture)
         if not keep_edit:
             self.note_edit.setPlainText(note)
             self._saved_note = self.note_edit.toPlainText()
@@ -232,7 +208,7 @@ class PictureInfoPanel(QFrame):
         texts = {
             "file_name": pic.file_name,
             "folder": str(pic.path.parent),
-            "date": format_taken_at(pic, self._translator),
+            "date": format_taken_at(pic, self._translator, self._date_detail),
             "file_size": format_byte_size(pic.file_size_bytes),
             "resolution": (
                 t("info.resolution_value", width=size[0], height=size[1])

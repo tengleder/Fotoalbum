@@ -274,9 +274,17 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   (häufig bei iPhones). Rohdateien von Kameras (zum Beispiel CR2, NEF, ARW, DNG)
   erscheinen zwar in der Übersicht, können aber derzeit **nicht angezeigt**
   werden.
-- **iPhone-Fotos waren schon in Fotoalbum?** Dann meldet Fotoalbum nach dem
-  Umstieg auf Version 2.14 einmalig **Geänderte Bilddateien**. Klicken Sie auf
-  **Jetzt aktualisieren**: Die Fotos erhalten ihr richtiges Aufnahmedatum. Alben,
+- **Welches Datum wird verwendet?** Immer zuerst das Aufnahmedatum, das die Kamera
+  im Foto gespeichert hat. Fehlt es, sucht Fotoalbum nach anderen Datumsangaben im
+  Bild, dann nach einem Datum im Dateinamen (zum Beispiel
+  *IMG-20200506-WA0001.jpg* bei WhatsApp). Nur wenn nichts davon vorhanden ist,
+  gilt das Datum der Datei. Woher das Datum stammt, sehen Sie unter
+  **Info & Notiz**.
+- **Einmalige Meldung nach dem Umstieg:** Nach dem Umstieg auf Version 2.14 kann
+  Fotoalbum einmalig **Geänderte Bilddateien** melden. Das betrifft iPhone-Fotos
+  und Fotos, für die bisher nur das Datum der Datei bekannt war, auch nach dem
+  Wiederherstellen einer älteren Datensicherung. Klicken Sie auf **Jetzt
+  aktualisieren**, damit ihr Aufnahmedatum noch einmal gesucht wird. Alben,
   Notizen und Drehungen dieser Fotos bleiben erhalten.
 - **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
   digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell

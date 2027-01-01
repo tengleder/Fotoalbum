@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoalbum Help (Version 2.14.0)</title>
+<title>Fotoalbum Help (Version 2.14.1)</title>
 <style>
 :root {
   --text-size: 19px;
@@ -189,7 +189,7 @@ footer {
 </head>
 <body>
 <div class="toolbar" role="region" aria-label="Reading controls">
-  <span class="toolbar-title">Fotoalbum – User Guide (Version 2.14.0)</span>
+  <span class="toolbar-title">Fotoalbum – User Guide (Version 2.14.1)</span>
   <button type="button" class="btn" id="btn-smaller">Smaller (A−)</button>
   <button type="button" class="btn" id="btn-reset">Normal</button>
   <button type="button" class="btn" id="btn-larger">Larger (A+)</button>
@@ -662,10 +662,17 @@ footer {
           moved: updating removes their notes, favorites, and album links.</li>
       <li><strong>“Which image formats are displayed?”</strong>
           JPG, PNG, TIFF, WebP, and HEIC (common on iPhones). Camera raw files
-          appear in the overview but currently cannot be displayed. If iPhone photos
-          were in Fotoalbum before, it reports modified picture files once: click
-          <span class="ui">Update now</span> to get the correct capture date. Albums
-          and notes are kept.</li>
+          appear in the overview but currently cannot be displayed.</li>
+      <li><strong>“Which date is used?”</strong>
+          First the capture date stored in the photo by the camera, then other dates
+          inside the picture, then a date in the file name (for example from
+          WhatsApp), and only then the file date.
+          <span class="ui">Info &amp; Note</span> shows where it comes from.</li>
+      <li><strong>“Why does version 2.14 report modified picture files
+          once?”</strong>
+          For iPhone photos and photos with only a file date, the capture date is
+          searched again. Click <span class="ui">Update now</span>. Albums and notes
+          are kept.</li>
       <li><strong>“Reset or restore did not work?”</strong>
           Your current database remains unchanged. Usually another program is using
           the files. Close it and try again.</li>
@@ -679,7 +686,7 @@ footer {
           and <span class="ui">Close</span>.</li>
     </ul>
   </section>
-  <footer>Fotoalbum User Guide · Version 2.14.0 · Works completely offline with no internet connection.</footer>
+  <footer>Fotoalbum User Guide · Version 2.14.1 · Works completely offline with no internet connection.</footer>
 </main>
 <script>
 (function () {

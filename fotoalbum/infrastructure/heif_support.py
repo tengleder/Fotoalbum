@@ -15,13 +15,9 @@ IMAGE_DECODE_ERRORS: tuple[type[Exception], ...] = (
     RuntimeError,
     EOFError,
     SyntaxError,
+    Image.DecompressionBombError,
 )
 """Exceptions raised by Pillow and ``pillow-heif`` for damaged image files."""
-
-_EXIF_IFD = 0x8769
-_TAG_DATE_TIME = 0x0132
-_TAG_DATE_TIME_ORIGINAL = 0x9003
-_TAG_DATE_TIME_DIGITIZED = 0x9004
 
 
 def _register_heif() -> bool:
@@ -38,24 +34,6 @@ def _register_heif() -> bool:
 
 HEIF_AVAILABLE: bool = _register_heif()
 """``True`` when the HEIF library could be loaded."""
-
-
-def read_heif_exif_date(path: Path) -> str | None:
-    """Return the raw EXIF capture date without decoding the picture."""
-    if not HEIF_AVAILABLE or is_cloud_only_file(path):
-        return None
-    try:
-        with Image.open(path) as image:
-            exif = image.getexif()
-            details = exif.get_ifd(_EXIF_IFD)
-            candidates = (
-                details.get(_TAG_DATE_TIME_ORIGINAL),
-                details.get(_TAG_DATE_TIME_DIGITIZED),
-                exif.get(_TAG_DATE_TIME),
-            )
-    except IMAGE_DECODE_ERRORS:
-        return None
-    return next((text for text in candidates if isinstance(text, str) and text), None)
 
 
 class HeifImageDecoder:

@@ -777,10 +777,18 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>„Welche Bildformate werden angezeigt?“</strong>
           JPG, PNG, TIFF, WebP und HEIC (häufig bei iPhones). Rohdateien von
           Kameras erscheinen in der Übersicht, können aber derzeit nicht angezeigt
-          werden. Waren iPhone-Fotos schon vorher in Fotoalbum, meldet das Programm
-          einmalig geänderte Bilddateien: Klicken Sie auf
-          <span class="ui">Jetzt aktualisieren</span>, damit das richtige
-          Aufnahmedatum übernommen wird. Alben und Notizen bleiben erhalten.</li>
+          werden.</li>
+      <li><strong>„Welches Datum wird verwendet?“</strong>
+          Zuerst das Aufnahmedatum, das die Kamera im Foto gespeichert hat, dann
+          andere Datumsangaben im Bild, dann ein Datum im Dateinamen (zum Beispiel
+          bei WhatsApp) und erst zuletzt das Datum der Datei. Woher es stammt, zeigt
+          <span class="ui">Info &amp; Notiz</span>.</li>
+      <li><strong>„Warum meldet Version 2.14 einmalig geänderte
+          Bilddateien?“</strong>
+          Bei iPhone-Fotos und Fotos, für die nur das Datum der Datei bekannt war,
+          wird das Aufnahmedatum noch einmal gesucht. Klicken Sie auf
+          <span class="ui">Jetzt aktualisieren</span>. Alben und Notizen bleiben
+          erhalten.</li>
       <li><strong>„Zurücksetzen oder Wiederherstellen hat nicht geklappt?“</strong>
           Ihre bisherige Datenbank bleibt unverändert. Meist benutzt ein anderes
           Programm die Dateien. Schließen Sie es und versuchen Sie es noch
@@ -1287,10 +1295,17 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           moved: updating removes their notes, favorites, and album links.</li>
       <li><strong>“Which image formats are displayed?”</strong>
           JPG, PNG, TIFF, WebP, and HEIC (common on iPhones). Camera raw files
-          appear in the overview but currently cannot be displayed. If iPhone photos
-          were in Fotoalbum before, it reports modified picture files once: click
-          <span class="ui">Update now</span> to get the correct capture date. Albums
-          and notes are kept.</li>
+          appear in the overview but currently cannot be displayed.</li>
+      <li><strong>“Which date is used?”</strong>
+          First the capture date stored in the photo by the camera, then other dates
+          inside the picture, then a date in the file name (for example from
+          WhatsApp), and only then the file date.
+          <span class="ui">Info &amp; Note</span> shows where it comes from.</li>
+      <li><strong>“Why does version 2.14 report modified picture files
+          once?”</strong>
+          For iPhone photos and photos with only a file date, the capture date is
+          searched again. Click <span class="ui">Update now</span>. Albums and notes
+          are kept.</li>
       <li><strong>“Reset or restore did not work?”</strong>
           Your current database remains unchanged. Usually another program is using
           the files. Close it and try again.</li>

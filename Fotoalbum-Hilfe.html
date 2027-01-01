@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoalbum Hilfe (Version 2.14.0)</title>
+<title>Fotoalbum Hilfe (Version 2.14.1)</title>
 <style>
 :root {
   --text-size: 19px;
@@ -189,7 +189,7 @@ footer {
 </head>
 <body>
 <div class="toolbar" role="region" aria-label="Lesehilfe">
-  <span class="toolbar-title">Fotoalbum – Benutzerhilfe (Version 2.14.0)</span>
+  <span class="toolbar-title">Fotoalbum – Benutzerhilfe (Version 2.14.1)</span>
   <button type="button" class="btn" id="btn-smaller">Kleiner (A−)</button>
   <button type="button" class="btn" id="btn-reset">Normal</button>
   <button type="button" class="btn" id="btn-larger">Größer (A+)</button>
@@ -702,10 +702,18 @@ footer {
       <li><strong>„Welche Bildformate werden angezeigt?“</strong>
           JPG, PNG, TIFF, WebP und HEIC (häufig bei iPhones). Rohdateien von
           Kameras erscheinen in der Übersicht, können aber derzeit nicht angezeigt
-          werden. Waren iPhone-Fotos schon vorher in Fotoalbum, meldet das Programm
-          einmalig geänderte Bilddateien: Klicken Sie auf
-          <span class="ui">Jetzt aktualisieren</span>, damit das richtige
-          Aufnahmedatum übernommen wird. Alben und Notizen bleiben erhalten.</li>
+          werden.</li>
+      <li><strong>„Welches Datum wird verwendet?“</strong>
+          Zuerst das Aufnahmedatum, das die Kamera im Foto gespeichert hat, dann
+          andere Datumsangaben im Bild, dann ein Datum im Dateinamen (zum Beispiel
+          bei WhatsApp) und erst zuletzt das Datum der Datei. Woher es stammt, zeigt
+          <span class="ui">Info &amp; Notiz</span>.</li>
+      <li><strong>„Warum meldet Version 2.14 einmalig geänderte
+          Bilddateien?“</strong>
+          Bei iPhone-Fotos und Fotos, für die nur das Datum der Datei bekannt war,
+          wird das Aufnahmedatum noch einmal gesucht. Klicken Sie auf
+          <span class="ui">Jetzt aktualisieren</span>. Alben und Notizen bleiben
+          erhalten.</li>
       <li><strong>„Zurücksetzen oder Wiederherstellen hat nicht geklappt?“</strong>
           Ihre bisherige Datenbank bleibt unverändert. Meist benutzt ein anderes
           Programm die Dateien. Schließen Sie es und versuchen Sie es noch
@@ -720,7 +728,7 @@ footer {
           und <span class="ui">Beenden</span>.</li>
     </ul>
   </section>
-  <footer>Fotoalbum Benutzerhilfe · Version 2.14.0 · Funktioniert vollständig ohne Internetverbindung.</footer>
+  <footer>Fotoalbum Benutzerhilfe · Version 2.14.1 · Funktioniert vollständig ohne Internetverbindung.</footer>
 </main>
 <script>
 (function () {

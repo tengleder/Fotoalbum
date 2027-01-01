@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, DEFAULT_STORAGE_CONFIG_PATH
+from fotoalbum.application.date_details import set_capture_date_resolver
 from fotoalbum.application.face_service import FaceLibraryService
 from fotoalbum.application.image_decoding import set_extra_image_decoder
 from fotoalbum.application.library_service import PictureLibraryService
@@ -24,16 +25,20 @@ from fotoalbum.application.runtime_paths import (
     set_windows_app_id,
 )
 from fotoalbum.domain.protocols import StorageBackend
+from fotoalbum.infrastructure.catalog_upgrades import (
+    recheck_file_dates_once,
+    refresh_heif_entries_once,
+)
 from fotoalbum.infrastructure.database_files import (
     recover_interrupted_replacement,
     replacing_database_files,
 )
 from fotoalbum.infrastructure.error_logging import install_error_logging
+from fotoalbum.infrastructure.exif_reader import resolve_capture_date
 from fotoalbum.infrastructure.face_detector import YuNetFaceDetector
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.full_backup import TarBackupService
 from fotoalbum.infrastructure.heif_support import HeifImageDecoder
-from fotoalbum.infrastructure.heif_upgrade import refresh_heif_entries_once
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_backup import backup_catalog_database
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
@@ -62,6 +67,7 @@ def _open_storage_backend(
     faces = SqliteFaceRepository(db_path)
     metadata = SqlitePictureMetadataRepository(db_path)
     refresh_heif_entries_once(db_path)
+    recheck_file_dates_once(db_path)
     thumbnails = SqliteThumbnailCache(target_dir / "thumbnails.sqlite3")
     if location_store is not None:
         location_store.save_data_dir(target_dir)
@@ -118,6 +124,7 @@ def create_main_window(
             )
 
     set_extra_image_decoder(HeifImageDecoder())
+    set_capture_date_resolver(resolve_capture_date)
     recover_interrupted_replacement(active_data_dir)
     if backup_on_start:
         with contextlib.suppress(OSError, sqlite3.Error):
