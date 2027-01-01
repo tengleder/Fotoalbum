@@ -14,6 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = PROJECT_ROOT / "packaging" / "fotoalbum.spec"
 ICON_PATH = PROJECT_ROOT / "assets" / "fotoalbum.ico"
 HELP_HTML_PATH = PROJECT_ROOT / "Fotoalbum-Hilfe.html"
+HELP_EN_HTML_PATH = PROJECT_ROOT / "Fotoalbum-Help.html"
 VERSION_INFO_PATH = PROJECT_ROOT / "build" / "version_info.txt"
 
 
@@ -125,9 +126,13 @@ def _ensure_prerequisites(*, skip_help: bool, check_only: bool) -> bool:
             check=True,
         )
 
-    if not skip_help and not HELP_HTML_PATH.is_file():
+    if not skip_help and (
+        not HELP_HTML_PATH.is_file() or not HELP_EN_HTML_PATH.is_file()
+    ):
         if check_only:
-            print(f"Missing offline help HTML: {HELP_HTML_PATH}", file=sys.stderr)
+            for path in (HELP_HTML_PATH, HELP_EN_HTML_PATH):
+                if not path.is_file():
+                    print(f"Missing offline help HTML: {path}", file=sys.stderr)
             return False
         subprocess.run(
             [
@@ -219,7 +224,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Spec: {SPEC_PATH}")
         print(f"Icon: {ICON_PATH}")
         if not args.skip_help:
-            print(f"Help HTML: {HELP_HTML_PATH}")
+            print(f"Help HTML (DE): {HELP_HTML_PATH}")
+            print(f"Help HTML (EN): {HELP_EN_HTML_PATH}")
         if pyinstaller_installed:
             print("PyInstaller: installed")
         else:

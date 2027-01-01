@@ -1,0 +1,152 @@
+# Fotoalbum User Guide
+
+Welcome to **Fotoalbum**! This program helps you browse all your photos at a
+relaxed pace, quickly find pictures by date, and organize beautiful photo
+albums — with no technical knowledge required.
+
+To make finding your way around effortless, each of the three tabs at the top
+has its own calm color:
+
+- **Blue — "Viewer":** Browse your photos and albums calmly.
+- **Warm amber — "Albums":** Create and organize photo albums.
+- **Slate — "Settings":** Choose your photo folders, comfortable text size,
+  language, and safety options.
+
+## 100% private — your photos stay yours
+
+- **No registration, no account:** Launch and use immediately — no sign-up,
+  login, or subscription required.
+- **No cloud, fully offline:** All photos, catalogs, albums, and thumbnails
+  stay strictly on your own computer. Nothing is uploaded, tracked, or sent to
+  any server.
+- **Full data control:** You choose where your photos and SQLite databases
+  live. Original folders are read-only by default, and everything can be backed
+  up in open, standard `.tar` and SQLite formats at any time.
+- **Free & open source:** No ads, no telemetry, no vendor lock-in
+  (GNU GPL v3.0).
+
+## 1. "Viewer" tab (blue) — Browse photos & albums
+
+![Fotoalbum main window — Viewer tab in English](images/gui-main-en.png)
+
+The **newest photos always appear at the top**.
+
+- **View all pictures or one album:** In the blue bar at the top, choose
+  either **All pictures** or any single album. Click **Show all pictures** at
+  any time to jump straight back to your whole collection.
+- **Make previews larger or smaller:** Use **Smaller**, **Larger**, or the
+  slider to adjust tile size — right up to large preview cards. Every photo
+  fits completely inside its card with no cropped heads or edges.
+- **Jump back in time (red line):** On the right edge you will see years and
+  months. The **thick red line** with its date label shows exactly where you
+  are. Click any year or drag the red bar up or down.
+- **Filter by date range:** Check **Limit date range**, pick a **From:** start
+  date and a **To:** end date. On the right you will immediately see how many
+  pictures match. Click **Show all** to clear the filter.
+
+## 2. View a single photo full-size
+
+![Single-photo viewer with original image and Back button](images/gui-viewer-en.png)
+
+- Click any picture in the **Viewer** once (or click **Full window**) to open
+  it large and sharp.
+- Step through photos using **← Previous** and **Next →** (or the left/right
+  arrow keys on your keyboard).
+- Click the blue **← Back to overview** button (or press **Esc** in the top
+  left of your keyboard) to return immediately.
+
+## 3. "Albums" tab (warm amber) — Create & manage your own albums
+
+![Fotoalbum Albums tab with selected album](images/gui-albums-en.png)
+
+Think of an album like a **bookmark**: no photo is duplicated, copied, or
+changed. The same photo can appear in several albums at once.
+
+- **Create a new album:** Click **+ New album...** on the left and enter a name
+  (for example, *"Summer Vacation"* or *"Grandkids"*).
+- **Create albums automatically from subfolders:** If your photos are already
+  organized into subfolders, click **Albums from subfolders** on the left.
+  Fotoalbum automatically creates one album per subfolder using the folder's
+  name. When there are many folders, a progress bar with a **Cancel** button
+  appears at the bottom so you can see progress at any time.
+- **Add or change pictures:** Click **+ Add pictures...** on the right. A large
+  picker dialog opens that works just like the Viewer:
+  - Clicking a photo adds a **green check mark** (included in the album).
+    Clicking it again removes the check mark.
+  - **Bottom left — Cancel:** Discards all changes; the album stays unchanged.
+  - **Bottom right — Apply:** Saves your selection into the album.
+- **Remove pictures from an album:** Click one or more pictures in the album
+  (**red cross**). Click **Remove from album** (or press **Del**). If you
+  clicked by mistake, **Undo** immediately brings the removed pictures back.
+- **Export album (copy):** Want to share an album or put it on a USB stick?
+  Click **Export album...** on the left and choose a destination folder — the
+  new subfolder name defaults to the album name. Fotoalbum copies all photos
+  into that folder while leaving your **original photos completely untouched**.
+  When done, click **Open folder** to view the exported files right away.
+- **Rename or delete an album:** Use **Rename...** or **Delete album** on the
+  left. **Your original photos on disk are always kept safe.**
+
+## 4. "Settings" tab (slate) — Folders, backup & safety
+
+![Fotoalbum Settings tab in English](images/gui-settings-en.png)
+
+- **Picture folders:** On first launch, Fotoalbum automatically adds your
+  default Windows **Pictures** folder. You can re-add it anytime via
+  **Windows Pictures folder**. Use **Add folder...** to include more folders
+  (such as an external drive), then click **Load pictures**. Files stored in
+  **OneDrive cloud-only** mode are skipped automatically so nothing hangs or
+  downloads unexpectedly. During loading you can click **Cancel** or **Close**
+  at any time. If you remove all folders and click **Load pictures** (or
+  **Update database**), Fotoalbum asks for confirmation before clearing its
+  catalog — your original photos remain untouched.
+- **Database folder:** Stores Fotoalbum's compact digital catalog and preview
+  thumbnails for fast browsing. Your real photos are never modified. On every
+  startup, Fotoalbum saves an automatic backup of your picture catalog and
+  albums inside the **backups** subfolder (keeping the latest 10 copies).
+- **Display and language:** Switch instantly between **Deutsch** and
+  **English** and pick a comfortable text size (up to **16 pt**).
+- **Picture deletion (Safety):** **Disabled by default.** Only if you
+  explicitly turn this checkbox on will red delete controls appear in the blue
+  **Viewer**:
+  1. Click **Select pictures to delete**.
+  2. Mark one or more photos with a **red cross**.
+  3. Changed your mind? Click **Cancel** — all red marks clear immediately and
+     nothing is deleted.
+  4. Only after clicking **Delete selected** *and* confirming **Yes** are the
+     photos permanently deleted from disk and removed from all albums.
+- **Full backup (.tar):** Click **Create backup...** to archive all indexed
+  photos plus your catalog and albums (excluding the regenerable thumbnail
+  cache) into uncompressed `.tar` file(s). Large collections are split
+  automatically into **3.5 GB parts** so they fit on standard USB drives. Click
+  **Restore backup...** and pick the first part to extract photos into a new
+  folder and restore all albums automatically.
+- **Danger Zone (reset everything):** At the bottom, the red-bordered **Danger
+  Zone** lets you click **Reset databases & cache...** to wipe all saved
+  folders, catalog entries, albums, and cached thumbnails. Fotoalbum requires
+  **double confirmation** — there is **no undo**! Your **original photos on
+  disk always stay untouched**.
+
+## 5. Don't worry — frequently asked questions
+
+- **"I misclicked — did I lose a photo?"**
+  No! While deletion is turned off in Settings, Fotoalbum cannot delete a
+  single photo. Even when turned on, it always asks for confirmation (**No** is
+  selected by default).
+- **"If I delete an album, are my photos gone?"**
+  No! Only the bookmark list is removed. All original photos stay right where
+  they are on disk.
+- **"How do I back up all my photos and albums (e.g. for a new PC)?"**
+  Click **Create backup...** in **Settings**. Fotoalbum writes all indexed
+  photos, your catalog, and your albums (excluding the thumbnail cache) into
+  uncompressed `.tar` file(s), split automatically into **3.5 GB parts**. Use
+  **Restore backup...** to restore everything into a new folder.
+- **"If I reset in the Danger Zone, are my photos gone?"**
+  No! After double confirmation, only the catalog, album lists, and thumbnail
+  cache are wiped (no undo). Your original photos on disk stay untouched.
+- **"How do I see what the program is doing?"**
+  The **status bar** along the bottom edge always explains clearly what is
+  happening.
+- **"Where are Help, About, and Close?"**
+  In the top right corner you will find **About** (version, author, and
+  license), **Help** (this guide right inside the app), and **Close** (exits
+  safely).

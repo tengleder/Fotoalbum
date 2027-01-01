@@ -1,4 +1,4 @@
-"""Generate a self-contained offline German HTML user guide for Fotoalbum."""
+"""Generate self-contained offline German and English HTML user guides."""
 
 from __future__ import annotations
 
@@ -28,9 +28,6 @@ _CSS = """
   --safe-bg: #f0fff4;
   --safe-border: #2f855a;
   --safe-ink: #22543d;
-  --warn-bg: #fffbeb;
-  --warn-border: #d97706;
-  --warn-ink: #78350f;
 }
 * { box-sizing: border-box; }
 body {
@@ -121,14 +118,7 @@ h2 {
   margin-top: 16px;
   font-weight: 600;
 }
-.warn-box {
-  background: var(--warn-bg);
-  border-left: 6px solid var(--warn-border);
-  color: var(--warn-ink);
-  padding: 14px 18px;
-  border-radius: 6px;
-  margin-top: 14px;
-}
+.safe-box ul { margin: 8px 0 0; font-weight: 400; }
 .toc { padding-left: 22px; margin: 10px 0 0; }
 .toc li { margin: 8px 0; }
 .toc a { color: var(--accent-dark); font-weight: 600; text-decoration: none; }
@@ -196,33 +186,52 @@ def _embed_png(images_dir: Path, filename: str) -> str:
     return f"data:image/png;base64,{base64.b64encode(data).decode('ascii')}"
 
 
-def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
-    """Build the complete offline German HTML guide with embedded screenshots."""
-    safe_ver = html.escape(version)
+def _wrap_page(
+    *,
+    lang: str,
+    title: str,
+    toolbar_aria: str,
+    toolbar_title: str,
+    btn_smaller: str,
+    btn_reset: str,
+    btn_larger: str,
+    btn_print: str,
+    body_html: str,
+    footer_text: str,
+) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>{_CSS}</style>
+</head>
+<body>
+<div class="toolbar" role="region" aria-label="{toolbar_aria}">
+  <span class="toolbar-title">{toolbar_title}</span>
+  <button type="button" class="btn" id="btn-smaller">{btn_smaller}</button>
+  <button type="button" class="btn" id="btn-reset">{btn_reset}</button>
+  <button type="button" class="btn" id="btn-larger">{btn_larger}</button>
+  <button type="button" class="btn btn-primary" id="btn-print">{btn_print}</button>
+</div>
+<main>
+{body_html}
+  <footer>{footer_text}</footer>
+</main>
+<script>{_SCRIPT}</script>
+</body>
+</html>
+"""
+
+
+def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     img_main = _embed_png(images_dir, "gui-main-de.png")
     img_viewer = _embed_png(images_dir, "gui-viewer-de.png")
     img_albums = _embed_png(images_dir, "gui-albums-de.png")
     img_settings = _embed_png(images_dir, "gui-settings-de.png")
 
-    return f"""<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoalbum Hilfe (Version {safe_ver})</title>
-<style>{_CSS}</style>
-</head>
-<body>
-<div class="toolbar" role="region" aria-label="Lesehilfe">
-  <span class="toolbar-title">Fotoalbum – Benutzerhilfe (Version {safe_ver})</span>
-  <button type="button" class="btn" id="btn-smaller">Kleiner (A−)</button>
-  <button type="button" class="btn" id="btn-reset">Normal</button>
-  <button type="button" class="btn" id="btn-larger">Größer (A+)</button>
-  <button type="button" class="btn btn-primary" id="btn-print">Drucken</button>
-</div>
-
-<main>
-  <section class="card">
+    body = f"""  <section class="card">
     <h1>Willkommen bei Fotoalbum</h1>
     <p>Dieses Programm hilft Ihnen, Ihre Fotos in Ruhe anzuschauen und schöne
        Fotoalben zu erstellen – ganz ohne Computer-Fachwissen. Jeder Reiter oben
@@ -236,8 +245,18 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
           Sprache und Sicherheit.</li>
     </ul>
     <div class="safe-box">
-      Keine Sorge: Standardmäßig werden Ihre Fotos nur gelesen. Es wird nichts
-      verändert, verschoben oder gelöscht.
+      100 % privat – Ihre Fotos bleiben bei Ihnen:
+      <ul>
+        <li><strong>Keine Registrierung, kein Konto:</strong> Einfach starten
+            und loslegen – ohne Anmeldung oder Passwort.</li>
+        <li><strong>Keine Cloud, komplett offline:</strong> Alle Bilder, Alben
+            und Einstellungen bleiben ausschließlich auf Ihrem Computer.</li>
+        <li><strong>Volle Kontrolle über Ihre Daten:</strong> Originalfotos
+            werden standardmäßig nur gelesen; vollständige Sicherungen
+            (<code>.tar</code>) sind jederzeit möglich.</li>
+        <li><strong>Kostenlos &amp; Open Source:</strong> Keine Werbung, kein
+            Abo, keine versteckten Kosten (GNU GPL v3.0).</li>
+      </ul>
     </div>
     <p><strong>Inhalt dieser Anleitung:</strong></p>
     <ol class="toc">
@@ -347,7 +366,9 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
           <span class="ui">+ Neues Album...</span> und geben Sie einen Namen ein.</li>
       <li><strong>Alben aus Unterordnern:</strong> Mit
           <span class="ui">Alben aus Unterordnern</span> entsteht für jeden
-          Unterordner automatisch ein passendes Album.</li>
+          Unterordner automatisch ein passendes Album. Bei vielen Ordnern
+          erscheint unten ein Fortschrittsbalken mit einem
+          <span class="ui">Abbrechen</span>-Knopf.</li>
       <li><strong>Bilder hinzufügen oder ändern:</strong> Klicken Sie rechts auf
           <span class="ui">+ Bilder hinzufügen...</span>. Im großen Fenster
           markieren Sie Bilder per Klick (<strong>grüner Haken</strong>).
@@ -447,26 +468,300 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
           finden Sie <span class="ui">Über</span>, <span class="ui">Hilfe</span>
           und <span class="ui">Beenden</span>.</li>
     </ul>
+  </section>"""
+
+    return _wrap_page(
+        lang="de",
+        title=f"Fotoalbum Hilfe (Version {safe_ver})",
+        toolbar_aria="Lesehilfe",
+        toolbar_title=f"Fotoalbum – Benutzerhilfe (Version {safe_ver})",
+        btn_smaller="Kleiner (A−)",
+        btn_reset="Normal",
+        btn_larger="Größer (A+)",
+        btn_print="Drucken",
+        body_html=body,
+        footer_text=(
+            f"Fotoalbum Benutzerhilfe · Version {safe_ver} · "
+            "Funktioniert vollständig ohne Internetverbindung."
+        ),
+    )
+
+
+def _build_english_html(images_dir: Path, safe_ver: str) -> str:
+    img_main = _embed_png(images_dir, "gui-main-en.png")
+    img_viewer = _embed_png(images_dir, "gui-viewer-en.png")
+    img_albums = _embed_png(images_dir, "gui-albums-en.png")
+    img_settings = _embed_png(images_dir, "gui-settings-en.png")
+
+    body = f"""  <section class="card">
+    <h1>Welcome to Fotoalbum</h1>
+    <p>This program helps you browse your photos at a relaxed pace and organize
+       beautiful photo albums — with no technical knowledge required. Each tab
+       at the top has its own calm color:</p>
+    <ul>
+      <li><strong>Blue — “Viewer”:</strong> Browse photos and albums calmly.</li>
+      <li><strong>Warm amber — “Albums”:</strong> Create and organize photo
+          albums.</li>
+      <li><strong>Slate — “Settings”:</strong> Folders, text size, language,
+          and safety options.</li>
+    </ul>
+    <div class="safe-box">
+      100% private — your photos stay yours:
+      <ul>
+        <li><strong>No registration, no account:</strong> Launch and use
+            immediately — no sign-up, login, or subscription required.</li>
+        <li><strong>No cloud, fully offline:</strong> All photos, catalogs,
+            albums, and thumbnails stay strictly on your own computer.</li>
+        <li><strong>Full data control:</strong> Original folders are read-only
+            by default; full backups (<code>.tar</code>) are available anytime.</li>
+        <li><strong>Free &amp; open source:</strong> No ads, no telemetry, no
+            vendor lock-in (GNU GPL v3.0).</li>
+      </ul>
+    </div>
+    <p><strong>Contents:</strong></p>
+    <ol class="toc">
+      <li><a href="#chapter-1">Choose picture folders and load photos</a></li>
+      <li><a href="#chapter-2">
+        “Viewer” tab (blue): Browse photos &amp; albums
+      </a></li>
+      <li><a href="#chapter-3">View a photo full-size</a></li>
+      <li><a href="#chapter-4">
+        “Albums” tab (warm amber): Create &amp; export albums
+      </a></li>
+      <li><a href="#chapter-5">
+        Database, text size, full backup &amp; Danger Zone
+      </a></li>
+      <li><a href="#chapter-6">Don’t worry — frequently asked questions</a></li>
+    </ol>
   </section>
 
-  <footer>
-    Fotoalbum Benutzerhilfe · Version {safe_ver} ·
-    Funktioniert vollständig ohne Internetverbindung.
-  </footer>
-</main>
-<script>{_SCRIPT}</script>
-</body>
-</html>
-"""
+  <section class="card" id="chapter-1">
+    <h2><span class="badge">1</span>Choose picture folders and load photos</h2>
+    <p>Click the slate <span class="ui">Settings</span> tab at the top.</p>
+    <ul>
+      <li>On first launch, Fotoalbum automatically adds your default Windows
+          <span class="ui">Pictures</span> folder. You can re-add it anytime
+          with <span class="ui">Windows Pictures folder</span>.</li>
+      <li>Use <span class="ui">Add folder...</span> to include additional
+          folders (for example, an external drive).</li>
+      <li>Click <span class="ui">Load pictures</span>. A progress bar shows the
+          current progress. Files stored in <strong>OneDrive cloud-only</strong>
+          mode are skipped automatically (nothing is downloaded unexpectedly).
+          Click <span class="ui">Cancel</span> or <span class="ui">Close</span>
+          anytime to stop safely. If you remove all folders and update the
+          database, Fotoalbum asks for confirmation before clearing the catalog —
+          your original photos stay untouched.</li>
+    </ul>
+    <figure>
+      <img src="{img_settings}" alt="Settings tab in Fotoalbum">
+      <figcaption>
+        The slate Settings tab with picture folders, database location,
+        language, text size, and safety options.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card card-viewer" id="chapter-2">
+    <h2><span class="badge">2</span>
+      “Viewer” tab (blue): Browse photos &amp; albums
+    </h2>
+    <p>In the blue <span class="ui">Viewer</span> tab, the
+       <strong>newest photos always appear at the top</strong>.</p>
+    <ul>
+      <li><strong>Switch view:</strong> Choose <span class="ui">All pictures</span>
+          or any single album in the blue bar. Click
+          <span class="ui">Show all pictures</span> to return immediately to
+          all photos.</li>
+      <li><strong>Change preview size:</strong> Use
+          <span class="ui">Smaller</span>, <span class="ui">Larger</span>, or
+          the slider — full 4:3 cards with no cropped heads or edges.</li>
+      <li><strong>Timeline &amp; red line:</strong> On the right edge, the
+          <strong>thick red line</strong> with its date label shows exactly
+          where you are. Click or drag to jump quickly.</li>
+      <li><strong>Limit date range:</strong> Check
+          <span class="ui">Limit date range</span> and pick
+          <span class="ui">From:</span> and <span class="ui">To:</span>.</li>
+    </ul>
+    <figure>
+      <img src="{img_main}" alt="Viewer tab with overview grid and red timeline line">
+      <figcaption>
+        The blue Viewer tab with “Show all pictures”, date filter, overview
+        grid, and red timeline indicator.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card card-viewer" id="chapter-3">
+    <h2><span class="badge">3</span>View a photo full-size</h2>
+    <ul>
+      <li>Click any photo once (or click <span class="ui">Full window</span>)
+          to view the sharp original image.</li>
+      <li>Step through with <span class="ui">← Previous</span> and
+          <span class="ui">Next →</span> (or the left/right arrow keys).</li>
+      <li>Click <span class="ui">← Back to overview</span> (or press
+          <span class="ui">Esc</span>) to return immediately.</li>
+    </ul>
+    <figure>
+      <img src="{img_viewer}" alt="Single-photo viewer with original image">
+      <figcaption>
+        The full-size view shows the sharp original photo with a simple Back
+        button.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card card-album" id="chapter-4">
+    <h2><span class="badge badge-album">4</span>
+      “Albums” tab (warm amber): Create &amp; export albums
+    </h2>
+    <p>An album works like a <strong>bookmark</strong>: no photo is duplicated,
+       copied, or modified.</p>
+    <ul>
+      <li><strong>New album:</strong> Click
+          <span class="ui">+ New album...</span> on the left and enter a name.</li>
+      <li><strong>Albums from subfolders:</strong> Click
+          <span class="ui">Albums from subfolders</span> to automatically create
+          one album per subfolder. When there are many folders, a progress bar
+          with a <span class="ui">Cancel</span> button appears at the bottom.</li>
+      <li><strong>Add or change pictures:</strong> Click
+          <span class="ui">+ Add pictures...</span> on the right. Mark photos
+          with a click (<strong>green check mark</strong>). Bottom left
+          <span class="ui">Cancel</span> discards changes; bottom right
+          <span class="ui">Apply</span> saves them.</li>
+      <li><strong>Remove pictures:</strong> Mark photos with a click
+          (<strong>red cross</strong>) and click
+          <span class="ui">Remove from album</span> or press
+          <span class="ui">Del</span>. Click <span class="ui">Undo</span> to
+          restore the last removed batch.</li>
+      <li><strong>Export album:</strong> Click
+          <span class="ui">Export album...</span> and pick a target folder
+          (defaulting the subfolder name to the album name). Fotoalbum copies
+          all photos while keeping originals untouched, and offers
+          <span class="ui">Open folder</span> when finished.</li>
+      <li><strong>Rename / Delete:</strong> Use <span class="ui">Rename...</span>
+          or <span class="ui">Delete album</span> on the left. Original photos
+          on disk are never deleted.</li>
+    </ul>
+    <figure>
+      <img src="{img_albums}" alt="Albums tab with selected album">
+      <figcaption>
+        The warm amber Albums tab with album list on the left, “Albums from
+        subfolders”, and picture management on the right.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="chapter-5">
+    <h2><span class="badge">5</span>
+      Database, text size, full backup &amp; Danger Zone
+    </h2>
+    <ul>
+      <li><strong>Database folder:</strong> Stores Fotoalbum’s compact catalog
+          and thumbnail cache. Original photos remain untouched. Every startup
+          saves an automatic backup inside the
+          <span class="ui">backups</span> subfolder (retaining the latest 10
+          copies).</li>
+      <li><strong>Language &amp; text size:</strong> Switch instantly between
+          <strong>Deutsch</strong> and <strong>English</strong> and choose a
+          comfortable font size (up to <strong>16 pt</strong>).</li>
+      <li><strong>Picture deletion (Safety):</strong>
+          <strong>Disabled by default.</strong> Only when explicitly enabled
+          do red delete buttons appear in the <span class="ui">Viewer</span>:
+          <span class="ui">Select pictures to delete</span>,
+          <span class="ui">Delete selected</span>, and
+          <span class="ui">Cancel</span> (clears all red marks immediately).
+          Permanent deletion happens only after confirming <strong>Yes</strong>.</li>
+      <li><strong>Full backup (.tar):</strong> Click
+          <span class="ui">Create backup...</span> to archive all indexed photos,
+          your catalog, and all albums (excluding the thumbnail cache) into
+          uncompressed <strong>3.5 GB parts</strong>. Use
+          <span class="ui">Restore backup...</span> to extract photos into a new
+          folder and restore all albums.</li>
+      <li><strong>Danger Zone (reset):</strong> At the bottom, the red
+          <span class="ui">Danger Zone</span> button
+          <span class="ui">Reset databases &amp; cache...</span> wipes all
+          databases and the thumbnail cache after <strong>double
+          confirmation</strong> (<strong>no undo</strong>; original photos stay
+          untouched).</li>
+    </ul>
+  </section>
+
+  <section class="card" id="chapter-6">
+    <h2><span class="badge">6</span>Don’t worry — frequently asked questions</h2>
+    <ul>
+      <li><strong>“I misclicked — did I lose a photo?”</strong>
+          No! While deletion is disabled in Settings, Fotoalbum cannot delete a
+          single file. Even when enabled, it always asks first (<strong>No</strong>
+          is the default).</li>
+      <li><strong>“If I delete an album, are my photos gone?”</strong>
+          No! Only the bookmark list is deleted; all original photos stay safe
+          on disk.</li>
+      <li><strong>“How do I back up all my photos and albums?”</strong>
+          Click <span class="ui">Create backup...</span> in
+          <span class="ui">Settings</span> (automatically split into
+          <strong>3.5 GB parts</strong>, excluding the thumbnail cache). Use
+          <span class="ui">Restore backup...</span> to bring everything back.</li>
+      <li><strong>“If I reset in the Danger Zone, are my photos gone?”</strong>
+          No! Only the catalog, album lists, and thumbnail cache are cleared
+          after double confirmation (no undo). Original photos stay untouched.</li>
+      <li><strong>“Changed folders or pictures?”</strong>
+          Fotoalbum detects changes automatically and offers to update the
+          catalog. If skipped, a clear amber banner appears at the top.</li>
+      <li><strong>Status bar, About, Help &amp; Close:</strong> The bottom
+          status bar explains what is happening in plain English. Top-right
+          buttons open <span class="ui">About</span>, <span class="ui">Help</span>,
+          and <span class="ui">Close</span>.</li>
+    </ul>
+  </section>"""
+
+    return _wrap_page(
+        lang="en",
+        title=f"Fotoalbum Help (Version {safe_ver})",
+        toolbar_aria="Reading controls",
+        toolbar_title=f"Fotoalbum – User Guide (Version {safe_ver})",
+        btn_smaller="Smaller (A−)",
+        btn_reset="Normal",
+        btn_larger="Larger (A+)",
+        btn_print="Print",
+        body_html=body,
+        footer_text=(
+            f"Fotoalbum User Guide · Version {safe_ver} · "
+            "Works completely offline with no internet connection."
+        ),
+    )
+
+
+def build_standalone_help_html(
+    images_dir: Path,
+    *,
+    version: str,
+    language: str = "de",
+) -> str:
+    """Build a complete offline HTML guide with embedded screenshots."""
+    safe_ver = html.escape(version)
+    if language == "de":
+        return _build_german_html(images_dir, safe_ver)
+    if language == "en":
+        return _build_english_html(images_dir, safe_ver)
+    raise ValueError(f"Unsupported help language {language!r}; expected 'de' or 'en'.")
 
 
 def main() -> int:
-    """Generate ``Fotoalbum-Hilfe.html`` in the project root directory."""
+    """Generate both ``Fotoalbum-Hilfe.html`` (DE) and ``Fotoalbum-Help.html`` (EN)."""
     images_dir = PROJECT_ROOT / "docs" / "images"
-    output_path = PROJECT_ROOT / "Fotoalbum-Hilfe.html"
-    html_content = build_standalone_help_html(images_dir, version=__version__)
-    output_path.write_text(html_content, encoding="utf-8")
-    print(f"Generated standalone help: {output_path} ({output_path.stat().st_size} B)")
+    for language, filename in (
+        ("de", "Fotoalbum-Hilfe.html"),
+        ("en", "Fotoalbum-Help.html"),
+    ):
+        output_path = PROJECT_ROOT / filename
+        html_content = build_standalone_help_html(
+            images_dir, version=__version__, language=language
+        )
+        output_path.write_text(html_content, encoding="utf-8")
+        print(
+            f"Generated standalone help ({language}): {output_path} "
+            f"({output_path.stat().st_size} B)"
+        )
     return 0
 
 

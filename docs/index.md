@@ -10,7 +10,8 @@ Step 2 adds reference-only albums, one-click album assignment, an Albums
 viewer with batch removal and Undo, subfolder-based album creation, album
 export to a chosen folder, 3.5 GB multi-part `.tar` full backup & restore
 (excluding the thumbnail cache), a double-confirmed Danger Zone database reset,
-and an embedded offline German HTML user guide.
+and an embedded offline HTML user guide (German and English, switching
+automatically with the active GUI language).
 
 ## 100% private — your photos stay yours
 
@@ -39,7 +40,8 @@ and an embedded offline German HTML user guide.
 
 ## Documentation
 
-- [Benutzerhilfe (User guide)](guide.md) — simple German step-by-step help.
+- [Benutzerhilfe (Deutsch)](guide.md) — simple German step-by-step help.
+- [User guide (English)](guide-en.md) — plain-English step-by-step help.
 - [Architecture](architecture.md) — 45,000-image design decisions, multi-core
   processing, layered architecture, and Step 2 album design.
 - [Database](database.md) — SQLite WAL schemas, ER diagram, thumbnail BLOB

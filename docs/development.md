@@ -27,7 +27,7 @@ for **Fotoalbum**.
 | `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
 | `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_settings.py`, `thumbnail_cache.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
 | `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
-| `scripts/build_standalone_help.py` | Builds the single-file offline German guide `Fotoalbum-Hilfe.html` with Base64-embedded screenshots |
+| `scripts/build_standalone_help.py` | Builds the single-file offline guides `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) with Base64-embedded screenshots |
 | `scripts/generate_app_icon.py` | Generates `assets/fotoalbum.png` and multi-size `assets/fotoalbum.ico` via Pillow |
 | `scripts/build_exe.py` | Validates inputs, generates Windows `VSVersionInfo`, and runs PyInstaller (`--onedir` / `--onefile`) |
 | `packaging/` | PyInstaller spec (`fotoalbum.spec`) and Inno Setup 6 installer script (`fotoalbum.iss`) |
@@ -201,26 +201,27 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
 
 `docs/hooks/generate_gui_screenshots.py` runs during `on_pre_build` on every
 `mkdocs build`. It generates synthetic sample JPEGs in a temporary directory,
-indexes them into temporary SQLite databases, and captures five screenshots:
+indexes them into temporary SQLite databases, and captures eight screenshots
+(four German, four English):
 
-- `docs/images/gui-main-de.png` — German Pictures overview
-- `docs/images/gui-viewer-de.png` — German full-resolution single-picture view
-- `docs/images/gui-albums-de.png` — German Albums tab
-- `docs/images/gui-settings-de.png` — German Settings tab (`1360×760`)
-- `docs/images/gui-main-en.png` — English Pictures overview with active date filter
+- `docs/images/gui-main-de.png` / `gui-main-en.png` — Pictures overview (EN with active date filter)
+- `docs/images/gui-viewer-de.png` / `gui-viewer-en.png` — full-resolution single-picture view
+- `docs/images/gui-albums-de.png` / `gui-albums-en.png` — Albums tab
+- `docs/images/gui-settings-de.png` / `gui-settings-en.png` — Settings tab (`1360×760`)
 
-### Standalone offline German HTML help
+### Standalone offline HTML help (DE & EN)
 
 After rebuilding MkDocs (so `docs/images/*.png` are up to date), regenerate
-the single-file offline user guide `Fotoalbum-Hilfe.html`:
+both single-file offline user guides (`Fotoalbum-Hilfe.html` and
+`Fotoalbum-Help.html`):
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/build_standalone_help.py
 ```
 
-The output embeds screenshots as Base64 data URIs with zero external network
-dependencies and is also displayed directly inside Fotoalbum's embedded Help
-viewer (`HtmlHelpDialog`).
+Both files embed screenshots as Base64 data URIs with zero external network
+dependencies and are displayed automatically inside Fotoalbum's Help viewer
+(`HtmlHelpDialog`) matching the active GUI language.
 
 ## Release checklist
 

@@ -106,8 +106,9 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.7.0`), top-right **About**, **Help**, and **Quit** buttons,
-  embedded offline HTML help viewer, and fast non-blocking exit.
+  (`Fotoalbum 2.7.1`), top-right **About**, **Help**, and **Quit** buttons,
+  embedded offline HTML help viewer (automatically matching German or English),
+  and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
   folders without opening or downloading them.
 - **Full backup & restore (`.tar`)**: back up all indexed photos plus your
@@ -144,8 +145,10 @@ py -3 -m venv .venv
 
 | Document | Language | Description |
 | --- | --- | --- |
-| [Benutzerhilfe (User guide)](docs/guide.md) | German | Simple, polite German step-by-step guide for elderly users |
+| [Benutzerhilfe (User guide, DE)](docs/guide.md) | German | Simple, polite German step-by-step guide for elderly users |
+| [User guide (EN)](docs/guide-en.md) | English | Plain-English step-by-step guide matching the German edition |
 | [Fotoalbum-Hilfe.html](Fotoalbum-Hilfe.html) | German | Standalone offline single-file HTML guide (embedded screenshots, A−/Normal/A+, print CSS) |
+| [Fotoalbum-Help.html](Fotoalbum-Help.html) | English | Standalone offline English HTML guide (automatically shown when language is set to English) |
 | [Development guide](docs/development.md) | English | Project layout, architecture rules, CPU budget, i18n workflow, testing, and release checklist |
 | [Database reference](docs/database.md) | English | ER diagram, exact SQLite DDL (`catalog.sqlite3`, `thumbnails.sqlite3`), `database_location.json`, PRAGMAs, sync, switching, and backups |
 | [Architecture](docs/architecture.md) | English | 45,000-image design decisions, multi-core processing, and Step 2 album architecture |

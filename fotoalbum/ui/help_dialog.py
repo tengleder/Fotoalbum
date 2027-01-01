@@ -33,9 +33,10 @@ AUTHOR_NAME: str = "Thomas Engleder"
 GITHUB_URL: str = "https://github.com/tengleder/Fotoalbum"
 
 
-def default_help_html_path() -> Path:
-    """Return the path to the bundled standalone offline HTML help file."""
-    return resource_path("Fotoalbum-Hilfe.html")
+def default_help_html_path(language: str = "de") -> Path:
+    """Return the bundled offline HTML help path for ``language``."""
+    filename = "Fotoalbum-Help.html" if language == "en" else "Fotoalbum-Hilfe.html"
+    return resource_path(filename)
 
 
 def _create_html_view(help_path: Path) -> QWidget:
@@ -56,7 +57,7 @@ def _create_html_view(help_path: Path) -> QWidget:
 
 
 class HtmlHelpDialog(QDialog):
-    """Display the offline German HTML user guide inside the Fotoalbum app."""
+    """Display the localized offline HTML user guide inside the Fotoalbum app."""
 
     def __init__(
         self,
@@ -169,7 +170,13 @@ def show_help_dialog(
     help_html_path: Path | None = None,
 ) -> None:
     """Open the embedded HTML help viewer, falling back to a plain dialog."""
-    path = help_html_path if help_html_path is not None else default_help_html_path()
+    path = (
+        help_html_path
+        if help_html_path is not None
+        else default_help_html_path(translator.language)
+    )
+    if not path.is_file() and help_html_path is None and translator.language != "de":
+        path = default_help_html_path("de")
     if path.is_file():
         HtmlHelpDialog(path, translator, parent=parent).exec()
         return

@@ -24,7 +24,8 @@ plugins:
 
 nav:
   - Overview: index.md
-  - Benutzerhilfe (User guide): guide.md
+  - Benutzerhilfe (Deutsch): guide.md
+  - User guide (English): guide-en.md
   - Architecture: architecture.md
   - Database: database.md
   - Development: development.md

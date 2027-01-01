@@ -3,6 +3,36 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.7.1] - 2027-01-01
+
+### Added
+
+- **English offline HTML user guide (`Fotoalbum-Help.html`) and English MkDocs
+  guide (`docs/guide-en.md`)**: complete mirror of the German help including
+  the 100% private section, 6-chapter walkthrough, embedded screenshots,
+  A−/Normal/A+ text scaling, and print CSS with zero external URLs.
+- **English GUI screenshots** (`gui-viewer-en.png`, `gui-albums-en.png`,
+  `gui-settings-en.png`) generated automatically in
+  `docs/hooks/generate_gui_screenshots.py` alongside the existing German
+  screenshots and `gui-main-en.png`.
+- **Automatic language switching in Help viewer**: `default_help_html_path()`
+  and `show_help_dialog()` in `fotoalbum/ui/help_dialog.py` now open
+  `Fotoalbum-Help.html` when English is active and `Fotoalbum-Hilfe.html` when
+  German is active (with fallback to German if the English file is absent).
+- Updated PyInstaller bundling (`packaging/fotoalbum.spec`,
+  `scripts/build_exe.py`), `mkdocs.yml`, `README.md`, `docs/index.md`,
+  `docs/development.md`, `docs/packaging.md`, and
+  `tests/test_standalone_help.py`.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`110 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 70 source files.
+- All 109 tests pass under `unittest` (`7.768 s`) and `pytest` (`8.13 s`).
+- `mkdocs build --strict` (`7.84 s`, 8 screenshots), `Fotoalbum-Hilfe.html` (`326786 B`), and `Fotoalbum-Help.html` (`298907 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.7.1`.
+- PyInstaller `6.22.3` built and smoke-tested both `dist/Fotoalbum/Fotoalbum.exe` (`--onedir`, 129.0 MiB bundle total) and `dist/onefile/Fotoalbum.exe` (`--onefile`, 53.7 MiB) bundling both German & English offline HTML guides, verified `2.7.1` Windows version metadata, isolated `%LOCALAPPDATA%\Fotoalbum\data` initialization, and zero error/crash output.
+
 ## [2.7.0] - 2027-01-01
 
 ### Added

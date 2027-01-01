@@ -11,7 +11,7 @@ All environment-sensitive paths are centralized in
 
 | Purpose | Running from source | Frozen `.exe` (`sys.frozen`) |
 | --- | --- | --- |
-| Read-only resources (`locales/`, `Fotoalbum-Hilfe.html`, `assets/fotoalbum.ico`) | Repository root | `sys._MEIPASS` (or executable folder fallback) |
+| Read-only resources (`locales/`, `Fotoalbum-Hilfe.html`, `Fotoalbum-Help.html`, `assets/fotoalbum.ico`) | Repository root | `sys._MEIPASS` (or executable folder fallback) |
 | Default writable data directory (`catalog.sqlite3`, `thumbnails.sqlite3`, `database_location.json`) | `<repo>/data` | `%LOCALAPPDATA%\Fotoalbum\data` on Windows (`~/.fotoalbum/data` elsewhere) |
 | Unhandled error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `%LOCALAPPDATA%\Fotoalbum\data\fotoalbum-*.log` |
 
@@ -97,7 +97,7 @@ K:\Fotoalbum\.venv\Scripts\python.exe scripts\build_exe.py --mode both --clean
 ```
 
 Pass `--skip-help` only if you intentionally do not want to require
-`Fotoalbum-Hilfe.html`.
+`Fotoalbum-Hilfe.html` and `Fotoalbum-Help.html`.
 
 ## Optional: Building a Windows installer (Inno Setup 6)
 
@@ -105,10 +105,10 @@ After building `--mode onedir`, you can compile `packaging/fotoalbum.iss` with
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`ISCC.exe`):
 
 ```powershell
-iscc /DAppVersion=2.7.0 packaging\fotoalbum.iss
+iscc /DAppVersion=2.7.1 packaging\fotoalbum.iss
 ```
 
-Output: `dist\installer\Fotoalbum-2.7.0-Setup.exe`
+Output: `dist\installer\Fotoalbum-2.7.1-Setup.exe`
 
 The installer:
 

@@ -25,6 +25,7 @@ datas = [
         "fotoalbum/ui/locales",
     ),
     (str(PROJECT_ROOT / "Fotoalbum-Hilfe.html"), "."),
+    (str(PROJECT_ROOT / "Fotoalbum-Help.html"), "."),
     (str(PROJECT_ROOT / "assets" / "fotoalbum.ico"), "assets"),
     (str(PROJECT_ROOT / "assets" / "fotoalbum.png"), "assets"),
     (str(PROJECT_ROOT / "LICENSE"), "."),

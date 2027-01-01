@@ -197,3 +197,24 @@ def on_pre_build(config: Config) -> None:
             data_dir=data_dir,
             filter_2023_2024=True,
         )
+        _capture(
+            image_dir / "gui-viewer-en.png",
+            application,
+            language="en",
+            data_dir=data_dir,
+            open_viewer=True,
+        )
+        _capture(
+            image_dir / "gui-albums-en.png",
+            application,
+            language="en",
+            data_dir=data_dir,
+            albums_tab=True,
+        )
+        _capture(
+            image_dir / "gui-settings-en.png",
+            application,
+            language="en",
+            data_dir=data_dir,
+            settings_tab=True,
+        )
