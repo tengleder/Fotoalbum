@@ -358,10 +358,12 @@ zero re-scanning.
 
 **Index:** `idx_picture_faces_picture ON picture_faces (picture_id)`.
 
-- **Instant slider SQL query:** Filters `confidence >= ? AND rel_width >= ?`,
-  groups by `picture_id`, enforces `HAVING COUNT(f.id) >= 1` (plus
-  `AND COUNT(f.id) <= ?` when **Max faces** is not `Any`), and returns matches
-  ordered newest-first (`ORDER BY p.taken_at DESC, p.path DESC`).
+- **Instant slider SQL query:** Optionally joins `album_pictures` when an
+  existing album is selected in the **Album** filter dropdown, filters
+  `confidence >= ? AND rel_width >= ?`, groups by `picture_id`, enforces
+  `HAVING COUNT(f.id) >= 1` (plus `AND COUNT(f.id) <= ?` when **Max faces** is
+  not `Any`), and returns matches ordered newest-first
+  (`ORDER BY p.taken_at DESC, p.path DESC`).
 - **Privacy guarantee:** Only those four numeric box/score values are stored.
   **No** biometric face embeddings, faceprints, landmarks, cropped face images,
   or person names/identities are ever extracted or saved.

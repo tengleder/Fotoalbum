@@ -157,10 +157,12 @@
   "people.badge": "● PEOPLE",
   "button.scan_people": "Find people",
   "button.save_people_album": "Save to album...",
+  "label.people_album_filter": "Album:",
+  "people.tooltip_album_filter": "Limit face results to an existing album — or choose \"All pictures\" to include your entire photo collection.",
   "label.people_min_size": "Min. face size:",
   "label.people_max_faces": "Max faces:",
   "label.people_strictness": "Strictness:",
-  "people.filter_hint": "Tip: \"Min. face size\" hides tiny background faces (% of image width). \"Max faces\" excludes large crowds. \"Strictness\" controls how strict matching is (Loose = more photos, Strict = only very clear faces). All changes apply immediately.",
+  "people.filter_hint": "Tip: Use \"Album\" to limit results to an existing album. \"Min. face size\" hides tiny background faces (% of image width), \"Max faces\" excludes crowds, and \"Strictness\" controls matching strictness. All changes apply immediately.",
   "people.tooltip_min_size": "Sets how wide a face must be (as % of the photo width). Higher values focus on close-up portraits and hide tiny distant faces in the background.",
   "people.tooltip_max_faces": "Limits the maximum number of detected faces per photo — e.g. \"up to 1\" for solo portraits, \"up to 3\" for small groups, or \"Any\" for no limit.",
   "people.tooltip_strictness": "Controls how certain Fotoalbum must be: \"Loose\" finds more photos (including angled faces), \"Normal\" is balanced, and \"Strict\" keeps only very clear faces.",
@@ -172,7 +174,7 @@
   "people.summary_not_scanned": "Not scanned for faces yet. Click \"Find people\" to scan your photos locally.",
   "people.summary_counts": "Found: {matched} pictures ({scanned} of {total} scanned)",
   "people.empty_not_scanned": "Click \"Find people\" above to find photos with faces. Everything runs 100% locally on your computer.",
-  "people.empty_no_matches": "No matching pictures found with these filters. Try a smaller minimum face size or \"Loose\".",
+  "people.empty_no_matches": "No matching pictures found with these filters. Try \"All pictures\" as album, a smaller minimum face size, or \"Loose\".",
   "people.default_album_name": "People",
   "dialog.save_people_album_title": "Save selection to album",
   "dialog.save_people_album_prompt": "Album name:",
@@ -266,5 +268,5 @@
   "month.11": "Nov",
   "month.12": "Dec",
   "help.title": "Fotoalbum Help",
-  "help.body": "100% private: No registration, no cloud, fully offline — your photos stay on your computer and are read-only by default.\n\nHow to use Fotoalbum:\n\n1. Open the slate \"Settings\" tab to choose your picture folders (your Windows Pictures folder is added automatically or via the \"Windows Pictures folder\" button), database location, language, and comfortable text size.\n2. Click \"Load pictures\". The newest pictures always appear at the top.\n3. In the blue \"Viewer\" tab, browse all pictures or any selected album. Click \"Show all pictures\" to return to all photos in one click.\n4. Use \"Smaller\", \"Larger\", or the slider to make previews as large as you like. Click any photo to open it large and sharp; click \"← Back to overview\" (or press Esc) to return.\n5. In the warm amber \"Albums\" tab, create and edit albums. Albums work like bookmarks — no photo is copied or altered. In the picker dialog, click \"Apply\" to save or \"Cancel\" to discard. Click \"Export album...\" to copy all pictures of an album into a separate folder.\n6. In the teal \"People\" tab, Fotoalbum scans offline for faces (no naming or biometric faceprints stored) with live sliders for min. face size, max faces, and strictness plus \"Save to album...\".\n7. Optionally enable permanent picture deletion in Settings (disabled by default). Click \"Cancel\" anytime to clear red delete marks without deleting anything.\n8. Settings also provides full .tar backup & restore (split automatically into 3.5 GB parts, excluding the thumbnail cache) and the red Danger Zone reset at the bottom (empties databases and cache after double confirmation with no undo — original photos on disk stay untouched)."
+  "help.body": "100% private: No registration, no cloud, fully offline — your photos stay on your computer and are read-only by default.\n\nHow to use Fotoalbum:\n\n1. Open the slate \"Settings\" tab to choose your picture folders (your Windows Pictures folder is added automatically or via the \"Windows Pictures folder\" button), database location, language, and comfortable text size.\n2. Click \"Load pictures\". The newest pictures always appear at the top.\n3. In the blue \"Viewer\" tab, browse all pictures or any selected album. Click \"Show all pictures\" to return to all photos in one click.\n4. Use \"Smaller\", \"Larger\", or the slider to make previews as large as you like. Click any photo to open it large and sharp; click \"← Back to overview\" (or press Esc) to return.\n5. In the warm amber \"Albums\" tab, create and edit albums. Albums work like bookmarks — no photo is copied or altered. In the picker dialog, click \"Apply\" to save or \"Cancel\" to discard. Click \"Export album...\" to copy all pictures of an album into a separate folder.\n6. In the teal \"People\" tab, Fotoalbum scans offline for faces (no naming or biometric faceprints stored) with an album filter, live sliders for min. face size, max faces, and strictness plus \"Save to album...\".\n7. Optionally enable permanent picture deletion in Settings (disabled by default). Click \"Cancel\" anytime to clear red delete marks without deleting anything.\n8. Settings also provides full .tar backup & restore (split automatically into 3.5 GB parts, excluding the thumbnail cache) and the red Danger Zone reset at the bottom (empties databases and cache after double confirmation with no undo — original photos on disk stay untouched)."
 }

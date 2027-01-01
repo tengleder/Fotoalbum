@@ -40,9 +40,10 @@ class FaceFilterCriteria:
     min_face_width_pct: int = DEFAULT_MIN_FACE_SIZE_PCT
     max_faces: int = 0
     strictness: str = "normal"
+    album_id: int | None = None
 
     def __post_init__(self) -> None:
-        """Validate strictness preset and non-negative numeric bounds."""
+        """Validate strictness preset, album ID, and non-negative bounds."""
         if self.strictness not in FACE_STRICTNESS_PRESETS:
             raise ValueError(
                 f"Unknown strictness {self.strictness!r}; expected one of "
@@ -50,6 +51,8 @@ class FaceFilterCriteria:
             )
         if self.max_faces < 0:
             raise ValueError(f"max_faces must be >= 0, got {self.max_faces}.")
+        if self.album_id is not None and self.album_id <= 0:
+            raise ValueError(f"album_id must be positive, got {self.album_id}.")
 
     @property
     def min_confidence(self) -> float:

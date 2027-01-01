@@ -20,8 +20,8 @@ with no IT background.
   any album into its own folder to share or copy to a USB stick.
 - **Built-in peace of mind:** Automatically skips OneDrive cloud-only files
   without downloading them, saves automatic startup backups of your catalog and
-  albums (keeping the latest 10 copies), and includes an easy offline German
-  user guide right inside the app.
+  albums (keeping the latest 10 copies), and includes easy offline German and
+  English user guides right inside the app.
 
 ## 100% private — your photos stay yours
 
@@ -96,8 +96,10 @@ with no IT background.
   no biometric embeddings stored).
 - Click **`Find people`** (`Personen suchen`) to scan your photos
   incrementally in the background with a progress bar and **`Cancel`** button.
-- Move the live sliders (**Minimum face size**, **Max faces**, and **Loose /
-  Normal / Strict**) to filter photos instantaneously with zero re-scanning.
+- Use the **Album** dropdown (with one-click **`Show all pictures`** reset)
+  and live sliders (**Min. face size** default `5%`, **Max faces** default
+  `Any`, and **Loose / Normal / Strict** default `Normal`) to filter photos
+  instantaneously with zero re-scanning.
 - Click **`Save to album...`** (`Als Album speichern...`) to save the
   filtered photos into a normal reference-only album (new or add/replace an
   existing album).
@@ -119,7 +121,7 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.8.0`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.8.1`), top-right **About**, **Help**, and **Quit** buttons,
   embedded offline HTML help viewer (automatically matching German or English),
   and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
@@ -217,7 +219,7 @@ py -3 -m venv .venv
 # Preview docs locally in your browser
 .\.venv\Scripts\python.exe -m mkdocs serve
 
-# Regenerate the standalone offline German HTML help
+# Regenerate the standalone offline German and English HTML guides
 .\.venv\Scripts\python.exe scripts/build_standalone_help.py
 ```
 

@@ -64,6 +64,8 @@ class FaceDomainAndRepositoryTests(unittest.TestCase):
             FaceFilterCriteria(strictness="unknown")
         with self.assertRaises(ValueError):
             FaceFilterCriteria(max_faces=-1)
+        with self.assertRaises(ValueError):
+            FaceFilterCriteria(album_id=0)
 
     def test_sqlite_face_repo_filtering_and_cascade_delete(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -134,6 +136,22 @@ class FaceDomainAndRepositoryTests(unittest.TestCase):
                 )
             )
             self.assertEqual([p.path.stem for p in strict], ["portrait"])
+
+            # Album filter restricts results strictly to pictures in that album.
+            from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
+
+            album_repo = SqliteAlbumRepository(db_path)
+            fav_album = album_repo.create_album("Favorites")
+            album_repo.add_pictures_to_album(fav_album.album_id, [group_id])
+            in_album = repo.query_matching_pictures(
+                FaceFilterCriteria(
+                    min_face_width_pct=4,
+                    max_faces=0,
+                    strictness="loose",
+                    album_id=fav_album.album_id,
+                )
+            )
+            self.assertEqual([p.path.stem for p in in_album], ["group"])
 
             # Deleting picture cascades face rows and scan marker.
             catalog.delete_pictures([portrait_id])
@@ -329,7 +347,7 @@ class PeopleTabWindowTests(unittest.TestCase):
 
                 # Save filtered matches to a new album "Personen".
                 with patch(
-                    "fotoalbum.ui.people_controller.QInputDialog.getText",
+                    "fotoalbum.ui.people_album_save.QInputDialog.getText",
                     return_value=("Personen", True),
                 ):
                     window.people_tab.save_album_button.click()
@@ -337,13 +355,50 @@ class PeopleTabWindowTests(unittest.TestCase):
                 self.assertEqual([a.name for a in albums], ["Personen"])
                 self.assertEqual(albums[0].picture_count, 2)
 
+                # Filter People tab by existing albums.
+                indexed = {
+                    p.path.stem: p.picture_id
+                    for p in window._controller.service.query_library().pictures
+                    if p.picture_id is not None
+                }
+                vacation = window.album_coordinator._service.create_album("Urlaub")
+                window.album_coordinator._service.set_album_picture_ids(
+                    vacation.album_id, frozenset({indexed["solo"]})
+                )
+                family = window.album_coordinator._service.create_album("Familie")
+                window.album_coordinator._service.set_album_picture_ids(
+                    family.album_id, frozenset({indexed["duo"]})
+                )
+                window.people_controller.refresh()
+                self.assertEqual(window.people_tab.album_filter_combo.count(), 4)
+                self.assertFalse(window.people_tab.show_all_albums_button.isEnabled())
+
+                vac_idx = window.people_tab.album_filter_combo.findData(
+                    vacation.album_id
+                )
+                window.people_tab.album_filter_combo.setCurrentIndex(vac_idx)
+                self.assertEqual(window.people_tab.preview_panel._model.rowCount(), 1)
+                self.assertTrue(window.people_tab.show_all_albums_button.isEnabled())
+
+                # Show-all button resets back to All pictures.
+                window.people_tab.show_all_albums_button.click()
+                self.assertIsNone(window.people_tab.selected_album_id())
+                self.assertEqual(window.people_tab.preview_panel._model.rowCount(), 2)
+                self.assertFalse(window.people_tab.show_all_albums_button.isEnabled())
+
+                # Deleting selected album falls back safely to All pictures.
+                window.people_tab.album_filter_combo.setCurrentIndex(vac_idx)
+                window.album_coordinator._service.delete_album(vacation.album_id)
+                window.people_controller.refresh()
+                self.assertIsNone(window.people_tab.selected_album_id())
+                self.assertEqual(window.people_tab.preview_panel._model.rowCount(), 2)
+
                 # Live hint note and tooltips exist and translate cleanly.
                 self.assertEqual(
                     window.people_tab.min_size_label.text(), "Mindest-Gesichtsgröße:"
                 )
-                self.assertIn(
-                    "Menschenmengen", window.people_tab.filter_hint_label.text()
-                )
+                self.assertIn("Album", window.people_tab.filter_hint_label.text())
+                self.assertTrue(window.people_tab.album_filter_combo.toolTip())
                 self.assertTrue(window.people_tab.min_size_slider.toolTip())
                 self.assertTrue(window.people_tab.max_faces_slider.toolTip())
                 self.assertTrue(window.people_tab.strictness_combo.toolTip())
@@ -354,6 +409,9 @@ class PeopleTabWindowTests(unittest.TestCase):
                 )
                 self.assertEqual(window.tabs.tabText(2), "People")
                 self.assertEqual(window.people_tab.scan_button.text(), "Find people")
+                self.assertEqual(
+                    window.people_tab.album_filter_combo.itemText(0), "All pictures"
+                )
                 self.assertEqual(
                     window.people_tab.min_size_label.text(), "Min. face size:"
                 )

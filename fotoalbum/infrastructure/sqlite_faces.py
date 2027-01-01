@@ -98,7 +98,14 @@ class SqliteFaceRepository:
         criteria: FaceFilterCriteria,
     ) -> tuple[PictureItem, ...]:
         """Return indexed pictures matching ``criteria`` sorted newest-first."""
-        params: list[object] = [criteria.min_confidence, criteria.min_rel_width]
+        params: list[object] = []
+        album_join = ""
+        if criteria.album_id is not None:
+            album_join = (
+                "JOIN album_pictures ap ON ap.picture_id = p.id AND ap.album_id = ?"
+            )
+            params.append(criteria.album_id)
+        params.extend([criteria.min_confidence, criteria.min_rel_width])
         having_sql = "HAVING COUNT(f.id) >= 1"
         if criteria.max_faces > 0:
             having_sql += " AND COUNT(f.id) <= ?"
@@ -108,6 +115,7 @@ class SqliteFaceRepository:
             SELECT p.id, p.path, p.file_name, p.file_size_bytes,
                    p.mtime_ns, p.taken_at, p.date_source
             FROM pictures p
+            {album_join}
             JOIN picture_faces f ON f.picture_id = p.id
             WHERE f.confidence >= ? AND f.rel_width >= ?
             GROUP BY p.id

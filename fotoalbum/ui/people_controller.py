@@ -6,7 +6,6 @@ import threading
 from typing import Any
 
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QInputDialog, QMessageBox
 
 from fotoalbum.application.face_service import FaceLibraryService
 from fotoalbum.domain.face_models import FaceRepository, FaceScanSummary
@@ -16,6 +15,7 @@ from fotoalbum.domain.protocols import (
     ThumbnailProvider,
 )
 
+from .people_album_save import prompt_and_save_people_album
 from .worker import TaskWorker
 
 
@@ -38,7 +38,7 @@ class PeopleController(QObject):
         w.people_tab.scan_requested.connect(self.start_scan)
         w.people_tab.filters_changed.connect(self.apply_filters)
         w.people_tab.save_album_requested.connect(self.save_to_album)
-        self.apply_filters()
+        self.refresh()
 
     @property
     def is_busy(self) -> bool:
@@ -54,6 +54,17 @@ class PeopleController(QObject):
         if self._service is not None and repository is not None:
             self._service.set_backend(repository, thumbnails)
         self._win.people_tab.clear_image_cache()
+        self.refresh()
+
+    def refresh_albums(self) -> None:
+        """Synchronize the People tab album dropdown with current albums."""
+        ac = self._win.album_coordinator
+        albums = ac._service.list_albums() if ac is not None else ()
+        self._win.people_tab.set_albums(albums)
+
+    def refresh(self) -> None:
+        """Reload available albums and re-apply the current People filters."""
+        self.refresh_albums()
         self.apply_filters()
 
     def apply_filters(self) -> None:
@@ -168,72 +179,10 @@ class PeopleController(QObject):
 
     def save_to_album(self) -> bool:
         """Prompt for an album name and save the currently filtered faces to it."""
-        w = self._win
-        ac = w.album_coordinator
-        if ac is None or not self._last_matched_ids:
-            return False
-        t = w._translator.t
-        default_name = t("people.default_album_name")
-        raw_name, ok = QInputDialog.getText(
-            w,
-            t("dialog.save_people_album_title"),
-            t("dialog.save_people_album_prompt"),
-            text=default_name,
-        )
-        if not ok:
-            return False
-        name = raw_name.strip()
-        if not name:
-            w._show_error("error.album_empty_name")
-            return False
-
-        existing = next(
-            (
-                a
-                for a in ac._service.list_albums()
-                if a.name.casefold() == name.casefold()
-            ),
-            None,
-        )
-        if existing is None:
-            album = ac._service.create_album(name)
-            ac._service.set_album_picture_ids(album.album_id, self._last_matched_ids)
-        else:
-            box = QMessageBox(w)
-            box.setIcon(QMessageBox.Icon.Question)
-            box.setWindowTitle(t("dialog.save_people_album_exists_title"))
-            box.setText(t("dialog.save_people_album_exists_body", name=existing.name))
-            replace_btn = box.addButton(
-                t("button.replace_album"), QMessageBox.ButtonRole.AcceptRole
-            )
-            add_btn = box.addButton(
-                t("button.add_to_existing_album"), QMessageBox.ButtonRole.ActionRole
-            )
-            cancel_btn = box.addButton(
-                t("button.cancel"), QMessageBox.ButtonRole.RejectRole
-            )
-            box.setDefaultButton(replace_btn)
-            box.exec()
-            clicked = box.clickedButton()
-            if clicked == cancel_btn:
-                return False
-            if clicked == replace_btn:
-                ac._service.set_album_picture_ids(
-                    existing.album_id, self._last_matched_ids
-                )
-            elif clicked == add_btn:
-                current_ids = ac._service.get_album_picture_ids(existing.album_id)
-                ac._service.set_album_picture_ids(
-                    existing.album_id, current_ids | self._last_matched_ids
-                )
-            album = existing
-
-        ac.refresh()
-        w._set_status(
-            "status.people_saved_album",
-            {"name": album.name, "count": len(self._last_matched_ids)},
-        )
-        return True
+        saved = prompt_and_save_people_album(self._win, self._last_matched_ids)
+        if saved:
+            self.refresh_albums()
+        return saved
 
     def _handle_progress(self, completed: int, total: int) -> None:
         if total <= 0:

@@ -13,8 +13,8 @@ export to a chosen folder, 3.5 GB multi-part `.tar` full backup & restore
 and an embedded offline HTML user guide (German and English, switching
 automatically with the active GUI language). It also includes a dedicated
 **People (`Personen`)** tab for 100% local, offline face detection using
-OpenCV YuNet with instant live sliders (min. face size, max faces, and
-Loose/Normal/Strict) and **Save to album...**.
+OpenCV YuNet with an **Album** filter, instant live sliders (min. face size,
+max faces, and Loose/Normal/Strict), and **Save to album...**.
 
 ## 100% private — your photos stay yours
 

@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QWidget
 
 from fotoalbum.domain.face_models import MAX_FACES_SLIDER_ANY, FaceFilterCriteria
-from fotoalbum.domain.models import PictureItem
+from fotoalbum.domain.models import Album, PictureItem
 
 from .i18n import Translator
 from .people_tab_layout import build_people_tab_ui
@@ -39,6 +39,9 @@ class PeopleTab(QWidget):
         self._total_count = 0
         self._matched_count = 0
         self._busy = False
+        self._albums: tuple[Album, ...] = ()
+        self._selected_album_id: int | None = None
+        self._updating_albums = False
 
         w = build_people_tab_ui(
             self, loader, translator, font_point_size=font_point_size
@@ -47,6 +50,9 @@ class PeopleTab(QWidget):
         self.scan_button = w.scan_button
         self.save_album_button = w.save_album_button
         self.summary_label = w.summary_label
+        self.album_filter_label = w.album_filter_label
+        self.album_filter_combo = w.album_filter_combo
+        self.show_all_albums_button = w.show_all_albums_button
         self.min_size_label = w.min_size_label
         self.min_size_slider = w.min_size_slider
         self.min_size_value_label = w.min_size_value_label
@@ -60,12 +66,44 @@ class PeopleTab(QWidget):
 
         self.scan_button.clicked.connect(self.scan_requested.emit)
         self.save_album_button.clicked.connect(self.save_album_requested.emit)
+        self.album_filter_combo.currentIndexChanged.connect(
+            self._on_album_filter_changed
+        )
+        self.show_all_albums_button.clicked.connect(self._on_show_all_albums_clicked)
         self.min_size_slider.valueChanged.connect(self._on_filter_control_changed)
         self.max_faces_slider.valueChanged.connect(self._on_filter_control_changed)
         self.strictness_combo.currentIndexChanged.connect(
             self._on_filter_control_changed
         )
+        self.set_albums(())
         self.retranslate_ui(translator)
+
+    def selected_album_id(self) -> int | None:
+        """Return the selected album ID filter, or ``None`` for All pictures."""
+        data = self.album_filter_combo.currentData()
+        return data if isinstance(data, int) else None
+
+    def set_albums(self, albums: tuple[Album, ...]) -> None:
+        """Refresh available albums without triggering redundant filter queries."""
+        self._albums = albums
+        target_id = self._selected_album_id
+        self._updating_albums = True
+        try:
+            self.album_filter_combo.clear()
+            self.album_filter_combo.addItem(
+                self._translator.t("viewer.all_pictures"), None
+            )
+            selected_index = 0
+            for idx, album in enumerate(albums, start=1):
+                label = f"{album.name} ({album.picture_count})"
+                self.album_filter_combo.addItem(label, album.album_id)
+                if target_id is not None and album.album_id == target_id:
+                    selected_index = idx
+            self.album_filter_combo.setCurrentIndex(selected_index)
+        finally:
+            self._updating_albums = False
+        self._selected_album_id = self.selected_album_id()
+        self.show_all_albums_button.setEnabled(self._selected_album_id is not None)
 
     def current_criteria(self) -> FaceFilterCriteria:
         """Return the active slider/dropdown criteria as a validated value object."""
@@ -82,6 +120,7 @@ class PeopleTab(QWidget):
             min_face_width_pct=self.min_size_slider.value(),
             max_faces=max_faces,
             strictness=strictness,
+            album_id=self.selected_album_id(),
         )
 
     def set_results(
@@ -124,19 +163,25 @@ class PeopleTab(QWidget):
         self.badge_label.setText(t("people.badge"))
         self.scan_button.setText(t("button.scan_people"))
         self.save_album_button.setText(t("button.save_people_album"))
+        self.album_filter_label.setText(t("label.people_album_filter"))
+        self.show_all_albums_button.setText(t("button.show_all_pictures"))
         self.min_size_label.setText(t("label.people_min_size"))
         self.max_faces_label.setText(t("label.people_max_faces"))
         self.strictness_label.setText(t("label.people_strictness"))
         self.filter_hint_label.setText(t("people.filter_hint"))
+        album_tip = t("people.tooltip_album_filter")
         min_tip = t("people.tooltip_min_size")
         max_tip = t("people.tooltip_max_faces")
         strict_tip = t("people.tooltip_strictness")
+        self.album_filter_label.setToolTip(album_tip)
+        self.album_filter_combo.setToolTip(album_tip)
         self.min_size_label.setToolTip(min_tip)
         self.min_size_slider.setToolTip(min_tip)
         self.max_faces_label.setToolTip(max_tip)
         self.max_faces_slider.setToolTip(max_tip)
         self.strictness_label.setToolTip(strict_tip)
         self.strictness_combo.setToolTip(strict_tip)
+        self.set_albums(self._albums)
 
         current_strict = self.strictness_combo.currentData()
         self.strictness_combo.blockSignals(True)
@@ -154,6 +199,17 @@ class PeopleTab(QWidget):
         self._update_value_labels()
         self._update_empty_label()
         self._update_summary_label()
+
+    def _on_album_filter_changed(self) -> None:
+        if self._updating_albums:
+            return
+        self._selected_album_id = self.selected_album_id()
+        self.show_all_albums_button.setEnabled(self._selected_album_id is not None)
+        self.filters_changed.emit()
+
+    def _on_show_all_albums_clicked(self) -> None:
+        if self.album_filter_combo.currentIndex() != 0:
+            self.album_filter_combo.setCurrentIndex(0)
 
     def _on_filter_control_changed(self) -> None:
         self._update_value_labels()

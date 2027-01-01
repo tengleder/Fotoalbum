@@ -3,6 +3,42 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.8.1] - 2027-01-01
+
+### Added
+
+- **Album filter in the People (`Personen`) tab**: filter face-detection
+  results instantaneously either across **All pictures** (`Alle Bilder`) or
+  strictly within any existing album (`FaceFilterCriteria.album_id`, optional
+  `JOIN album_pictures` in `SqliteFaceRepository.query_matching_pictures()`,
+  teal-bordered **Album** dropdown + **Show all pictures** reset button in
+  `PeopleTab`, safe fallback when a selected album is deleted, and live
+  retranslation).
+- Extracted `fotoalbum/ui/people_album_save.py` from `people_controller.py` and
+  added `PeopleController.refresh_albums()` / `refresh()` so the album dropdown
+  stays synchronized after tab switches, syncs, deletions, saves, and DB
+  switches.
+
+### Changed
+
+- **Documentation audit**: updated `README.md`, `docs/index.md`,
+  `docs/architecture.md`, `docs/database.md`, `docs/development.md`,
+  `docs/api.md`, `docs/guide.md`, `docs/guide-en.md`,
+  `scripts/build_standalone_help.py`, `Fotoalbum-Hilfe.html`,
+  `Fotoalbum-Help.html`, and in-app `help.body` (`de.json`/`en.json`) to
+  document the People **Album** filter and both offline German/English guides.
+- Expanded `tests/test_people_faces.py` and `tests/test_standalone_help.py` for
+  album filtering, reset/fallback behavior, and updated guide checks.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`119 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 78 source files.
+- All 115 tests pass under `unittest` and `pytest` (`10.75 s`).
+- `mkdocs build --strict` (`8.74 s`, 10 screenshots), `Fotoalbum-Hilfe.html` (`431443 B`), and `Fotoalbum-Help.html` (`398814 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.8.1`.
+- PyInstaller `6.22.3` built and smoke-tested both `dist/Fotoalbum/Fotoalbum.exe` (`--onedir`, `286.5 MiB` bundle total, zipped as `Fotoalbum-2.8.1-Windows-onedir.zip` `115.4 MiB`) and `dist/onefile/Fotoalbum.exe` (`--onefile`, `111.5 MiB`, packaged as `Fotoalbum-2.8.1-Windows-portable.exe`), bundling OpenCV YuNet (`face_detection_yunet_2023mar.onnx`), both offline DE/EN HTML guides, and `2.8.1` Windows version metadata with isolated `%LOCALAPPDATA%\Fotoalbum\data` initialization and zero error/crash output.
+
 ## [2.8.0] - 2027-01-01
 
 ### Added

@@ -119,6 +119,8 @@ docstrings.
 
 ::: fotoalbum.ui.people_tab
 
+::: fotoalbum.ui.people_album_save
+
 ::: fotoalbum.ui.people_controller
 
 ::: fotoalbum.ui.album_viewer_layout

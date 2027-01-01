@@ -132,9 +132,11 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     **OpenCV YuNet** (`YuNetFaceDetector`, bundled MIT-licensed
     `face_detection_yunet_2023mar.onnx`), `SqliteFaceRepository`
     (`picture_face_scans` + `picture_faces` storing only box sizes & confidence
-    — zero biometric embeddings), `FaceLibraryService`, `PeopleTab`, and
-    `PeopleController` with live SQL sliders (**Min. face size**, **Max
-    faces**, **Loose / Normal / Strict**) and **Save to album...**.
+    — zero biometric embeddings), `FaceLibraryService`, `PeopleTab`,
+    `people_album_save.py`, and `PeopleController` with an **Album** filter
+    (`All pictures` or any existing album), live SQL sliders (**Min. face
+    size**, **Max faces**, **Loose / Normal / Strict**), and **Save to
+    album...**.
 
   - **Settings** hosts folder setup, database folder switching, display &
     language preferences, opt-in deletion safety, **3.5 GB multi-part `.tar`

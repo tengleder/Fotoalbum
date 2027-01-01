@@ -33,6 +33,11 @@ from .styles import (
 )
 from .thumbnail_loader import AsyncThumbnailLoader
 
+_PEOPLE_COMBO_STYLE = (
+    "QComboBox { border: 2px solid #0f766e; border-radius: 4px; "
+    "background-color: #ffffff; color: #115e59; font-weight: bold; padding: 4px 8px; }"
+)
+
 
 @dataclass(frozen=True, slots=True)
 class PeopleTabWidgets:
@@ -42,6 +47,9 @@ class PeopleTabWidgets:
     scan_button: QPushButton
     save_album_button: QPushButton
     summary_label: QLabel
+    album_filter_label: QLabel
+    album_filter_combo: QComboBox
+    show_all_albums_button: QPushButton
     min_size_label: QLabel
     min_size_slider: QSlider
     min_size_value_label: QLabel
@@ -76,6 +84,15 @@ def build_people_tab_ui(
     summary_label.setWordWrap(True)
     summary_label.setStyleSheet("color: #115e59; font-weight: bold;")
 
+    album_filter_label = QLabel()
+    album_filter_label.setStyleSheet("color: #115e59; font-weight: bold;")
+    album_filter_combo = QComboBox()
+    album_filter_combo.setMinimumWidth(240)
+    album_filter_combo.setStyleSheet(_PEOPLE_COMBO_STYLE)
+    show_all_albums_button = QPushButton()
+    show_all_albums_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+    show_all_albums_button.setEnabled(False)
+
     min_size_label = QLabel()
     min_size_slider = QSlider(Qt.Orientation.Horizontal)
     min_size_slider.setRange(MIN_FACE_SIZE_PCT, MAX_FACE_SIZE_PCT)
@@ -107,6 +124,13 @@ def build_people_tab_ui(
     header_row.addWidget(scan_button)
     header_row.addWidget(save_album_button)
 
+    album_row = QHBoxLayout()
+    album_row.setSpacing(10)
+    album_row.addWidget(album_filter_label)
+    album_row.addWidget(album_filter_combo)
+    album_row.addWidget(show_all_albums_button)
+    album_row.addStretch()
+
     filter_row = QHBoxLayout()
     filter_row.setSpacing(10)
     filter_row.addWidget(min_size_label)
@@ -132,6 +156,7 @@ def build_people_tab_ui(
     panel_layout.setContentsMargins(12, 10, 12, 10)
     panel_layout.setSpacing(8)
     panel_layout.addLayout(header_row)
+    panel_layout.addLayout(album_row)
     panel_layout.addLayout(filter_row)
     panel_layout.addWidget(filter_hint_label)
 
@@ -150,6 +175,9 @@ def build_people_tab_ui(
         scan_button=scan_button,
         save_album_button=save_album_button,
         summary_label=summary_label,
+        album_filter_label=album_filter_label,
+        album_filter_combo=album_filter_combo,
+        show_all_albums_button=show_all_albums_button,
         min_size_label=min_size_label,
         min_size_slider=min_size_slider,
         min_size_value_label=min_size_value_label,

@@ -169,7 +169,7 @@ class MainWindow(QMainWindow):
     def _after_pictures_deleted(self) -> None:
         if self.album_coordinator is not None:
             self.album_coordinator.refresh()
-        self.people_controller.apply_filters()
+        self.people_controller.refresh()
         self._reload_viewer()
 
     def _current_viewer_summary(self) -> OrganizationSummary:
@@ -202,7 +202,7 @@ class MainWindow(QMainWindow):
             return
         if index == 2:
             if not self.people_controller.is_busy:
-                self.people_controller.apply_filters()
+                self.people_controller.refresh()
             return
         if index != 0 or self._controller.is_busy or not self._has_catalog_pictures:
             return
@@ -223,7 +223,7 @@ class MainWindow(QMainWindow):
         self.warning_banner.setVisible(False)
         if self.album_coordinator is not None:
             self.album_coordinator.refresh()
-        self.people_controller.apply_filters()
+        self.people_controller.refresh()
 
     def _on_data_dir_changed(self, target_dir: object) -> None:
         switch_window_storage(self, target_dir)

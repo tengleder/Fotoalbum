@@ -463,8 +463,9 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     <p>Oben sehen Sie <span class="ui">Gefunden: X Bilder (Y von Z geprüft)</span>.
        Sobald Sie einen Regler bewegen oder die Genauigkeit umschalten,
        aktualisiert sich die Auswahl <strong>sofort</strong>. Die
-       Standardeinstellung ist <strong>5&nbsp;%</strong>,
-       <strong>Alle</strong> und <strong>Normal</strong>.</p>
+       Standardeinstellung ist <strong>Alle Bilder</strong>,
+       <strong>5&nbsp;%</strong>, <strong>Alle</strong> und
+       <strong>Normal</strong>.</p>
     <table class="help-table">
       <thead>
         <tr>
@@ -475,6 +476,12 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
         </tr>
       </thead>
       <tbody>
+        <tr>
+          <td><strong>Album</strong></td>
+          <td>— (Auswahlliste)</td>
+          <td>Bestehendes Album oder <em>Alle Bilder</em></td>
+          <td><strong>Alle Bilder</strong></td>
+        </tr>
         <tr>
           <td><strong>Mindest-Gesichtsgröße</strong></td>
           <td><strong>Mehr Bilder</strong> – auch kleine Gesichter
@@ -501,6 +508,10 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       </tbody>
     </table>
     <ul>
+      <li><strong>Album (Auswahlliste – Standard: Alle Bilder):</strong>
+          Grenzt die angezeigten Gesichter auf ein bestehendes Album ein. Mit
+          <span class="ui">Alle Bilder anzeigen</span> springen Sie sofort
+          zur gesamten Fotosammlung zurück.</li>
       <li><strong>Mindest-Gesichtsgröße (2&nbsp;% bis 30&nbsp;%):</strong>
           Legt fest, wie breit ein Gesicht mindestens sein muss – gemessen in
           Prozent der <strong>gesamten Bildbreite</strong>. Zum Vorstellen bei
@@ -894,8 +905,8 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     <p>At the top, <span class="ui">Found: X pictures (Y of Z scanned)</span>
        shows how many scanned photos match right now. Moving any slider or
        changing strictness updates the grid <strong>immediately</strong>.
-       Defaults are <strong>5%</strong>, <strong>Any</strong>, and
-       <strong>Normal</strong>.</p>
+       Defaults are <strong>All pictures</strong>, <strong>5%</strong>,
+       <strong>Any</strong>, and <strong>Normal</strong>.</p>
     <table class="help-table">
       <thead>
         <tr>
@@ -906,6 +917,12 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
         </tr>
       </thead>
       <tbody>
+        <tr>
+          <td><strong>Album</strong></td>
+          <td>— (dropdown)</td>
+          <td>Existing album or <em>All pictures</em></td>
+          <td><strong>All pictures</strong></td>
+        </tr>
         <tr>
           <td><strong>Min. face size</strong></td>
           <td><strong>More pictures</strong> — includes smaller distant faces
@@ -930,6 +947,10 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
       </tbody>
     </table>
     <ul>
+      <li><strong>Album (dropdown — default: All pictures):</strong>
+          Limits face matches to an existing album. Click
+          <span class="ui">Show all pictures</span> right next to it to return
+          immediately to your entire photo collection.</li>
       <li><strong>Min. face size (2% to 30%):</strong>
           Sets how wide a face must be as a percentage of the
           <strong>entire photo width</strong>. On a 10&nbsp;cm wide print,

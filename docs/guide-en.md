@@ -111,14 +111,20 @@ shows *"All pictures have already been scanned for faces."* Moving the sliders
 
 At the top, **Found: X pictures (Y of Z scanned)** shows how many already
 scanned photos match right now. Moving any slider or changing strictness
-updates the grid **immediately**. Defaults are **Min. face size: 5%**,
+updates the grid **immediately**. Defaults are **Album: All pictures**, **Min. face size: 5%**,
 **Max faces: Any**, and **Strictness: Normal**.
 
 | Control | Left / looser | Right / stricter | Default |
 | --- | --- | --- | --- |
+| **Album** | — (dropdown) | Limit to an existing album or *All pictures* | **All pictures** |
 | **Min. face size** | **More pictures** — includes smaller distant faces (down to 2%) | **Fewer pictures** — close-ups only (up to 30%) | **5%** |
 | **Max faces** | **Fewer pictures** — solo portraits (*up to 1*) or small groups | **More pictures** — up to 10 faces or *Any* (no limit) | **Any** |
 | **Strictness** | **Loose** — more pictures (including angled faces) | **Strict** — fewer pictures (very clear faces only) | **Normal** |
+
+- **Album (dropdown — default: All pictures):**
+  Choose any existing album (for example *"Summer 2025"*) to show only faces
+  found **inside that album**. Click **Show all pictures** right next to the
+  dropdown to return to your entire photo collection in one click.
 
 - **Min. face size (2% to 30% — default: 5%):**
   Sets how wide a face must be as a percentage of the **entire photo width**.
@@ -151,12 +157,13 @@ updates the grid **immediately**. Defaults are **Min. face size: 5%**,
 
 ### Practical examples
 
-| What do you want to see? | Min. face size | Max faces | Strictness |
-| --- | --- | --- | --- |
-| Every photo with people | **2% – 4%** | **Any** | **Loose** |
-| Everyday family & vacation shots | **5%** | **Any** | **Normal** |
-| Solo portraits & couples only | **8% – 12%** | **up to 2** | **Normal** or **Strict** |
-| Close-ups only | **15% – 25%** | **up to 3** | **Strict** |
+| What do you want to see? | Album | Min. face size | Max faces | Strictness |
+| --- | --- | --- | --- | --- |
+| Every photo with people | **All pictures** | **2% – 4%** | **Any** | **Loose** |
+| Everyday family & vacation shots | **All pictures** | **5%** | **Any** | **Normal** |
+| Only people inside one album | e.g. **Vacation** | **5%** | **Any** | **Normal** |
+| Solo portraits & couples only | **All pictures** (or album) | **8% – 12%** | **up to 2** | **Normal** or **Strict** |
+| Close-ups only | **All pictures** (or album) | **15% – 25%** | **up to 3** | **Strict** |
 
 ### Step 3: Save selection to an album (“Save to album...”)
 

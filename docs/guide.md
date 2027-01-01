@@ -130,15 +130,22 @@ geprüft.“* Wenn Sie nur die Regler verschieben, müssen Sie **Personen suchen
 
 Oben sehen Sie die Anzeige **Gefunden: X Bilder (Y von Z geprüft)**. Sobald Sie
 einen Regler bewegen oder die Genauigkeit umschalten, aktualisiert sich die
-Bilderauswahl **sofort**. Die Standardeinstellung ist
+Bilderauswahl **sofort**. Die Standardeinstellung ist **Album: Alle Bilder**,
 **Mindest-Gesichtsgröße: 5 %**, **Max. Gesichter: Alle** und
 **Genauigkeit: Normal**.
 
 | Einstellung | Nach links / lockerer | Nach rechts / strenger | Standard |
 | --- | --- | --- | --- |
+| **Album** | — (Auswahlliste) | Bestehendes Album eingrenzen oder *Alle Bilder* | **Alle Bilder** |
 | **Mindest-Gesichtsgröße** | **Mehr Bilder** – auch kleine Gesichter weiter weg (ab 2 %) | **Weniger Bilder** – nur große Nahaufnahmen (bis 30 %) | **5 %** |
 | **Max. Gesichter** | **Weniger Bilder** – Einzelporträts (*bis 1*) oder kleine Gruppen | **Mehr Bilder** – bis 10 Gesichter oder *Alle* (ohne Limit) | **Alle** |
 | **Genauigkeit** | **Locker** – mehr Bilder (auch seitliche Gesichter) | **Streng** – weniger Bilder (nur sehr deutliche Gesichter) | **Normal** |
+
+- **Album (Auswahlliste – Standard: Alle Bilder):**
+  Wählen Sie hier ein bereits vorhandenes Album aus (z.&nbsp;B. *„Urlaub 2025“*),
+  wenn Fotoalbum nur die Gesichter **innerhalb dieses Albums** anzeigen soll.
+  Mit dem Knopf **Alle Bilder anzeigen** direkt daneben springen Sie mit einem
+  einzigen Klick sofort wieder auf Ihre gesamte Fotosammlung zurück.
 
 - **Mindest-Gesichtsgröße (2 % bis 30 % – Standard: 5 %):**
   Legt fest, wie breit ein Gesicht mindestens sein muss – gemessen in Prozent
@@ -175,12 +182,13 @@ Bilderauswahl **sofort**. Die Standardeinstellung ist
 
 ### Welche Einstellung wofür?
 
-| Was möchten Sie sehen? | Mindest-Gesichtsgröße | Max. Gesichter | Genauigkeit |
-| --- | --- | --- | --- |
-| Alle Fotos mit Menschen | **2 % – 4 %** | **Alle** | **Locker** |
-| Normale Familien- & Urlaubsfotos | **5 %** | **Alle** | **Normal** |
-| Nur Einzelporträts & Paare | **8 % – 12 %** | **bis 2** | **Normal** oder **Streng** |
-| Nur sehr nahe Großaufnahmen | **15 % – 25 %** | **bis 3** | **Streng** |
+| Was möchten Sie sehen? | Album | Mindest-Gesichtsgröße | Max. Gesichter | Genauigkeit |
+| --- | --- | --- | --- | --- |
+| Alle Fotos mit Menschen | **Alle Bilder** | **2 % – 4 %** | **Alle** | **Locker** |
+| Normale Familien- & Urlaubsfotos | **Alle Bilder** | **5 %** | **Alle** | **Normal** |
+| Nur Personen in einem bestimmten Album | z.&nbsp;B. **Urlaub** | **5 %** | **Alle** | **Normal** |
+| Nur Einzelporträts & Paare | **Alle Bilder** (oder Album) | **8 % – 12 %** | **bis 2** | **Normal** oder **Streng** |
+| Nur sehr nahe Großaufnahmen | **Alle Bilder** (oder Album) | **15 % – 25 %** | **bis 3** | **Streng** |
 
 ### Schritt 3: Auswahl als Album speichern („Als Album speichern...“)
 
