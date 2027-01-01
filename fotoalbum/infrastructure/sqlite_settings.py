@@ -12,6 +12,8 @@ from .sqlite_schema import SCHEMA_SQL
 _KEY_FONT_SIZE = "font_size"
 _KEY_LANGUAGE = "language"
 _KEY_ACTIVE_ALBUM_ID = "active_album_id"
+_KEY_ALLOW_PICTURE_DELETION = "allow_picture_deletion"
+_KEY_DEFAULT_PICTURES_SEEDED = "default_pictures_seeded"
 
 
 class SqliteSettingsStore:
@@ -94,3 +96,19 @@ class SqliteSettingsStore:
                 )
             return
         self._set(_KEY_ACTIVE_ALBUM_ID, str(album_id))
+
+    def load_allow_picture_deletion(self) -> bool:
+        """Return whether permanent picture deletion is enabled in the Viewer."""
+        return self._get(_KEY_ALLOW_PICTURE_DELETION) == "1"
+
+    def save_allow_picture_deletion(self, allowed: bool) -> None:
+        """Persist whether permanent picture deletion is enabled in the Viewer."""
+        self._set(_KEY_ALLOW_PICTURE_DELETION, "1" if allowed else "0")
+
+    def load_default_pictures_seeded(self) -> bool:
+        """Return whether the OS default Pictures folder was already seeded."""
+        return self._get(_KEY_DEFAULT_PICTURES_SEEDED) == "1"
+
+    def save_default_pictures_seeded(self, seeded: bool) -> None:
+        """Record whether the OS default Pictures folder has been seeded."""
+        self._set(_KEY_DEFAULT_PICTURES_SEEDED, "1" if seeded else "0")

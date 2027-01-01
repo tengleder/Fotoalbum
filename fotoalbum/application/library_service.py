@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 from fotoalbum.domain.errors import MissingSourceFolderError
@@ -9,7 +10,9 @@ from fotoalbum.domain.models import (
     DEFAULT_IMAGE_EXTENSIONS,
     AppConfig,
     DateRange,
+    DeletePicturesResult,
     OrganizationSummary,
+    PictureItem,
     ScanPhase,
     ScanStatus,
 )
@@ -17,14 +20,16 @@ from fotoalbum.domain.protocols import (
     PictureCatalog,
     PictureScanner,
     ProgressCallback,
+    SettingsStore,
     StatusCallback,
 )
 from fotoalbum.domain.reference_check import (
     ReferenceCheckResult,
     compare_catalog_references,
+    normalize_path_key,
 )
 
-from .config import DEFAULT_TEST_DATA_DIR
+from .config import default_pictures_dir
 
 
 class PictureLibraryService:
@@ -53,13 +58,48 @@ class PictureLibraryService:
         return self._catalog.load_folders()
 
     def load_initial_folders(self) -> tuple[Path, ...]:
-        """Return persisted folders, falling back to the test dataset if present."""
+        """Return persisted folders, falling back to the OS Pictures folder."""
         saved = self._catalog.load_folders()
         if saved:
             return saved
-        if DEFAULT_TEST_DATA_DIR.is_dir():
-            return (DEFAULT_TEST_DATA_DIR,)
+        pictures_dir = default_pictures_dir()
+        if pictures_dir.is_dir():
+            return (pictures_dir,)
         return ()
+
+    def ensure_default_pictures_folder(self, settings_store: SettingsStore) -> bool:
+        """Seed the OS default Pictures folder once into the saved folder list."""
+        if settings_store.load_default_pictures_seeded():
+            return False
+        pictures_dir = default_pictures_dir()
+        settings_store.save_default_pictures_seeded(True)
+        if not pictures_dir.is_dir():
+            return False
+        saved = self._catalog.load_folders()
+        existing_keys = {normalize_path_key(path) for path in saved}
+        if normalize_path_key(pictures_dir) in existing_keys:
+            return False
+        self._catalog.save_folders((*saved, pictures_dir), recursive=True)
+        return True
+
+    def delete_pictures(self, pictures: Sequence[PictureItem]) -> DeletePicturesResult:
+        """Delete files from disk and remove corresponding catalog rows."""
+        deleted_ids: list[int] = []
+        failed_paths: list[Path] = []
+        for picture in pictures:
+            try:
+                picture.path.unlink(missing_ok=True)
+            except OSError:
+                failed_paths.append(picture.path)
+                continue
+            if picture.picture_id is not None:
+                deleted_ids.append(picture.picture_id)
+        if deleted_ids:
+            self._catalog.delete_pictures(deleted_ids)
+        return DeletePicturesResult(
+            deleted_count=len(deleted_ids),
+            failed_paths=tuple(failed_paths),
+        )
 
     def check_references(
         self,

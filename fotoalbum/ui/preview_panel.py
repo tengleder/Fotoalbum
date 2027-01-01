@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QModelIndex, QTimer, Signal
+from PySide6.QtCore import QModelIndex, Qt, QTimer, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QListView, QWidget
 
 from fotoalbum.domain.models import PictureItem
@@ -30,6 +31,7 @@ class PicturePreviewPanel(QWidget):
     """Switch cleanly between the 4:3 overview grid and full original viewer."""
 
     picture_clicked = Signal(object)
+    delete_pictures_requested = Signal(object)
 
     def __init__(
         self,
@@ -47,6 +49,8 @@ class PicturePreviewPanel(QWidget):
         self._tile_width = DEFAULT_TILE_WIDTH
         self._has_loaded_once = False
         self._album_click_mode = False
+        self._delete_click_mode = False
+        self._marked_ids: frozenset[int] = frozenset()
         self._pictures: tuple[PictureItem, ...] = ()
 
         self._model = PictureGalleryModel(loader, language=translator.language)
@@ -61,6 +65,8 @@ class PicturePreviewPanel(QWidget):
         self._stack, self.empty_label = build_preview_stack(
             self, self.toolbar, self.list_view, self.timeline_rail, self.single_view
         )
+        self._delete_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Delete), self)
+        self._delete_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._prefetch_timer = QTimer(self)
         self._prefetch_timer.setSingleShot(True)
         self._prefetch_timer.setInterval(60)
@@ -72,9 +78,12 @@ class PicturePreviewPanel(QWidget):
         self.toolbar.tile_width_changed.connect(self.set_tile_width)
         self.toolbar.full_window_requested.connect(self.open_current_in_single_view)
         self.list_view.clicked.connect(self._on_item_clicked)
+        self.list_view.doubleClicked.connect(self._on_item_double_clicked)
         self.list_view.verticalScrollBar().valueChanged.connect(self._sync_rail)
         self.timeline_rail.fraction_selected.connect(self._jump_to_fraction)
         self.single_view.back_requested.connect(self.show_overview)
+        self.single_view.delete_requested.connect(self._on_single_delete_requested)
+        self._delete_shortcut.activated.connect(self._on_delete_shortcut)
         self._prefetch_timer.timeout.connect(self._prefetch_around_viewport)
 
     @property
@@ -92,6 +101,7 @@ class PicturePreviewPanel(QWidget):
         self._has_loaded_once = has_loaded
         self._pictures = pictures
         self._loader.clear_pending()
+        self.single_view.clear_cache()
         self._model.set_pictures(pictures)
         dates = tuple(p.taken_at.date() for p in pictures)
         self.timeline_rail.set_timeline_data(build_timeline_ticks(pictures), dates)
@@ -136,9 +146,30 @@ class PicturePreviewPanel(QWidget):
         active: bool,
         member_ids: frozenset[int] = frozenset(),
     ) -> None:
-        """Enable/disable click-to-add album mode and update tile checkmarks."""
+        """Enable/disable click-to-toggle green-check album picker mode."""
         self._album_click_mode = active
-        self._model.set_album_member_ids(member_ids if active else frozenset())
+        self._delete_click_mode = False
+        self._marked_ids = member_ids if active else frozenset()
+        self._delegate.set_mark_mode("add")
+        self._model.set_album_member_ids(self._marked_ids)
+        self.list_view.viewport().update()
+
+    def set_delete_selection_mode(
+        self,
+        active: bool,
+        marked_ids: frozenset[int] = frozenset(),
+    ) -> None:
+        """Enable/disable red-cross multi-select deletion mode in Viewer."""
+        self._delete_click_mode = active
+        self._album_click_mode = False
+        self._marked_ids = marked_ids if active else frozenset()
+        self._delegate.set_mark_mode("remove" if active else "add")
+        self._model.set_album_member_ids(self._marked_ids)
+        self.list_view.viewport().update()
+
+    def set_single_delete_enabled(self, enabled: bool) -> None:
+        """Show or hide the permanent Delete button in single-picture view."""
+        self.single_view.set_delete_enabled(enabled)
 
     def set_tile_width(self, width: int) -> None:
         """Set 4:3 thumbnail card width."""
@@ -198,8 +229,25 @@ class PicturePreviewPanel(QWidget):
         picture = self._model.picture_at(index.row())
         if picture is not None:
             self.picture_clicked.emit(picture)
-            if not self._album_click_mode:
+            if not self._album_click_mode and not self._delete_click_mode:
                 self.open_single_view(index.row())
+
+    def _on_item_double_clicked(self, index: QModelIndex) -> None:
+        if self._delete_click_mode:
+            self.open_single_view(index.row())
+
+    def _on_single_delete_requested(self, picture: object) -> None:
+        if isinstance(picture, PictureItem):
+            self.delete_pictures_requested.emit((picture,))
+
+    def _on_delete_shortcut(self) -> None:
+        if not self._delete_click_mode or self._stack.currentIndex() != 1:
+            return
+        selected = tuple(
+            pic for pic in self._pictures if pic.picture_id in self._marked_ids
+        )
+        if selected:
+            self.delete_pictures_requested.emit(selected)
 
     def shutdown(self) -> None:
         """Stop prefetch timer and wait for viewer worker threads."""

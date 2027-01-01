@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from collections.abc import Sequence
 from datetime import date, datetime
 from pathlib import Path
 
@@ -89,6 +90,9 @@ class _FakeCatalog:
 
     def count_pictures(self) -> int:
         return len(self.items)
+
+    def delete_pictures(self, picture_ids: Sequence[int]) -> int:
+        return 0
 
 
 class ControllerTests(unittest.TestCase):

@@ -54,6 +54,7 @@ def create_main_window(
     storage_config_path: Path | None = None,
     load_cached: bool = True,
     check_references: bool = True,
+    seed_default_pictures: bool | None = None,
 ) -> MainWindow:
     """Assemble all application layers and return the configured main window."""
     from fotoalbum.ui.controller import LibraryController
@@ -86,9 +87,15 @@ def create_main_window(
     )
     saved_font = backend.settings_store.load_font_size()
     initial_font = saved_font if saved_font is not None else DEFAULT_FONT_POINT_SIZE
+    initial_allow_deletion = backend.settings_store.load_allow_picture_deletion()
 
     scanner = FileSystemPictureScanner()
     service = PictureLibraryService(scanner=scanner, catalog=backend.catalog)
+    should_seed = (
+        (data_dir is None) if seed_default_pictures is None else seed_default_pictures
+    )
+    if should_seed:
+        service.ensure_default_pictures_folder(backend.settings_store)
     album_service = AlbumService(repository=backend.albums)
     controller = LibraryController(service=service)
     loader = AsyncThumbnailLoader(provider=backend.thumbnails)
@@ -105,6 +112,7 @@ def create_main_window(
         initial_font_size=initial_font,
         initial_data_dir=active_data_dir,
         default_data_dir=DEFAULT_DATA_DIR,
+        initial_allow_deletion=initial_allow_deletion,
         storage_switcher=switch_storage,
         album_service=album_service,
     )

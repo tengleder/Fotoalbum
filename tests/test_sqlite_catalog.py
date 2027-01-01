@@ -26,10 +26,16 @@ class SqliteCatalogTests(unittest.TestCase):
 
             settings = SqliteSettingsStore(db_path)
             self.assertIsNone(settings.load_font_size())
+            self.assertFalse(settings.load_allow_picture_deletion())
+            self.assertFalse(settings.load_default_pictures_seeded())
             settings.save_font_size(16)
             settings.save_language("en")
+            settings.save_allow_picture_deletion(True)
+            settings.save_default_pictures_seeded(True)
             self.assertEqual(settings.load_font_size(), 16)
             self.assertEqual(settings.load_language(), "en")
+            self.assertTrue(settings.load_allow_picture_deletion())
+            self.assertTrue(settings.load_default_pictures_seeded())
 
             conn = sqlite3.connect(db_path)
             try:
@@ -78,6 +84,18 @@ class SqliteCatalogTests(unittest.TestCase):
             )
             self.assertEqual([p.file_name for p in subset], ["b.jpg"])
             self.assertEqual(catalog.count_pictures(), 2)
+
+            # Deleting a picture cascades cleanly out of album_pictures.
+            from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
+
+            albums = SqliteAlbumRepository(Path(tmp) / "catalog.sqlite3")
+            album = albums.create_album("Test")
+            assert ordered[0].picture_id is not None
+            albums.add_picture_to_album(album.album_id, ordered[0].picture_id)
+            self.assertEqual(len(albums.list_album_pictures(album.album_id)), 1)
+            self.assertEqual(catalog.delete_pictures([ordered[0].picture_id]), 1)
+            self.assertEqual(catalog.count_pictures(), 1)
+            self.assertEqual(albums.list_album_pictures(album.album_id), ())
 
 
 if __name__ == "__main__":

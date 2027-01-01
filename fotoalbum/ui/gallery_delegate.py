@@ -16,7 +16,7 @@ from .styles import DEFAULT_FONT_POINT_SIZE, clamp_font_size
 
 DEFAULT_TILE_WIDTH: int = 220
 MIN_TILE_WIDTH: int = 160
-MAX_TILE_WIDTH: int = 360
+MAX_TILE_WIDTH: int = 640
 _PADDING = 8
 _IMAGE_GAP = 6
 
@@ -78,6 +78,10 @@ class PictureTileDelegate(QStyledItemDelegate):
     def set_font_point_size(self, point_size: int) -> None:
         """Update caption font size (clamped to 10–16 pt)."""
         self._font_point_size = clamp_font_size(point_size)
+
+    def set_mark_mode(self, mark_mode: str) -> None:
+        """Switch badge style between ``"add"`` (green ✓) and ``"remove"`` (red ✕)."""
+        self._mark_mode = mark_mode
 
     def sizeHint(
         self,

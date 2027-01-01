@@ -1,4 +1,4 @@
-"""Embedded HTML help viewer dialog with browser launch and plain fallback."""
+"""Embedded HTML help viewer and large accessible About dialog."""
 
 from __future__ import annotations
 
@@ -21,7 +21,12 @@ from PySide6.QtWidgets import (
 from fotoalbum import __version__
 
 from .i18n import Translator
-from .styles import PRIMARY_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
+from .styles import (
+    DEFAULT_FONT_POINT_SIZE,
+    PRIMARY_BUTTON_STYLE,
+    SECONDARY_BUTTON_STYLE,
+    apply_readable_font,
+)
 
 AUTHOR_NAME: str = "Thomas Engleder"
 GITHUB_URL: str = "https://github.com/tengleder/Fotoalbum"
@@ -71,7 +76,7 @@ class HtmlHelpDialog(QDialog):
             self.resize(1020, 740)
 
         title_label = QLabel(translator.t("help.title"))
-        title_label.setStyleSheet("font-weight: bold; color: #2c5282;")
+        title_label.setStyleSheet("font-weight: bold; color: #1e3a8a;")
 
         self.open_browser_button = QPushButton(
             translator.t("button.open_help_in_browser")
@@ -101,6 +106,61 @@ class HtmlHelpDialog(QDialog):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self._help_path)))
 
 
+class AboutDialog(QDialog):
+    """Spacious About dialog showing version, author, license, and GitHub."""
+
+    def __init__(
+        self,
+        translator: Translator,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Initialize the large readable About dialog."""
+        super().__init__(parent)
+        self.setWindowTitle(translator.t("about.title"))
+        self.setMinimumSize(680, 320)
+        self.resize(700, 340)
+
+        font_pt = (
+            max(DEFAULT_FONT_POINT_SIZE, parent.font().pointSize())
+            if parent is not None and parent.font().pointSize() > 0
+            else DEFAULT_FONT_POINT_SIZE + 1
+        )
+
+        self.body_label = QLabel()
+        self.body_label.setTextFormat(Qt.TextFormat.RichText)
+        self.body_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextBrowserInteraction
+        )
+        self.body_label.setOpenExternalLinks(True)
+        self.body_label.setWordWrap(True)
+        self.body_label.setAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
+        )
+        self.body_label.setText(
+            translator.t(
+                "about.body",
+                version=__version__,
+                author=AUTHOR_NAME,
+                url=GITHUB_URL,
+            )
+        )
+
+        self.close_button = QPushButton(translator.t("button.close_dialog"))
+        self.close_button.setStyleSheet(PRIMARY_BUTTON_STYLE)
+        self.close_button.clicked.connect(self.accept)
+
+        button_row = QHBoxLayout()
+        button_row.addStretch()
+        button_row.addWidget(self.close_button)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(28, 24, 28, 22)
+        root.setSpacing(18)
+        root.addWidget(self.body_label, stretch=1)
+        root.addLayout(button_row)
+        apply_readable_font(self, font_pt)
+
+
 def show_help_dialog(
     parent: QWidget,
     translator: Translator,
@@ -120,18 +180,5 @@ def show_help_dialog(
 
 
 def show_about_dialog(parent: QWidget, translator: Translator) -> None:
-    """Display the localized About dialog with license, author, and GitHub link."""
-    box = QMessageBox(parent)
-    box.setIcon(QMessageBox.Icon.Information)
-    box.setWindowTitle(translator.t("about.title"))
-    box.setTextFormat(Qt.TextFormat.RichText)
-    box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
-    box.setText(
-        translator.t(
-            "about.body",
-            version=__version__,
-            author=AUTHOR_NAME,
-            url=GITHUB_URL,
-        )
-    )
-    box.exec()
+    """Display the spacious localized About dialog."""
+    AboutDialog(translator, parent=parent).exec()

@@ -25,11 +25,12 @@ class StandaloneHelpTests(unittest.TestCase):
         for heading in (
             "Willkommen bei Fotoalbum",
             "Bilder-Ordner auswählen und Bilder laden",
-            "Reiter „Bilder“",
-            "Originalbild groß ansehen",
+            "Reiter „Bildbetrachter“",
+            "Ein Foto ganz groß ansehen",
             "Reiter „Alben“",
             "Speicherort der Datenbank",
             "Alben aus Unterordnern",
+            "Keine Angst – häufige Fragen",
         ):
             self.assertIn(heading, html_doc)
 

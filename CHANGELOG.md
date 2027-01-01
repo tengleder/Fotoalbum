@@ -3,13 +3,63 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.2.0] - 2027-01-01
+
+### Added
+
+- Separated pure viewing (**`Bildbetrachter` / `Viewer`**, cool ocean blue)
+  from album editing (**`Alben` / `Albums`**, warm amber) and settings
+  (**`Einstellungen` / `Settings`**, neutral slate) with color-coded tabs and
+  banners (`ViewerSourceBar`, `tab_widget_stylesheet`).
+- One-click **`Alle Bilder anzeigen` / `Show all pictures`** button in the
+  Viewer to return from any album view straight to all pictures.
+- Optional, opt-in permanent picture deletion in Settings
+  (`allow_picture_deletion`, disabled by default) revealing a dedicated
+  deletion row in the Viewer with red-cross multi-select, **`Abbrechen` /
+  `Cancel`** to clear marks immediately, single-view delete button + `Del`
+  shortcut, and an explicit no-undo confirmation dialog (`default=No`) that
+  cleans up files on disk, catalog rows, album links, and cached thumbnails.
+- Automatic one-time seeding of the Windows default **Bilder** folder
+  (`FOLDERID_Pictures` via `default_pictures_dir()` and
+  `default_pictures_seeded` in `app_settings`), plus a quick-add
+  **`Windows-Ordner „Bilder“`** button in Settings.
+- Dedicated spacious **`AboutDialog`** (`min. 680 × 320`, scaling with active
+  font size) with clickable license and GitHub links.
 
 ### Changed
 
-- Switched project license from MIT to **PolyForm Noncommercial License 1.0.0**
-  (`PolyForm-Noncommercial-1.0.0`) in `LICENSE`, `pyproject.toml`, `README.md`,
-  and the localized **About / Über** dialog.
+- Switched project license from PolyForm Noncommercial License 1.0.0 to
+  **GNU General Public License v3.0 (`GPL-3.0-or-later`)** in `LICENSE`,
+  `pyproject.toml`, `README.md`, and the localized **About / Über** dialog
+  (previously switched from MIT to PolyForm Noncommercial 1.0.0 earlier on
+  this branch).
+- Refactored the **`Alben`** tab as the sole album editor (removed legacy
+  `Set as default` / click-to-add in Viewer) and upgraded
+  `AlbumAddPicturesDialog` with staged **`Abbrechen` / `Cancel`** (left) and
+  **`Übernehmen` / `Apply`** (right) buttons.
+- Raised `MAX_TILE_WIDTH` to **`640 px`** (step `40 px`) and default
+  `SqliteThumbnailCache` previews to **`480×360`**.
+- Rewrote [docs/guide.md](docs/guide.md), `Fotoalbum-Hilfe.html`, and short
+  in-app help in plain, jargon-free German for users without IT knowledge,
+  including a reassuring FAQ section.
+
+### Fixed
+
+- Fixed button text clipping on the checked delete toggle and `Alben` header
+  row, plus `updateGeometry()` refreshes for dynamic count labels.
+- Cleared stale red-cross deletion marks when switching Viewer source or
+  clicking **`Abbrechen`**, cleared `SinglePictureView` cache and advanced
+  cleanly after deleting in single view, enabled `Del` in single view when
+  deletion is opted in, and normalized `/` vs `\` paths in
+  `FolderSelectionPanel`.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`86 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 56 source files.
+- All 64 tests pass under both `unittest` and `pytest`.
+- `mkdocs build --strict` (`4.63 s`) and `Fotoalbum-Hilfe.html` (`320674 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.2.0`.
 
 ## [2.1.2] - 2026-12-31
 

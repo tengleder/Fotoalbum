@@ -7,7 +7,13 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from fotoalbum.domain.errors import InvalidAlbumNameError
-from fotoalbum.domain.models import Album, PictureItem, SubfolderAlbumResult
+from fotoalbum.domain.models import (
+    Album,
+    DateRange,
+    OrganizationSummary,
+    PictureItem,
+    SubfolderAlbumResult,
+)
 from fotoalbum.domain.protocols import AlbumRepository
 from fotoalbum.domain.reference_check import normalize_path_key
 
@@ -117,6 +123,51 @@ class AlbumService:
             return False
         self._repository.add_picture_to_album(album_id, picture.picture_id)
         return True
+
+    def set_album_picture_ids(
+        self, album_id: int, target_ids: frozenset[int]
+    ) -> tuple[int, int]:
+        """Apply a staged set of picture IDs to ``album_id`` and return deltas."""
+        current = self._repository.list_album_picture_ids(album_id)
+        to_add = sorted(target_ids - current)
+        to_remove = sorted(current - target_ids)
+        added = (
+            self._repository.add_pictures_to_album(album_id, to_add) if to_add else 0
+        )
+        removed = (
+            self._repository.remove_pictures_from_album(album_id, to_remove)
+            if to_remove
+            else 0
+        )
+        return (added, removed)
+
+    def query_album_summary(
+        self,
+        album_id: int,
+        date_range: DateRange | None = None,
+    ) -> OrganizationSummary:
+        """Return an :class:`OrganizationSummary` scoped to ``album_id``."""
+        all_pics = self._repository.list_album_pictures(album_id)
+        earliest = min((p.taken_at.date() for p in all_pics), default=None)
+        latest = max((p.taken_at.date() for p in all_pics), default=None)
+        if date_range is not None:
+            filtered = tuple(
+                p
+                for p in all_pics
+                if (date_range.start is None or p.taken_at.date() >= date_range.start)
+                and (date_range.end is None or p.taken_at.date() <= date_range.end)
+            )
+        else:
+            filtered = all_pics
+        total_bytes = sum(p.file_size_bytes for p in filtered)
+        return OrganizationSummary(
+            source_dirs=(),
+            pictures=filtered,
+            total_bytes=total_bytes,
+            earliest_date=earliest,
+            latest_date=latest,
+            total_catalog_count=len(all_pics),
+        )
 
     def generate_albums_from_subfolders(
         self,

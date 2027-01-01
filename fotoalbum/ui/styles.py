@@ -1,4 +1,4 @@
-"""Accessible styling constants and font helpers for elderly-friendly UI."""
+"""Accessible styling constants, tab themes, and font helpers."""
 
 from __future__ import annotations
 
@@ -11,29 +11,59 @@ MAX_FONT_POINT_SIZE: int = 16
 RED_MARKER_COLOR: str = "#dc2626"
 
 PRIMARY_BUTTON_STYLE: str = (
-    "QPushButton { background-color: #2b6cb0; color: white; "
-    "border: 1px solid #2c5282; border-radius: 4px; padding: 8px 24px; "
+    "QPushButton { background-color: #1d5fa7; color: white; "
+    "border: 1px solid #1e40af; border-radius: 4px; padding: 8px 24px; "
     "min-width: 136px; font-weight: bold; }"
-    "QPushButton:hover { background-color: #3182ce; }"
-    "QPushButton:pressed { background-color: #2c5282; }"
+    "QPushButton:hover { background-color: #2563eb; }"
+    "QPushButton:pressed { background-color: #1e40af; }"
     "QPushButton:disabled { background-color: #a0aec0; border-color: #a0aec0; }"
+)
+
+ALBUM_PRIMARY_BUTTON_STYLE: str = (
+    "QPushButton { background-color: #b45309; color: white; "
+    "border: 1px solid #92400e; border-radius: 4px; padding: 8px 24px; "
+    "min-width: 136px; font-weight: bold; }"
+    "QPushButton:hover { background-color: #d97706; }"
+    "QPushButton:pressed { background-color: #92400e; }"
+    "QPushButton:disabled { background-color: #cbd5e1; border-color: #cbd5e1; }"
+)
+
+DANGER_BUTTON_STYLE: str = (
+    "QPushButton { background-color: #dc2626; color: white; "
+    "border: 1px solid #991b1b; border-radius: 4px; padding: 8px 20px; "
+    "min-width: 136px; font-weight: bold; }"
+    "QPushButton:hover { background-color: #b91c1c; }"
+    "QPushButton:pressed { background-color: #991b1b; }"
+    "QPushButton:disabled { background-color: #e2e8f0; color: #94a3b8; "
+    "border-color: #cbd5e1; }"
 )
 
 SECONDARY_BUTTON_STYLE: str = (
     "QPushButton { padding: 7px 20px; min-width: 112px; "
     "border: 1px solid #cbd5e0; border-radius: 4px; background-color: #ffffff; }"
     "QPushButton:hover { background-color: #edf2f7; }"
-    "QPushButton:checked { background-color: #2b6cb0; color: white; "
-    "border-color: #2c5282; font-weight: bold; }"
+    "QPushButton:checked { background-color: #dc2626; color: white; "
+    "border-color: #991b1b; }"
     "QPushButton:disabled { color: #a0aec0; background-color: #f7fafc; }"
 )
 
+TOGGLE_DELETE_BUTTON_STYLE: str = (
+    "QPushButton { background-color: #ffffff; color: #991b1b; "
+    "border: 2px solid #dc2626; border-radius: 4px; padding: 8px 22px; "
+    "min-width: 240px; font-weight: bold; }"
+    "QPushButton:hover { background-color: #fef2f2; }"
+    "QPushButton:checked { background-color: #dc2626; color: #ffffff; "
+    "border-color: #991b1b; }"
+    "QPushButton:disabled { color: #94a3b8; background-color: #f1f5f9; "
+    "border-color: #cbd5e1; }"
+)
+
 BACK_BUTTON_STYLE: str = (
-    "QPushButton { background-color: #2b6cb0; color: white; "
-    "border: 1px solid #2c5282; border-radius: 4px; padding: 8px 24px; "
+    "QPushButton { background-color: #1d5fa7; color: white; "
+    "border: 1px solid #1e40af; border-radius: 4px; padding: 8px 24px; "
     "min-width: 210px; font-weight: bold; }"
-    "QPushButton:hover { background-color: #3182ce; }"
-    "QPushButton:pressed { background-color: #2c5282; }"
+    "QPushButton:hover { background-color: #2563eb; }"
+    "QPushButton:pressed { background-color: #1e40af; }"
 )
 
 QUIT_BUTTON_STYLE: str = (
@@ -48,6 +78,47 @@ PANEL_STYLE: str = (
     "QFrame#panel { background-color: #f8fafc; border: 1px solid #e2e8f0; "
     "border-radius: 6px; }"
 )
+
+VIEWER_TAB_STYLE: str = "QWidget#viewerTab { background-color: #eef5fc; }"
+VIEWER_PANEL_STYLE: str = (
+    "QFrame#panel { background-color: #f7fbff; border: 1px solid #bfdbfe; "
+    "border-radius: 6px; }"
+)
+
+ALBUM_TAB_STYLE: str = (
+    "QWidget#albumTab { background-color: #fdf6eb; }"
+    "QDialog#albumDialog { background-color: #fdf6eb; }"
+)
+ALBUM_PANEL_STYLE: str = (
+    "QFrame#panel { background-color: #fffaf0; border: 1px solid #f3d9b1; "
+    "border-radius: 6px; }"
+)
+
+SETTINGS_TAB_STYLE: str = "QWidget#settingsTab { background-color: #f4f6f9; }"
+
+_TAB_THEMES: dict[int, tuple[str, str]] = {
+    0: ("#1d5fa7", "#eef5fc"),  # Viewer (Bildbetrachter): cool ocean blue
+    1: ("#b45309", "#fdf6eb"),  # Albums (Alben): warm amber / sand
+    2: ("#475569", "#f4f6f9"),  # Settings (Einstellungen): clean neutral slate
+}
+
+
+def tab_widget_stylesheet(active_index: int) -> str:
+    """Return a high-contrast QTabWidget stylesheet colored by active tab."""
+    accent, surface = _TAB_THEMES.get(active_index, _TAB_THEMES[0])
+    return (
+        f"QTabWidget::pane {{ border: 1px solid #cbd5e1; "
+        f"border-top: 3px solid {accent}; background-color: {surface}; "
+        "border-radius: 0px 6px 6px 6px; }"
+        "QTabBar::tab { background-color: #e2e8f0; color: #1e293b; "
+        "padding: 9px 22px; margin-right: 4px; border: 1px solid #cbd5e1; "
+        "border-bottom: none; border-top-left-radius: 6px; "
+        "border-top-right-radius: 6px; }"
+        "QTabBar::tab:hover { background-color: #f1f5f9; }"
+        f"QTabBar::tab:selected {{ background-color: {accent}; color: #ffffff; "
+        f"font-weight: bold; border-color: {accent}; }}"
+    )
+
 
 PROGRESS_BAR_STYLE: str = (
     "QProgressBar { border: 1px solid #cbd5e0; border-radius: 4px; "

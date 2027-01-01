@@ -6,6 +6,7 @@ import os
 import tempfile
 import threading
 import unittest
+from collections.abc import Sequence
 from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch
@@ -74,6 +75,9 @@ class _StubCatalog:
     def count_pictures(self) -> int:
         return 0
 
+    def delete_pictures(self, picture_ids: Sequence[int]) -> int:
+        return 0
+
 
 class _NullThumbnails:
     def get_cached_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
@@ -81,6 +85,9 @@ class _NullThumbnails:
 
     def get_or_create_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
         return None
+
+    def delete_thumbnails(self, pictures: Sequence[PictureItem]) -> int:
+        return 0
 
     def close(self) -> None:
         pass
@@ -109,9 +116,11 @@ class MainWindowTests(unittest.TestCase):
         window, _ = _make_window()
         self.assertEqual(window.windowTitle(), f"Fotoalbum {__version__}")
         self.assertEqual(window.about_button.text(), "Über")
-        self.assertEqual(window.tabs.tabText(0), "Bilder")
+        self.assertEqual(window.tabs.tabText(0), "Bildbetrachter")
         self.assertEqual(window.tabs.tabText(1), "Alben")
         self.assertEqual(window.tabs.tabText(2), "Einstellungen")
+        self.assertFalse(window.settings_tab.allow_deletion_checkbox.isChecked())
+        self.assertTrue(window.viewer_bar.delete_row_widget.isHidden())
         self.assertEqual(window.preview_panel.full_window_button.text(), "Vollbild")
         self.assertEqual(
             window.preview_panel.single_view.back_button.text(),
@@ -126,7 +135,7 @@ class MainWindowTests(unittest.TestCase):
             window.language_selector.findData("en")
         )
         self.assertEqual(window.about_button.text(), "About")
-        self.assertEqual(window.tabs.tabText(0), "Pictures")
+        self.assertEqual(window.tabs.tabText(0), "Viewer")
         self.assertEqual(window.tabs.tabText(1), "Albums")
         self.assertEqual(window.tabs.tabText(2), "Settings")
         self.assertEqual(window.preview_panel.full_window_button.text(), "Full window")
@@ -282,19 +291,22 @@ class MainWindowTests(unittest.TestCase):
             window.help_button.click()
         self.assertEqual(exec_mock.call_count, 1)
 
-        with patch("fotoalbum.ui.help_dialog.QMessageBox.exec") as about_exec:
+        with patch("fotoalbum.ui.help_dialog.AboutDialog.exec") as about_exec:
             window.about_button.click()
         self.assertEqual(about_exec.call_count, 1)
 
-        about_text = Translator("de").t(
-            "about.body",
-            version="2.1.1",
-            author="Thomas Engleder",
-            url="https://github.com/tengleder/Fotoalbum",
-        )
+        from fotoalbum.ui.gallery_delegate import MAX_TILE_WIDTH
+        from fotoalbum.ui.help_dialog import AboutDialog
+
+        self.assertGreaterEqual(MAX_TILE_WIDTH, 640)
+        about_dlg = AboutDialog(Translator("de"), parent=window)
+        self.assertGreaterEqual(about_dlg.width(), 680)
+        self.assertGreaterEqual(about_dlg.height(), 320)
+        about_text = about_dlg.body_label.text()
         self.assertIn("Thomas Engleder", about_text)
-        self.assertIn("PolyForm Noncommercial License 1.0.0", about_text)
+        self.assertIn("GNU General Public License v3.0", about_text)
         self.assertIn("https://github.com/tengleder/Fotoalbum", about_text)
+        about_dlg.close()
 
         from fotoalbum.ui.help_dialog import HtmlHelpDialog, show_help_dialog
 

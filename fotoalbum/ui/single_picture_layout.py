@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from .styles import BACK_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
+from .styles import BACK_BUTTON_STYLE, DANGER_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,6 +15,7 @@ class SingleViewerWidgets:
     """Typed widget handles owned by :class:`SinglePictureView`."""
 
     back_button: QPushButton
+    delete_button: QPushButton
     prev_button: QPushButton
     next_button: QPushButton
     info_label: QLabel
@@ -22,9 +23,12 @@ class SingleViewerWidgets:
 
 
 def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
-    """Build the Back/Info/Prev/Next bar and centered original-image canvas."""
+    """Build the Back/Info/Delete/Prev/Next bar and centered image canvas."""
     back_button = QPushButton()
     back_button.setStyleSheet(BACK_BUTTON_STYLE)
+    delete_button = QPushButton()
+    delete_button.setStyleSheet(DANGER_BUTTON_STYLE)
+    delete_button.setVisible(False)
     prev_button = QPushButton()
     prev_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     next_button = QPushButton()
@@ -42,6 +46,7 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
     top.setSpacing(10)
     top.addWidget(back_button)
     top.addWidget(info_label, stretch=1)
+    top.addWidget(delete_button)
     top.addWidget(prev_button)
     top.addWidget(next_button)
 
@@ -53,6 +58,7 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
 
     return SingleViewerWidgets(
         back_button=back_button,
+        delete_button=delete_button,
         prev_button=prev_button,
         next_button=next_button,
         info_label=info_label,

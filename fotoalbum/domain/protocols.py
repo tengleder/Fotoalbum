@@ -81,6 +81,10 @@ class PictureCatalog(Protocol):
         """Return the total number of indexed pictures ignoring filters."""
         ...
 
+    def delete_pictures(self, picture_ids: Sequence[int]) -> int:
+        """Delete indexed picture rows by ID (cascading album references)."""
+        ...
+
 
 class SettingsStore(Protocol):
     """Port for persisting lightweight user-interface preferences."""
@@ -107,6 +111,22 @@ class SettingsStore(Protocol):
 
     def save_active_album_id(self, album_id: int | None) -> None:
         """Persist or clear the active default album ID."""
+        ...
+
+    def load_allow_picture_deletion(self) -> bool:
+        """Return whether permanent picture deletion is enabled in the Viewer."""
+        ...
+
+    def save_allow_picture_deletion(self, allowed: bool) -> None:
+        """Persist whether permanent picture deletion is enabled in the Viewer."""
+        ...
+
+    def load_default_pictures_seeded(self) -> bool:
+        """Return whether the OS default Pictures folder was already seeded."""
+        ...
+
+    def save_default_pictures_seeded(self, seeded: bool) -> None:
+        """Record whether the OS default Pictures folder has been seeded."""
         ...
 
 
@@ -165,6 +185,10 @@ class ThumbnailProvider(Protocol):
 
     def get_or_create_thumbnail_bytes(self, picture: PictureItem) -> bytes | None:
         """Return cached JPEG thumbnail bytes, creating and storing if missing."""
+        ...
+
+    def delete_thumbnails(self, pictures: Sequence[PictureItem]) -> int:
+        """Delete cached thumbnail BLOBs for ``pictures`` and return count."""
         ...
 
     def close(self) -> None:

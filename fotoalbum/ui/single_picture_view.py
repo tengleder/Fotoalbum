@@ -23,6 +23,7 @@ class SinglePictureView(QWidget):
 
     back_requested = Signal()
     index_changed = Signal(int)
+    delete_requested = Signal(object)
 
     def __init__(
         self,
@@ -41,6 +42,7 @@ class SinglePictureView(QWidget):
 
         widgets = build_single_viewer_ui(self)
         self.back_button = widgets.back_button
+        self.delete_button = widgets.delete_button
         self.prev_button = widgets.prev_button
         self.next_button = widgets.next_button
         self.info_label = widgets.info_label
@@ -48,9 +50,23 @@ class SinglePictureView(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         self.back_button.clicked.connect(self.back_requested.emit)
+        self.delete_button.clicked.connect(self._on_delete_clicked)
         self.prev_button.clicked.connect(lambda: self.step(-1))
         self.next_button.clicked.connect(lambda: self.step(1))
         self.retranslate_ui(translator)
+
+    def set_delete_enabled(self, enabled: bool) -> None:
+        """Show or hide the permanent Delete button in single-picture mode."""
+        self.delete_button.setVisible(enabled)
+
+    def clear_cache(self) -> None:
+        """Discard cached full-resolution images (e.g., after deletion)."""
+        self._cache.clear()
+
+    def _on_delete_clicked(self) -> None:
+        picture = self.current_picture
+        if picture is not None:
+            self.delete_requested.emit(picture)
 
     @property
     def current_index(self) -> int:
@@ -154,6 +170,7 @@ class SinglePictureView(QWidget):
 
     def _update_controls(self) -> None:
         picture = self.current_picture
+        self.delete_button.setEnabled(picture is not None)
         self.prev_button.setEnabled(self._index > 0)
         self.next_button.setEnabled(0 <= self._index < len(self._pictures) - 1)
         if picture is None:
@@ -169,6 +186,7 @@ class SinglePictureView(QWidget):
         """Refresh buttons and caption metadata in the active language."""
         self._translator = translator
         self.back_button.setText(translator.t("button.back_to_overview"))
+        self.delete_button.setText(translator.t("button.delete_picture"))
         self.prev_button.setText(translator.t("button.prev_picture"))
         self.next_button.setText(translator.t("button.next_picture"))
         self._update_controls()
@@ -180,13 +198,19 @@ class SinglePictureView(QWidget):
             self._load_current_and_prefetch()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
-        """Support Left/Right photo navigation and Escape to return."""
+        """Support Left/Right navigation, Escape back, and opt-in Delete."""
         if event.key() == Qt.Key.Key_Escape:
             self.back_requested.emit()
         elif event.key() == Qt.Key.Key_Left:
             self.step(-1)
         elif event.key() == Qt.Key.Key_Right:
             self.step(1)
+        elif (
+            event.key() == Qt.Key.Key_Delete
+            and self.delete_button.isVisible()
+            and self.current_picture is not None
+        ):
+            self.delete_requested.emit(self.current_picture)
         else:
             super().keyPressEvent(event)
 

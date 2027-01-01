@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
@@ -183,3 +183,17 @@ class SqlitePictureCatalog:
         with self._connection() as conn:
             row = conn.execute("SELECT COUNT(*) FROM pictures").fetchone()
         return int(row[0]) if row is not None else 0
+
+    def delete_pictures(self, picture_ids: Sequence[int]) -> int:
+        """Delete picture rows by ID (cascading album_pictures references)."""
+        unique_ids = tuple(dict.fromkeys(picture_ids))
+        if not unique_ids:
+            return 0
+        deleted = 0
+        with self._connection() as conn:
+            for picture_id in unique_ids:
+                cursor = conn.execute(
+                    "DELETE FROM pictures WHERE id = ?", (picture_id,)
+                )
+                deleted += cursor.rowcount
+        return deleted

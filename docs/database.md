@@ -223,6 +223,12 @@ preserves album links:
 5. Deletes rows whose `path` is no longer present on disk; `ON DELETE CASCADE`
    automatically removes any orphaned rows from `album_pictures`.
 
+When the user explicitly opts into permanent deletion in Settings and confirms
+the no-undo warning in the Viewer, `PictureLibraryService.delete_pictures()`
+unlinks files from disk first, skips any file failing with `OSError`, calls
+`SqlitePictureCatalog.delete_pictures()` (cascading out of `album_pictures`),
+and purges cached BLOBs via `SqliteThumbnailCache.delete_thumbnails()`.
+
 ### Table: `albums`
 
 Stores user-defined reference-only albums.
@@ -277,7 +283,9 @@ Currently stored keys (`fotoalbum/infrastructure/sqlite_settings.py`):
 | --- | --- | --- |
 | `font_size` | Integer string (`"10"`–`"16"`) | Accessible UI font size in points |
 | `language` | `"de"` or `"en"` | Active GUI language code |
-| `active_album_id` | Integer album ID string | Default album for one-click assignment; row is deleted when cleared (`None`) |
+| `active_album_id` | Integer album ID string | Legacy key retained for compatibility; cleared to `NULL` when deleted |
+| `allow_picture_deletion` | `"0"` (default) or `"1"` | Opt-in flag permitting permanent file/catalog/album deletion from the Viewer tab |
+| `default_pictures_seeded` | `"0"` or `"1"` | One-time marker ensuring the Windows default Pictures folder is added automatically once without re-adding it after manual removal |
 
 ---
 
@@ -309,7 +317,7 @@ automatically.
 
 ### BLOB encoding pipeline
 
-Default configuration: `max_width=320`, `max_height=240`, `jpeg_quality=80`,
+Default configuration: `max_width=480`, `max_height=360`, `jpeg_quality=80`,
 `optimize=False`.
 
 1. Open source image with Pillow and read EXIF orientation tag (`0x0112`).

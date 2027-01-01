@@ -1,104 +1,127 @@
 # Hilfe zu Fotoalbum
 
-Willkommen bei **Fotoalbum**. Dieses Programm hilft Ihnen dabei, alle Ihre
-Fotos in Ruhe anzuschauen und nach Datum zu durchsuchen.
+Willkommen bei **Fotoalbum**! Dieses Programm hilft Ihnen dabei, alle Ihre
+Fotos in Ruhe anzuschauen, schnell nach dem Datum zu suchen und schöne
+Fotoalben zusammenzustellen – ganz ohne Computer-Fachwissen.
 
-Keine Sorge: **Ihre Originalbilder werden nur gelesen.** Es wird **nichts
-verändert, verschoben oder gelöscht**.
+Damit Sie sich sofort zurechtfinden, hat jeder der drei Bereiche oben eine
+eigene Farbe:
 
-## Reiter „Bilder“ – Übersicht
+- **Blau – „Bildbetrachter“:** Hier schauen Sie Ihre Fotos und Alben in Ruhe an.
+- **Gelb/Orange – „Alben“:** Hier legen Sie neue Fotoalben an und stellen die
+  Bilder dafür zusammen.
+- **Grau – „Einstellungen“:** Hier legen Sie einmalig fest, wo Ihre Fotos
+  liegen, wie groß die Schrift sein soll und welche Sprache Sie möchten.
 
-![Hauptfenster von Fotoalbum – Reiter Bilder](images/gui-main-de.png)
+Keine Sorge: **Standardmäßig werden Ihre Fotos nur gelesen.** Es wird nichts
+verändert, verschoben oder gelöscht.
 
-Die **neuesten Bilder stehen immer ganz oben**.
+## 1. Reiter „Bildbetrachter“ (blau) – Fotos & Alben ansehen
 
-### Bildgröße anpassen
+![Hauptfenster von Fotoalbum – Reiter Bildbetrachter](images/gui-main-de.png)
 
-Mit **Kleiner**, **Größer** oder dem Schieberegler wählen Sie die Größe der
-Kärtchen. Jedes Foto passt vollständig in sein 4:3-Rechteck.
+Die **neuesten Fotos stehen immer ganz oben**.
 
-### Rote Linie und Jahres-/Monatsleiste
+- **Alle Bilder oder ein Album ansehen:** Oben im blauen Balken können Sie
+  entweder **Alle Bilder** oder ein einzelnes Album auswählen. Mit dem Knopf
+  **Alle Bilder anzeigen** kommen Sie jederzeit mit einem einzigen Klick wieder
+  zurück zu allen Fotos.
+- **Bilder größer oder kleiner machen:** Mit **Kleiner**, **Größer** oder dem
+  Schieberegler passen Sie die Größe ganz nach Wunsch an – bis hin zu sehr
+  großen Vorschaubildern. Jedes Bild passt vollständig in sein Kärtchen, ohne
+  dass Köpfe oder Ränder abgeschnitten werden.
+- **Schnell in die Vergangenheit springen (rote Linie):** Rechts neben den
+  Bildern sehen Sie alle Jahre und Monate. Die **dicke rote Linie** zeigt mit
+  dem Datum genau an, wo Sie gerade sind. Klicken Sie einfach auf ein anderes
+  Jahr oder ziehen Sie den roten Balken nach oben oder unten.
+- **Bestimmten Zeitraum heraussuchen:** Setzen Sie den Haken bei
+  **Zeitraum eingrenzen**, wählen Sie bei **Von:** den Beginn und bei **Bis:**
+  das Ende. Rechts sehen Sie sofort, wie viele Bilder gefunden wurden. Mit
+  **Alle zeigen** sehen Sie wieder den gesamten Zeitraum.
 
-Rechts neben den Bildern zeigt die Leiste alle Jahre und Monate.
-
-- Die **dicke rote Linie** zeigt mit dem Datum genau an, wo Sie gerade sind.
-- Klicken oder ziehen Sie dort, um schnell zu einem anderen Jahr oder Monat zu
-  springen.
-
-### Zeitraum eingrenzen
-
-- Setzen Sie den Haken bei **Zeitraum eingrenzen**.
-- Wählen Sie **Von:** (Startdatum) und **Bis:** (Enddatum).
-- Rechts daneben sehen Sie sofort, **wie viele Bilder ausgewählt sind**.
-- Mit **Alle zeigen** sehen Sie wieder alle Bilder.
-
-## Originalbild groß ansehen und zurück zur Übersicht
+## 2. Ein Foto ganz groß ansehen
 
 ![Einzelansicht mit Originalbild und Zurück-Knopf](images/gui-viewer-de.png)
 
-- Klicken Sie ein Bild an (oder auf **Vollbild**), um das **scharfe
-  Originalbild** groß zu sehen.
-- Mit **← Vorheriges** und **Nächstes →** blättern Sie bequem weiter (auch mit
-  den Pfeiltasten auf der Tastatur).
-- Mit dem blauen Knopf **← Zurück zur Übersicht** (oder der Taste **Esc**)
-  kehren Sie sofort zur Übersicht zurück.
+- Klicken Sie im **Bildbetrachter** einfach einmal auf ein Bild (oder auf den
+  Knopf **Vollbild**). Das Foto öffnet sich sofort groß und scharf.
+- Mit **← Vorheriges** und **Nächstes →** (oder den Pfeiltasten rechts/links
+  auf Ihrer Tastatur) blättern Sie bequem weiter.
+- Mit dem großen blauen Knopf **← Zurück zur Übersicht** (oder der Taste
+  **Esc** ganz oben links auf der Tastatur) kehren Sie sofort zurück.
 
-## Reiter „Alben“ – Eigene Fotoalben
+## 3. Reiter „Alben“ (gelb/orange) – Eigene Fotoalben erstellen
 
 ![Reiter Alben mit ausgewähltem Fotoalbum](images/gui-albums-de.png)
 
-Alben speichern **nur Verweise** auf Ihre Fotos – Ihre Originalbilder werden
-weder kopiert noch verändert.
+Stellen Sie sich ein Fotoalbum wie ein **Lesezeichen** vor: Kein Foto wird
+doppelt gespeichert, kopiert oder verändert. Ein Bild kann problemlos in
+mehreren Alben gleichzeitig vorkommen.
 
-- **Neues Album anlegen:** Klicken Sie auf **+ Neues Album...** und geben Sie
-  einen Namen ein. Das neue Album wird sofort als **Standard-Album**
-  ausgewählt.
-- **Bilder durch Anklicken hinzufügen:** Solange oben im Reiter „Bilder“ ein
-  aktives Album gewählt ist, fügt jeder Klick auf ein Bild es mit einem
-  **grünen Haken** zum Album hinzu (ein weiterer Klick entfernt es wieder).
-  Mit **Vollbild** öffnen Sie weiterhin das scharfe Originalbild.
-- **Alben aus Unterordnern:** Klicken Sie links auf **Alben aus
-  Unterordnern**, um für jeden Unterordner automatisch ein Album mit dem
-  jeweiligen Ordnernamen anzulegen.
-- **Verwalten:** Rechts öffnen Sie mit **+ Bilder hinzufügen...** ein großes
-  Auswahlfenster mit derselben Bedienung (Zeitraum, Zeitleiste, Vollbild) wie im
-  Reiter „Bilder“. Zum Entfernen klicken Sie Bilder an (**rotes Kreuz**) und
-  bestätigen mit **Aus Album entfernen** oder der Taste **Entf**. Mit
-  **Rückgängig** machen Sie das letzte Entfernen sofort rückgängig. Links
-  können Sie ein Album **Als Standard setzen**, **Umbenennen...** oder
-  **Album löschen** (Ihre Originalfotos bleiben immer erhalten).
+- **Neues Album anlegen:** Klicken Sie links auf **+ Neues Album...** und tippen
+  Sie einen Namen ein (zum Beispiel *„Sommerurlaub“* oder *„Enkelkinder“*).
+- **Alben automatisch aus Ordnern erstellen:** Wenn Ihre Fotos bereits in
+  Unterordnern sortiert sind, klicken Sie links auf **Alben aus Unterordnern**.
+  Fotoalbum legt dann für jeden Unterordner automatisch ein Album mit genau
+  diesem Namen an.
+- **Bilder hinzufügen oder ändern:** Klicken Sie rechts auf
+  **+ Bilder hinzufügen...**. Es öffnet sich ein großes Fenster, das genauso
+  funktioniert wie der Bildbetrachter:
+  - Ein Klick auf ein Bild versieht es mit einem **grünen Haken** (wird in das
+    Album aufgenommen). Ein zweiter Klick entfernt den Haken wieder.
+  - **Unten links – Abbrechen:** Verwirft alle Änderungen, das Album bleibt so,
+    wie es vorher war.
+  - **Unten rechts – Übernehmen:** Speichert Ihre Auswahl erst jetzt in das
+    Album.
+- **Bilder wieder aus dem Album entfernen:** Klicken Sie ein oder mehrere
+  Bilder im Album an (**rotes Kreuz**). Bestätigen Sie mit **Aus Album
+  entfernen** (oder der Taste **Entf / Entfernen**). Falls Sie sich verklickt
+  haben, bringt der Knopf **Rückgängig** die gerade entfernten Bilder sofort
+  zurück ins Album.
+- **Album umbenennen oder löschen:** Links können Sie ein Album
+  **Umbenennen...** oder mit **Album löschen** entfernen. **Ihre echten Fotos
+  auf der Festplatte bleiben dabei immer erhalten.**
 
-## Reiter „Einstellungen“
+## 4. Reiter „Einstellungen“ (grau) – Ordner, Schrift & Sicherheit
 
 ![Hauptfenster von Fotoalbum – Reiter Einstellungen](images/gui-settings-de.png)
 
-Hier stellen Sie alles einmal in Ruhe ein:
+- **Bilder-Ordner:** Beim ersten Start trägt Fotoalbum Ihren normalen
+  Windows-Ordner **Bilder** automatisch ein. Falls Sie ihn später wieder
+  hinzufügen möchten, klicken Sie einfach auf **Windows-Ordner „Bilder“**. Über
+  **Ordner hinzufügen...** wählen Sie weitere Ordner (z. B. eine externe
+  Festplatte). Klicken Sie anschließend auf **Bilder laden**.
+- **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
+  digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell
+  lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt.
+- **Anzeige und Sprache:** Stellen Sie hier **Deutsch** oder **English** ein
+  und wählen Sie eine für Ihre Augen angenehme Schriftgröße (große Schrift bis
+  **16**).
+- **Bilder löschen (Sicherheit):** Diese Einstellung ist **absichtlich
+  ausgeschaltet**. Erst wenn Sie hier bewusst einen Haken setzen, erscheinen im
+  blauen **Bildbetrachter** rote Lösch-Knöpfe:
+  1. Klicken Sie auf **Bilder zum Löschen markieren**.
+  2. Markieren Sie ein oder mehrere Bilder mit einem **roten Kreuz**.
+  3. Falls Sie doch nichts löschen möchten, klicken Sie einfach auf
+     **Abbrechen** – alle roten Kreuze verschwinden sofort und nichts wird
+     gelöscht.
+  4. Erst wenn Sie auf **Ausgewählte löschen** klicken *und* die
+     Sicherheitsabfrage ausdrücklich mit **Ja** bestätigen, werden die Fotos
+     dauerhaft von der Festplatte und aus allen Alben entfernt.
 
-- **Bilder-Ordner:** Oben sehen Sie alle Ordner, in denen Ihre Fotos liegen.
-  Mit **Ordner hinzufügen...** nehmen Sie einen neuen Ordner auf. Wenn Sie
-  einen Eintrag anklicken, können Sie ihn mit **Ordner entfernen** wieder aus
-  der Liste nehmen. Klicken Sie danach auf **Bilder laden**.
-- **Speicherort der Datenbank:** Hier legt Fotoalbum seinen Bild-Index und die
-  kleinen Vorschaubilder ab. Ihre Originalfotos bleiben davon völlig unberührt.
-  Mit **Ordner wählen...** können Sie einen anderen Speicherort festlegen; mit
-  **Standard** kehren Sie jederzeit zum ursprünglichen Ordner zurück.
-- **Anzeige und Sprache:** Wechseln Sie jederzeit zwischen **Deutsch** und
-  **English** und stellen Sie mit dem Regler oder den Pfeilen eine angenehme
-  Schriftgröße von **10 bis 16 pt** ein. Das Programm merkt sich Ihre Auswahl.
+## 5. Keine Angst – häufige Fragen
 
-## Hinweis bei geänderten Ordnern oder Bildern
-
-Wenn Sie Ordner hinzufügen, entfernen oder Dateien auf der Festplatte ändern,
-erkennt Fotoalbum dies beim Start oder nach einem Datenbankwechsel automatisch
-und fragt Sie, ob die Datenbank aktualisiert werden soll. Wenn Sie ablehnen,
-erscheint ein deutlicher Warnhinweis, dass manche Originalbilder möglicherweise
-nicht mehr verfügbar sind. Über **Jetzt aktualisieren** können Sie das
-Aktualisieren jederzeit nachholen.
-
-## Hilfe, Über und Beenden
-
-- Unten am Fensterrand zeigt die **Statuszeile** jederzeit verständlich an, was
-  gerade passiert (z. B. wie viele Bilder geladen sind).
-- Oben rechts öffnen Sie mit **Über** Versionsnummer, Lizenz und Autor und mit
-  **Hilfe** diese Anleitung direkt im Programm.
-- Mit **Beenden** schließen Sie das Programm sofort und sicher.
+- **„Ich habe mich verklickt – ist ein Foto jetzt weg?“**
+  Nein! Solange das Löschen in den Einstellungen ausgeschaltet ist, kann
+  Fotoalbum kein einziges Foto löschen. Und selbst wenn es eingeschaltet ist,
+  fragt das Programm immer noch einmal ausdrücklich nach (die sichere Antwort
+  **Nein** ist vorausgewählt).
+- **„Wenn ich ein Album lösche, sind dann meine Fotos weg?“**
+  Nein! Es wird nur die Liste der Lesezeichen gelöscht. Alle Originalfotos
+  bleiben unberührt an ihrem Platz.
+- **„Woran sehe ich, was das Programm gerade macht?“**
+  Ganz unten am Fensterrand steht in der **Statuszeile** jederzeit in klarem
+  Deutsch, was gerade passiert.
+- **„Wo finde ich diese Hilfe, Informationen und Beenden?“**
+  Oben rechts finden Sie **Über** (Version, Autor und Lizenz), **Hilfe** (diese
+  Anleitung direkt im Programm) und **Beenden** (schließt das Programm sicher).

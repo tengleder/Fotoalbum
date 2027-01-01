@@ -179,3 +179,11 @@ class SubfolderAlbumResult:
     albums_updated: int = 0
     pictures_linked: int = 0
     subfolder_count: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class DeletePicturesResult:
+    """Outcome returned after permanently deleting picture files and DB rows."""
+
+    deleted_count: int = 0
+    failed_paths: tuple[Path, ...] = ()

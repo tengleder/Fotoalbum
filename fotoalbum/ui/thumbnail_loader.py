@@ -194,6 +194,11 @@ class AsyncThumbnailLoader(QObject):
         """Wait for active thumbnail worker loops to exit."""
         return self._pool.waitForDone(timeout_ms)
 
+    def evict_pictures(self, pictures: Sequence[PictureItem]) -> None:
+        """Remove cached thumbnail BLOBs for permanently deleted pictures."""
+        if pictures:
+            self._provider.delete_thumbnails(pictures)
+
     def replace_provider(
         self, provider: ThumbnailProvider, timeout_ms: int = 5000
     ) -> None:

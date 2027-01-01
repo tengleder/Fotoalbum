@@ -33,13 +33,13 @@ prompts the user to update the database. If rejected, a modal warning and
 persistent `ReferenceWarningBanner` clearly state that original images may not
 be available.
 
-### 2. Why a packed SQLite WAL BLOB thumbnail cache (`320×240` JPEG)?
+### 2. Why a packed SQLite WAL BLOB thumbnail cache (`480×360` JPEG)?
 
 Decoding 45,000 full 4–5 MB JPEGs (~200 GB raw pixels) on every launch would be
 slow and exhaust RAM — and storing 45,000 tiny loose `.jpg` files on NTFS adds
 heavy Windows open/close overhead. Instead:
 
-- `SqliteThumbnailCache` packs all 4:3-bounded JPEG previews (max `320×240`,
+- `SqliteThumbnailCache` packs all 4:3-bounded JPEG previews (max `480×360`,
   quality `80`, **shrink-before-rotate** `BILINEAR` + EXIF orientation
   transpose) into a **single SQLite WAL database** (`data/thumbnails.sqlite3`,
   keyed by SHA-1 of `path|mtime_ns|size|WxH`).
@@ -102,12 +102,18 @@ Step 2 builds reference-only albums directly on the existing `albums` and
   toggles membership, and implements **Albums from subfolders** via
   `extract_subfolder_album_name()` (using `os.path.commonpath` and normalized
   keys so direct children of configured root folders are skipped).
-- `ActiveAlbumBar`, `AlbumViewerTab`, `AlbumAddPicturesDialog`, and
-  `AlbumCoordinator` connect one-click green `✓` badge toggling in the
-  **Pictures** tab (`IN_ALBUM_ROLE`) with full album viewing, renaming,
-  deletion, batch subfolder generation, red-cross (`✕`) batch removal
-  (`Del`/`Entf`) with single-step **Undo**, and an 80%-size
-  `AlbumAddPicturesDialog` reusing `DateFilterBar` and `PicturePreviewPanel`.
+- `ViewerSourceBar`, `ViewerDeletionController`, `AlbumViewerTab`,
+  `AlbumAddPicturesDialog`, and `AlbumCoordinator` separate pure viewing from
+  album editing with distinct color-coded tabs (cool ocean blue for
+  **Bildbetrachter / Viewer**, warm amber for **Alben / Albums**, and neutral
+  slate for **Einstellungen / Settings**).
+  - **Viewer** displays either **All pictures** or any selected album with
+    click-to-open original viewing and optional opt-in red-cross deletion
+    (off by default in Settings, explicit no-undo confirmation).
+  - **Albums** is the dedicated workspace for creating, renaming, deleting,
+    subfolder-generating, red-cross batch removal (`Del`/`Entf`) with Undo, and
+    the 80%-size `AlbumAddPicturesDialog` with staged **Cancel / Apply**
+    (`Abbrechen` / `Übernehmen`).
 
 ## Bilingual GUI rendering
 

@@ -29,6 +29,7 @@ class StorageSwitchOutcome:
     status_params: dict[str, object] = field(default_factory=dict)
     error_key: str | None = None
     new_dir: Path | None = None
+    allow_deletion: bool = False
 
 
 def apply_storage_backend(
@@ -58,7 +59,7 @@ def apply_storage_backend(
     folder_panel.set_folders(controller.load_initial_folders())
     database_panel.set_data_dir(backend.data_dir)
     if album_coordinator is not None:
-        album_coordinator.replace_backend(backend.albums, backend.settings_store)
+        album_coordinator.replace_backend(backend.albums)
 
     if summary.picture_count > 0:
         return (
@@ -118,4 +119,34 @@ def switch_storage_folder(
         status_key=status_key,
         status_params=status_params,
         new_dir=backend.data_dir,
+        allow_deletion=backend.settings_store.load_allow_picture_deletion(),
     )
+
+
+def apply_storage_switch_to_window(
+    window: object,
+    outcome: StorageSwitchOutcome | None,
+) -> None:
+    """Apply a :class:`StorageSwitchOutcome` to :class:`MainWindow` state."""
+    from typing import Any
+
+    if outcome is None:
+        return
+    win: Any = window
+    if outcome.error_key is not None:
+        win._show_error(outcome.error_key)
+        return
+    win._data_dir = outcome.new_dir or win._data_dir
+    if outcome.backend is None:
+        return
+    win._ref_checker.cancel_pending()
+    win._ref_checker.reset_dismissed()
+    win.warning_banner.setVisible(False)
+    win._settings_store = outcome.backend.settings_store
+    win._deletion.set_settings_store(outcome.backend.settings_store)
+    win.settings_tab.set_allow_deletion(outcome.allow_deletion)
+    win._deletion.set_allowed(outcome.allow_deletion)
+    if outcome.status_key is not None:
+        win._set_status(outcome.status_key, outcome.status_params)
+    if outcome.summary is not None and outcome.summary.picture_count > 0:
+        win.check_references_async()

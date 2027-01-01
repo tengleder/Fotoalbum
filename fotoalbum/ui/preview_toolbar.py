@@ -9,7 +9,7 @@ from .gallery_delegate import DEFAULT_TILE_WIDTH, MAX_TILE_WIDTH, MIN_TILE_WIDTH
 from .i18n import Translator
 from .styles import SECONDARY_BUTTON_STYLE
 
-_SIZE_STEP = 20
+_SIZE_STEP = 40
 
 
 class PreviewToolbar(QWidget):

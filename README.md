@@ -7,26 +7,30 @@ modules (`<= 300` lines), SQLite WAL indexing, packed BLOB thumbnails, an 80%
 CPU background-worker budget, bilingual Android-style JSON localization, and
 offline user help designed for elderly users with no IT knowledge.
 
-Original photo folders are strictly **read-only** — Fotoalbum never edits,
-copies, renames, moves, or deletes your image files.
+Original photo folders are strictly **read-only by default** — Fotoalbum
+never edits, copies, renames, moves, or deletes your image files unless you
+explicitly opt into deletion in **Settings**.
 
 ## Screenshots
 
-| Pictures overview (German) | Albums tab (German) |
+| Viewer (`Bildbetrachter`, blue) | Albums (`Alben`, warm amber) |
 | --- | --- |
-| ![Fotoalbum Pictures overview in German](docs/images/gui-main-de.png) | ![Fotoalbum Albums tab in German](docs/images/gui-albums-de.png) |
+| ![Fotoalbum Viewer tab in German](docs/images/gui-main-de.png) | ![Fotoalbum Albums tab in German](docs/images/gui-albums-de.png) |
 
-| Pictures overview with active date filter (English) |
+| Viewer with active date filter (English) |
 | --- |
 | ![Fotoalbum main window in English](docs/images/gui-main-en.png) |
 
 ## Features
 
-### Browsing & Viewing (`Pictures` / `Bilder` tab)
+### Pure Viewing (`Viewer` / `Bildbetrachter` tab — blue)
 
-- Sizable **4:3 preview grid** (`QListView` + `QAbstractListModel` +
-  `QStyledItemDelegate`) displaying filename and capture date underneath each
-  image, sorted **latest-first** (`taken_at DESC`).
+- Switch smoothly between **All pictures** (`Alle Bilder`) and any existing
+  album, with a one-click **`Show all pictures`** (`Alle Bilder anzeigen`)
+  reset button.
+- Sizable **4:3 preview grid** (up to **640 px** wide tiles, step `40 px`,
+  backed by `480×360` SQLite preview BLOBs) displaying filename and capture
+  date underneath each image, sorted **latest-first** (`taken_at DESC`).
 - Sharp, HiDPI **original-picture viewer** (`SinglePictureView`) with async
   decoding, adjacent-photo prefetching, **`← Back to overview`** button,
   **`← Previous` / `Next →`** navigation, and **`Left` / `Right` / `Esc`**
@@ -34,41 +38,50 @@ copies, renames, moves, or deletes your image files.
 - Interactive vertical **Year & Month timeline rail** starting with the newest
   images and highlighting the current position with a **thick red horizontal
   line and date label**.
-- Inclusive **start/end date filter** querying SQLite directly and displaying
-  the **selected picture count** (`Selected: X of Y pictures`).
+- Inclusive **start/end date filter** querying SQLite directly (or scoped to
+  the viewed album) and displaying the **selected picture count**
+  (`Selected: X of Y pictures`).
+- **Optional permanent picture deletion** (disabled by default in Settings):
+  reveals a dedicated deletion row with red-cross multi-select, **`Delete
+  selected`**, **`Cancel`** (`Abbrechen`) to clear marks immediately, single-view
+  delete button + **`Del`** shortcut, and an explicit **no-undo** confirmation
+  dialog (`default=No`) that removes files from disk, catalog rows, album links,
+  and cached thumbnails.
 
-### Reference-Only Albums (`Albums` / `Alben` tab)
+### Dedicated Album Editor (`Albums` / `Alben` tab — warm amber)
 
 - Create named albums storing **references only** (zero file duplication or
   modifications to original photos).
-- Highlighted **Active Album** bar (`● AKTIV` / `● ACTIVE`) on the **Pictures**
-  tab — click pictures to toggle album membership with bold **green `✓` badges**
-  and 5 px frames.
 - One-click **Albums from subfolders** (`Alben aus Unterordnern`) generation
   based on each picture's immediate subfolder name.
 - **80%-size Add pictures dialog** reusing the exact same date filter,
-  timeline, and preview navigation as the **Pictures** tab.
+  timeline, and preview navigation as the **Viewer**, with staged **`Cancel`**
+  (left, discards edits) and **`Apply`** (right, commits diff) buttons.
 - **Batch removal** with bold **red cross (`✕`) and red 5 px frame** markers,
   **`Del` / `Entf`** keyboard shortcut, and single-step **Undo**
   (`Rückgängig`).
 - Rename and cascade-safe delete (removes album references only, never image
   files).
 
-### Settings, Safety & Accessibility (`Settings` / `Einstellungen` tab)
+### Settings, Safety & Accessibility (`Settings` / `Einstellungen` tab — slate)
 
-- Multi-folder selection (**Add folder...**, **Remove folder**, subfolder
-  toggle) with live scan and indexing progress bars.
+- Multi-folder selection (**Add folder...**, one-click **Windows Pictures
+  folder**, **Remove folder**, subfolder toggle) with automatic one-time
+  seeding of the OS default Pictures folder (`FOLDERID_Pictures` on Windows)
+  and live scan/indexing progress bars.
 - Configurable **Database folder** persisted in `data/database_location.json`
   with **live backend switching** and reset-to-default button.
 - Automatic background **reference drift check** comparing folders and files
   against the catalog; prompts to update and displays a clear warning dialog
   and persistent amber banner if rejected.
-- Live **German (`de`, default)** / **English (`en`)** language switching and
-  accessible **font size (10–16 pt)** persisted across restarts.
+- Live **German (`de`, default)** / **English (`en`)** language switching,
+  accessible **font size (10–16 pt)**, and the opt-in **Allow deleting
+  pictures in Viewer** safety checkbox persisted across restarts.
 - Readable bottom **status line and progress bar**, version number in the
-  window title (`Fotoalbum 2.1.2`), top-right **About**, **Help**, and **Quit**
-  buttons, embedded offline HTML help viewer (`QWebEngineView` with
-  `QTextBrowser` offscreen fallback), and fast cooperative exit.
+  window title (`Fotoalbum 2.2.0`), top-right **About**, **Help**, and **Quit**
+  buttons, spacious `AboutDialog` with clickable license and GitHub links,
+  embedded offline HTML help viewer (`QWebEngineView` with `QTextBrowser`
+  offscreen fallback), and fast cooperative exit.
 
 ### Performance & Architecture
 
@@ -157,9 +170,7 @@ images — real photo archives are never modified.
 
 ## License & Author
 
-Released under the [PolyForm Noncommercial License 1.0.0](LICENSE)
-(`PolyForm-Noncommercial-1.0.0`) — free for personal, family, educational, and
-other noncommercial uses; commercial use or selling requires a separate license
-from the author.
+Released under the [GNU General Public License v3.0](LICENSE)
+(`GPL-3.0-or-later`) — free, open-source software with strong copyleft.
 
-Required Notice: Copyright 2026 Thomas Engleder (https://github.com/tengleder/Fotoalbum)
+Copyright © 2026 Thomas Engleder (<https://github.com/tengleder/Fotoalbum>)

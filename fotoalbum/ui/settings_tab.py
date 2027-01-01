@@ -1,4 +1,4 @@
-"""Settings tab hosting folder management, database path, and display controls."""
+"""Settings tab hosting folder management, DB path, display, and deletion."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFormLayout,
     QFrame,
@@ -30,6 +31,7 @@ from .styles import (
     MAX_FONT_POINT_SIZE,
     MIN_FONT_POINT_SIZE,
     PANEL_STYLE,
+    SETTINGS_TAB_STYLE,
     clamp_font_size,
 )
 
@@ -37,11 +39,12 @@ _MAX_CONTENT_WIDTH = 960
 
 
 class SettingsTab(QWidget):
-    """Group folders, database location, language, and font scaling (10–16 pt)."""
+    """Group folders, database path, language, font scaling, and delete flag."""
 
     language_changed = Signal(str)
     font_size_changed = Signal(int)
     data_dir_changed = Signal(object)
+    allow_deletion_changed = Signal(bool)
 
     def __init__(
         self,
@@ -51,11 +54,15 @@ class SettingsTab(QWidget):
         initial_font_size: int = DEFAULT_FONT_POINT_SIZE,
         initial_data_dir: Path = DEFAULT_DATA_DIR,
         default_data_dir: Path = DEFAULT_DATA_DIR,
+        initial_allow_deletion: bool = False,
         dialog_pause_callback: Callable[[bool], None] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         """Initialize the Settings tab cards inside a bounded scroll area."""
         super().__init__(parent)
+        self.setObjectName("settingsTab")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet(SETTINGS_TAB_STYLE)
         self.folder_panel: FolderSelectionPanel = FolderSelectionPanel(
             translator,
             initial_folders=initial_folders,
@@ -100,6 +107,20 @@ class SettingsTab(QWidget):
         self.font_size_hint_label.setWordWrap(True)
         self.font_size_hint_label.setStyleSheet("color: #4a5568;")
 
+        self.deletion_frame: QFrame = QFrame()
+        self.deletion_frame.setObjectName("panel")
+        self.deletion_frame.setStyleSheet(PANEL_STYLE)
+        self.deletion_frame.setSizePolicy(
+            QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum
+        )
+        self.deletion_title_label: QLabel = QLabel()
+        self.deletion_title_label.setStyleSheet("font-weight: bold;")
+        self.allow_deletion_checkbox: QCheckBox = QCheckBox()
+        self.allow_deletion_checkbox.setChecked(initial_allow_deletion)
+        self.allow_deletion_hint_label: QLabel = QLabel()
+        self.allow_deletion_hint_label.setWordWrap(True)
+        self.allow_deletion_hint_label.setStyleSheet("color: #9b2c2c;")
+
         self._build_layout()
         self._connect_signals()
         self.retranslate_ui(translator)
@@ -124,6 +145,13 @@ class SettingsTab(QWidget):
         display_layout.addLayout(form)
         display_layout.addWidget(self.font_size_hint_label)
 
+        deletion_layout = QVBoxLayout(self.deletion_frame)
+        deletion_layout.setContentsMargins(16, 14, 16, 14)
+        deletion_layout.setSpacing(8)
+        deletion_layout.addWidget(self.deletion_title_label)
+        deletion_layout.addWidget(self.allow_deletion_checkbox)
+        deletion_layout.addWidget(self.allow_deletion_hint_label)
+
         content = QWidget()
         content.setMaximumWidth(_MAX_CONTENT_WIDTH)
         content_layout = QVBoxLayout(content)
@@ -132,6 +160,7 @@ class SettingsTab(QWidget):
         content_layout.addWidget(self.folder_panel)
         content_layout.addWidget(self.database_panel)
         content_layout.addWidget(self.display_frame)
+        content_layout.addWidget(self.deletion_frame)
         content_layout.addStretch()
 
         wrapper = QWidget()
@@ -154,6 +183,13 @@ class SettingsTab(QWidget):
         self.language_selector.currentIndexChanged.connect(self._on_language_changed)
         self.font_size_slider.valueChanged.connect(self._on_font_slider_changed)
         self.font_size_spinbox.valueChanged.connect(self._on_font_spinbox_changed)
+        self.allow_deletion_checkbox.toggled.connect(self.allow_deletion_changed.emit)
+
+    def set_allow_deletion(self, allowed: bool) -> None:
+        """Sync the deletion checkbox from persisted settings without signals."""
+        self.allow_deletion_checkbox.blockSignals(True)
+        self.allow_deletion_checkbox.setChecked(allowed)
+        self.allow_deletion_checkbox.blockSignals(False)
 
     def _on_language_changed(self) -> None:
         code = self.language_selector.currentData()
@@ -183,3 +219,10 @@ class SettingsTab(QWidget):
         self.language_label.setText(translator.t("label.language"))
         self.font_size_label.setText(translator.t("label.font_size"))
         self.font_size_hint_label.setText(translator.t("label.font_size_hint"))
+        self.deletion_title_label.setText(translator.t("label.deletion_section"))
+        self.allow_deletion_checkbox.setText(
+            translator.t("checkbox.allow_picture_deletion")
+        )
+        self.allow_deletion_hint_label.setText(
+            translator.t("label.allow_picture_deletion_hint")
+        )

@@ -82,6 +82,10 @@ class ThumbnailCacheTests(unittest.TestCase):
                     self.assertEqual(img.size, (120, 240))
                 with Image.open(io.BytesIO(rot_bytes)) as img:
                     self.assertLess(img.width, img.height)
+
+                self.assertEqual(cache.delete_thumbnails([land]), 1)
+                self.assertIsNone(cache.get_cached_thumbnail_bytes(land))
+                self.assertEqual(cache.count_cached(), 2)
             finally:
                 cache.close()
 

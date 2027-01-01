@@ -1,4 +1,4 @@
-"""Main window layout builder organizing Pictures and Settings tabs."""
+"""Main window layout builder with color-coded Viewer, Albums, and Settings."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -18,7 +19,6 @@ from PySide6.QtWidgets import (
 
 from fotoalbum.application.config import DEFAULT_DATA_DIR
 
-from .album_bar import ActiveAlbumBar
 from .album_viewer_tab import AlbumViewerTab
 from .date_filter_bar import DateFilterBar
 from .i18n import Translator
@@ -30,9 +30,13 @@ from .styles import (
     PROGRESS_BAR_STYLE,
     QUIT_BUTTON_STYLE,
     SECONDARY_BUTTON_STYLE,
+    VIEWER_PANEL_STYLE,
+    VIEWER_TAB_STYLE,
     apply_readable_font,
+    tab_widget_stylesheet,
 )
 from .thumbnail_loader import AsyncThumbnailLoader
+from .viewer_bar import ViewerSourceBar
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +49,7 @@ class MainWindowWidgets:
     quit_button: QPushButton
     warning_banner: ReferenceWarningBanner
     date_filter_bar: DateFilterBar
-    album_bar: ActiveAlbumBar
+    viewer_bar: ViewerSourceBar
     preview_panel: PicturePreviewPanel
     album_tab: AlbumViewerTab
     settings_tab: SettingsTab
@@ -62,9 +66,10 @@ def build_main_window_ui(
     initial_font_size: int = DEFAULT_FONT_POINT_SIZE,
     initial_data_dir: Path = DEFAULT_DATA_DIR,
     default_data_dir: Path = DEFAULT_DATA_DIR,
+    initial_allow_deletion: bool = False,
     dialog_pause_callback: Callable[[bool], None] | None = None,
 ) -> tuple[QWidget, MainWindowWidgets]:
-    """Assemble the tabbed desktop window (Pictures + Settings)."""
+    """Assemble the tabbed desktop window (Viewer, Albums, Settings)."""
     about_button = QPushButton()
     about_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     help_button = QPushButton()
@@ -82,18 +87,25 @@ def build_main_window_ui(
     progress_bar.setRange(0, 0)
     progress_bar.setVisible(False)
 
+    viewer_bar = ViewerSourceBar(translator)
+    viewer_bar.set_delete_allowed(initial_allow_deletion)
     date_filter_bar = DateFilterBar(translator)
-    album_bar = ActiveAlbumBar(translator)
+    date_filter_bar.setStyleSheet(VIEWER_PANEL_STYLE)
     preview_panel = PicturePreviewPanel(
         loader, translator, font_point_size=initial_font_size
     )
-    pictures_tab = QWidget()
-    pictures_layout = QVBoxLayout(pictures_tab)
-    pictures_layout.setContentsMargins(6, 8, 6, 6)
-    pictures_layout.setSpacing(8)
-    pictures_layout.addWidget(date_filter_bar)
-    pictures_layout.addWidget(album_bar)
-    pictures_layout.addWidget(preview_panel, stretch=1)
+    preview_panel.set_single_delete_enabled(initial_allow_deletion)
+
+    viewer_tab = QWidget()
+    viewer_tab.setObjectName("viewerTab")
+    viewer_tab.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+    viewer_tab.setStyleSheet(VIEWER_TAB_STYLE)
+    viewer_layout = QVBoxLayout(viewer_tab)
+    viewer_layout.setContentsMargins(6, 8, 6, 6)
+    viewer_layout.setSpacing(8)
+    viewer_layout.addWidget(viewer_bar)
+    viewer_layout.addWidget(date_filter_bar)
+    viewer_layout.addWidget(preview_panel, stretch=1)
 
     album_tab = AlbumViewerTab(loader, translator, font_point_size=initial_font_size)
 
@@ -103,13 +115,15 @@ def build_main_window_ui(
         initial_font_size=initial_font_size,
         initial_data_dir=initial_data_dir,
         default_data_dir=default_data_dir,
+        initial_allow_deletion=initial_allow_deletion,
         dialog_pause_callback=dialog_pause_callback,
     )
 
     tabs = QTabWidget()
-    tabs.addTab(pictures_tab, "")
+    tabs.addTab(viewer_tab, "")
     tabs.addTab(album_tab, "")
     tabs.addTab(settings_tab, "")
+    tabs.setStyleSheet(tab_widget_stylesheet(0))
 
     container = QWidget(parent)
     top_bar = QHBoxLayout()
@@ -141,7 +155,7 @@ def build_main_window_ui(
         quit_button=quit_button,
         warning_banner=warning_banner,
         date_filter_bar=date_filter_bar,
-        album_bar=album_bar,
+        viewer_bar=viewer_bar,
         preview_panel=preview_panel,
         album_tab=album_tab,
         settings_tab=settings_tab,
@@ -149,3 +163,44 @@ def build_main_window_ui(
         progress_bar=progress_bar,
     )
     return container, widgets
+
+
+def connect_main_window_signals(
+    window: object,
+    widgets: MainWindowWidgets,
+    deletion: object,
+    controller: object,
+    ref_checker: object,
+) -> None:
+    """Wire top-level MainWindow, bar, tab, Settings, and controller signals."""
+    from typing import Any
+
+    win: Any = window
+    d: Any = deletion
+    c: Any = controller
+    r: Any = ref_checker
+    s = widgets.settings_tab
+    win.about_button.clicked.connect(win.show_about)
+    win.help_button.clicked.connect(win.show_help)
+    win.quit_button.clicked.connect(win.close)
+    s.folder_panel.load_requested.connect(win._start_sync)
+    widgets.warning_banner.update_requested.connect(win._start_sync)
+    widgets.tabs.currentChanged.connect(win._on_tab_changed)
+    widgets.date_filter_bar.filter_changed.connect(win._on_date_filter_changed)
+    widgets.viewer_bar.delete_mode_toggled.connect(d.set_mode)
+    widgets.viewer_bar.delete_selected_requested.connect(d.delete_marked)
+    widgets.viewer_bar.delete_cancelled.connect(lambda: d.set_mode(False))
+    widgets.viewer_bar.source_changed.connect(lambda _id: d.set_mode(False))
+    widgets.preview_panel.picture_clicked.connect(d.handle_picture_click)
+    widgets.preview_panel.delete_pictures_requested.connect(d.confirm_and_delete)
+    s.language_changed.connect(win._on_language_changed)
+    s.font_size_changed.connect(win.set_font_point_size)
+    s.data_dir_changed.connect(win._on_data_dir_changed)
+    s.allow_deletion_changed.connect(d.set_allowed)
+    c.busy_changed.connect(win._set_busy)
+    c.status_changed.connect(win._set_status)
+    c.progress_changed.connect(win._update_progress)
+    c.library_updated.connect(win._on_library_updated)
+    c.sync_succeeded.connect(win._on_sync_succeeded)
+    c.operation_failed.connect(win._show_error)
+    r.changes_detected.connect(win._on_references_changed)

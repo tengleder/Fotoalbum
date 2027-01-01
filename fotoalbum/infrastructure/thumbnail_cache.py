@@ -8,6 +8,7 @@ import io
 import sqlite3
 import threading
 import time
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -51,8 +52,8 @@ class SqliteThumbnailCache:
         self,
         db_path: Path,
         *,
-        max_width: int = 320,
-        max_height: int = 240,
+        max_width: int = 480,
+        max_height: int = 360,
         jpeg_quality: int = 80,
     ) -> None:
         """Open or initialize the packed SQLite thumbnail database."""
@@ -193,6 +194,22 @@ class SqliteThumbnailCache:
             self._get_connection().execute("SELECT COUNT(*) FROM thumbnails").fetchone()
         )
         return int(row[0]) if row is not None else 0
+
+    def delete_thumbnails(self, pictures: Sequence[PictureItem]) -> int:
+        """Delete cached thumbnail BLOB rows for ``pictures``."""
+        if not pictures:
+            return 0
+        keys = [(self._cache_key(picture),) for picture in pictures]
+        deleted = 0
+        with self._write_lock:
+            conn = self._get_connection()
+            for (key,) in keys:
+                cursor = conn.execute(
+                    "DELETE FROM thumbnails WHERE cache_key = ?", (key,)
+                )
+                deleted += cursor.rowcount
+            conn.commit()
+        return deleted
 
     def close(self) -> None:
         """Close every thread-local SQLite connection cleanly."""

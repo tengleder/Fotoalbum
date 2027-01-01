@@ -1,4 +1,4 @@
-"""UI coordinator connecting ActiveAlbumBar, AlbumViewerTab, and preview grid."""
+"""UI coordinator connecting ViewerSourceBar and AlbumViewerTab editing."""
 
 from __future__ import annotations
 
@@ -9,8 +9,14 @@ from PySide6.QtWidgets import QWidget
 
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.domain.errors import FotoalbumError
-from fotoalbum.domain.models import Album, PictureItem, SubfolderAlbumResult
-from fotoalbum.domain.protocols import AlbumRepository, SettingsStore
+from fotoalbum.domain.models import (
+    Album,
+    DateRange,
+    OrganizationSummary,
+    PictureItem,
+    SubfolderAlbumResult,
+)
+from fotoalbum.domain.protocols import AlbumRepository
 
 from .album_add_dialog import (
     album_error_key,
@@ -20,17 +26,16 @@ from .album_add_dialog import (
     run_add_pictures_dialog,
     subfolder_result_status,
 )
-from .album_bar import ActiveAlbumBar
 from .album_viewer_layout import connect_album_signals
 from .album_viewer_tab import AlbumViewerTab
 from .controller import LibraryController
 from .i18n import Translator
-from .preview_panel import PicturePreviewPanel
 from .thumbnail_loader import AsyncThumbnailLoader
+from .viewer_bar import ViewerSourceBar
 
 
 class AlbumCoordinator(QObject):
-    """Manage active default album, click-to-add toggling, Undo, and album CRUD."""
+    """Manage Album tab CRUD, staged Cancel/Apply picker, and Viewer source."""
 
     def __init__(
         self,
@@ -40,103 +45,92 @@ class AlbumCoordinator(QObject):
         controller: LibraryController,
         loader: AsyncThumbnailLoader,
         translator: Translator,
-        album_bar: ActiveAlbumBar,
+        viewer_bar: ViewerSourceBar,
         album_tab: AlbumViewerTab,
-        preview_panel: PicturePreviewPanel,
-        settings_store: SettingsStore | None,
         get_font_size: Callable[[], int],
         on_status: Callable[[str, dict[str, object]], None],
         on_error: Callable[[str], None],
-        on_open_album_tab: Callable[[], None],
+        on_viewer_source_changed: Callable[[], None],
     ) -> None:
-        """Initialize the coordinator and connect all album-related Qt signals."""
+        """Initialize the coordinator and connect Viewer + Albums signals."""
         super().__init__(parent_widget)
         self._parent_widget, self._service = parent_widget, album_service
         self._controller, self._loader = controller, loader
-        self._translator, self._album_bar = translator, album_bar
-        self._album_tab, self._preview_panel = album_tab, preview_panel
-        self._settings_store, self._get_font_size = settings_store, get_font_size
+        self._translator, self._viewer_bar = translator, viewer_bar
+        self._album_tab = album_tab
+        self._get_font_size = get_font_size
         self._on_status, self._on_error = on_status, on_error
-        self._on_open_album_tab = on_open_album_tab
-        self._active_album_id: int | None = None
+        self._on_viewer_source_changed = on_viewer_source_changed
+        self._viewer_album_id: int | None = None
         self._selected_album_id: int | None = None
         self._last_removed: tuple[int, tuple[PictureItem, ...]] | None = None
-        connect_album_signals(self, album_bar, album_tab, preview_panel)
-        self.load_from_backend()
+        connect_album_signals(self, viewer_bar, album_tab)
+        self.refresh()
 
     @property
-    def active_album_id(self) -> int | None:
-        """Return the currently active default album ID, or ``None``."""
-        return self._active_album_id
+    def viewer_album_id(self) -> int | None:
+        """Return the album ID currently viewed in Tab 0, or ``None`` (All)."""
+        return self._viewer_album_id
 
     def _choose_selected_id(self, albums: tuple[Album, ...]) -> int | None:
         valid_ids = {album.album_id for album in albums}
-        if self._active_album_id not in valid_ids:
-            self._active_album_id = None
+        if self._viewer_album_id not in valid_ids:
+            self._viewer_album_id = None
         if self._selected_album_id in valid_ids:
             return self._selected_album_id
-        return self._active_album_id or (albums[0].album_id if albums else None)
+        return albums[0].album_id if albums else None
 
     def _clear_undo(self) -> None:
         self._last_removed = None
         self._album_tab.set_undo_available(False)
 
-    def load_from_backend(self) -> None:
-        """Load albums and restore the persisted active default album."""
-        saved = (
-            self._settings_store.load_active_album_id()
-            if self._settings_store is not None
-            else None
-        )
-        albums = self._service.list_albums()
-        self._active_album_id = saved
-        self._selected_album_id = self._choose_selected_id(albums)
-        if saved is not None and self._active_album_id is None:
-            self._persist_active(None)
-        self.refresh()
-
-    def replace_backend(
-        self, repository: AlbumRepository, settings_store: SettingsStore
-    ) -> None:
-        """Swap backend references after switching the SQLite database folder."""
+    def replace_backend(self, repository: AlbumRepository) -> None:
+        """Swap album repository after switching the SQLite database folder."""
         self._service.set_repository(repository)
-        self._settings_store = settings_store
+        self._viewer_album_id = None
         self._selected_album_id = None
         self._clear_undo()
-        self.load_from_backend()
+        self.refresh()
 
     def refresh(self) -> None:
-        """Reload album counts, active badge highlights, and viewer pictures."""
+        """Reload album counts in ViewerSourceBar and AlbumViewerTab."""
         albums = self._service.list_albums()
+        prev_viewer_id = self._viewer_album_id
         self._selected_album_id = self._choose_selected_id(albums)
-        self._album_bar.set_albums(albums, self._active_album_id)
-        self._album_tab.set_albums(
-            albums, self._active_album_id, self._selected_album_id
-        )
-        if self._active_album_id is not None:
-            ids = self._service.get_album_picture_ids(self._active_album_id)
-            self._preview_panel.set_album_selection_mode(True, ids)
-        else:
-            self._preview_panel.set_album_selection_mode(False)
+        self._viewer_bar.set_albums(albums, self._viewer_album_id)
+        self._album_tab.set_albums(albums, self._selected_album_id)
         selected = next(
             (a for a in albums if a.album_id == self._selected_album_id), None
         )
         pics = self._service.get_album_pictures(selected.album_id) if selected else ()
         self._album_tab.set_album_pictures(selected, pics)
+        if prev_viewer_id != self._viewer_album_id:
+            self._on_viewer_source_changed()
 
-    def set_active_album(self, album_id: object) -> None:
-        """Set or clear the default active album and update the status line."""
+    def query_viewer_summary(
+        self, date_range: DateRange | None = None
+    ) -> OrganizationSummary:
+        """Query either all catalog pictures or the selected Viewer album."""
+        if self._viewer_album_id is None:
+            return self._controller.service.query_library(date_range=date_range)
+        return self._service.query_album_summary(self._viewer_album_id, date_range)
+
+    def set_viewer_album(self, album_id: object) -> None:
+        """Switch the Bildbetrachter source between All pictures and an album."""
         target = album_id if isinstance(album_id, int) else None
-        self._active_album_id = target
-        self._persist_active(target)
-        self.refresh()
+        self._viewer_album_id = target
+        self._on_viewer_source_changed()
         if target is None:
-            self._on_status("status.album_default_cleared", {})
+            total = self._controller.service.query_library().picture_count
+            self._on_status("status.viewer_all_pictures", {"count": total})
         elif (album := self._find_album(target)) is not None:
-            self._on_status("status.album_default_set", {"name": album.name})
+            self._on_status(
+                "status.viewer_album_selected",
+                {"name": album.name, "count": album.picture_count},
+            )
 
     def create_album(self) -> Album | None:
-        """Prompt for an album name, create it, and set it as active default."""
+        """Prompt for an album name and create it inside the Albums tab."""
         name = prompt_new_album_name(self._parent_widget, self._translator)
         if name is None:
             return None
@@ -145,15 +139,10 @@ class AlbumCoordinator(QObject):
         except FotoalbumError as error:
             self._on_error(album_error_key(error))
             return None
-        self._active_album_id = self._selected_album_id = album.album_id
-        self._persist_active(album.album_id)
+        self._selected_album_id = album.album_id
         self.refresh()
         self._on_status("status.album_created", {"name": album.name})
         return album
-
-    def _persist_active(self, album_id: int | None) -> None:
-        if self._settings_store is not None:
-            self._settings_store.save_active_album_id(album_id)
 
     def generate_albums_from_subfolders(self) -> SubfolderAlbumResult:
         """Create or update albums named after picture subfolders."""
@@ -162,6 +151,8 @@ class AlbumCoordinator(QObject):
             summary.pictures, summary.source_dirs
         )
         self.refresh()
+        if self._viewer_album_id is not None:
+            self._on_viewer_source_changed()
         key, params = subfolder_result_status(result)
         self._on_status(key, params)
         return result
@@ -182,6 +173,8 @@ class AlbumCoordinator(QObject):
         self, album_id: int, key: str, extra: dict[str, object]
     ) -> None:
         self.refresh()
+        if self._viewer_album_id == album_id:
+            self._on_viewer_source_changed()
         if (album := self._find_album(album_id)) is not None:
             self._on_status(key, {**extra, "album": album.name})
 
@@ -209,9 +202,6 @@ class AlbumCoordinator(QObject):
         ):
             return
         self._service.delete_album(album_id)
-        if self._active_album_id == album_id:
-            self._active_album_id = None
-            self._persist_active(None)
         if self._selected_album_id == album_id:
             self._selected_album_id = None
         if self._last_removed is not None and self._last_removed[0] == album_id:
@@ -219,41 +209,30 @@ class AlbumCoordinator(QObject):
         self.refresh()
         self._on_status("status.album_deleted", {"name": album.name})
 
-    def handle_preview_click(self, picture: object) -> None:
-        """Toggle ``picture`` in the active default album when one is selected."""
-        if self._active_album_id is None or not isinstance(picture, PictureItem):
-            return
-        if picture.picture_id is None:
-            self._on_error("error.album_picture_not_indexed")
-            return
-        added = self._service.toggle_picture(self._active_album_id, picture)
-        k = f"status.album_picture_{'added' if added else 'removed'}"
-        self._refresh_status(self._active_album_id, k, {"file": picture.file_name})
-
     def open_add_pictures_dialog(self, album_id: int) -> None:
-        """Open the 80%-size picture picker reusing Bilder tab navigation."""
+        """Open the staged Cancel/Apply picker reusing Viewer navigation."""
         album = self._require_album(album_id)
         if album is None:
             return
-
-        def on_toggle(picture: PictureItem) -> frozenset[int]:
-            if picture.picture_id is None:
-                self._on_error("error.album_picture_not_indexed")
-            else:
-                self._service.toggle_picture(album_id, picture)
-            return self._service.get_album_picture_ids(album_id)
-
-        run_add_pictures_dialog(
+        selected_ids = run_add_pictures_dialog(
             album_name=album.name,
             query_pictures=self._controller.service.query_library,
             member_ids=self._service.get_album_picture_ids(album_id),
             loader=self._loader,
             translator=self._translator,
-            on_toggle=on_toggle,
             font_point_size=self._get_font_size(),
             parent=self._parent_widget,
         )
+        if selected_ids is None:
+            return
+        self._service.set_album_picture_ids(album_id, selected_ids)
         self.refresh()
+        if self._viewer_album_id == album_id:
+            self._on_viewer_source_changed()
+        self._on_status(
+            "status.album_updated",
+            {"name": album.name, "count": len(selected_ids)},
+        )
 
     def remove_pictures_from_album(self, album_id: int, pictures: object) -> None:
         """Bulk-remove marked picture references and enable single-step Undo."""
@@ -289,9 +268,3 @@ class AlbumCoordinator(QObject):
         album = self._find_album(self._selected_album_id)
         pics = self._service.get_album_pictures(album.album_id) if album else ()
         self._album_tab.set_album_pictures(album, pics)
-
-    def _open_album_in_tab(self, album_id: int) -> None:
-        self._selected_album_id = album_id
-        self.refresh()
-        self._album_tab.select_album(album_id)
-        self._on_open_album_tab()

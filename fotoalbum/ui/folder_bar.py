@@ -20,6 +20,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from fotoalbum.application.config import default_pictures_dir
+from fotoalbum.domain.reference_check import normalize_path_key
+
 from .i18n import Translator
 from .styles import (
     PANEL_STYLE,
@@ -81,6 +84,8 @@ class FolderSelectionPanel(QFrame):
 
         self.add_button: QPushButton = QPushButton()
         self.add_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+        self.add_default_pictures_button: QPushButton = QPushButton()
+        self.add_default_pictures_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
         self.remove_button: QPushButton = QPushButton()
         self.remove_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
         self.load_button: QPushButton = QPushButton()
@@ -107,6 +112,7 @@ class FolderSelectionPanel(QFrame):
         button_row = QHBoxLayout()
         button_row.setSpacing(10)
         button_row.addWidget(self.add_button)
+        button_row.addWidget(self.add_default_pictures_button)
         button_row.addWidget(self.remove_button)
         button_row.addStretch()
         button_row.addWidget(self.load_button)
@@ -130,12 +136,23 @@ class FolderSelectionPanel(QFrame):
     def _connect_signals(self) -> None:
         self.folder_list.itemSelectionChanged.connect(self._sync_remove_enabled)
         self.add_button.clicked.connect(self._choose_folder)
+        self.add_default_pictures_button.clicked.connect(
+            self._add_default_pictures_folder
+        )
         self.remove_button.clicked.connect(self._remove_selected)
         self.load_button.clicked.connect(self.load_requested.emit)
 
     def _sync_remove_enabled(self) -> None:
         has_selection = bool(self.folder_list.selectedItems())
         self.remove_button.setEnabled((not self._busy) and has_selection)
+        pic_dir = default_pictures_dir()
+        existing = {normalize_path_key(Path(p)) for p in self.selected_folders()}
+        can_add_default = (
+            (not self._busy)
+            and pic_dir.is_dir()
+            and normalize_path_key(pic_dir) not in existing
+        )
+        self.add_default_pictures_button.setEnabled(can_add_default)
 
     def selected_folders(self) -> tuple[str, ...]:
         """Return all folder path strings currently listed."""
@@ -187,6 +204,9 @@ class FolderSelectionPanel(QFrame):
         self.folders_label.setText(translator.t("label.folders_section"))
         self.folders_hint_label.setText(translator.t("label.folders_hint"))
         self.add_button.setText(translator.t("button.add_folder"))
+        self.add_default_pictures_button.setText(
+            translator.t("button.add_default_pictures_folder")
+        )
         self.remove_button.setText(translator.t("button.remove_folder"))
         self.recursive_checkbox.setText(translator.t("checkbox.include_subfolders"))
         self.load_button.setText(translator.t("button.scan"))
@@ -207,8 +227,21 @@ class FolderSelectionPanel(QFrame):
         finally:
             if self._dialog_pause_callback is not None:
                 self._dialog_pause_callback(False)
-        if chosen and chosen.casefold() not in {p.casefold() for p in current}:
-            self.folder_list.addItem(chosen)
+        if chosen:
+            normalized = Path(chosen)
+            existing = {normalize_path_key(Path(p)) for p in current}
+            if normalize_path_key(normalized) not in existing:
+                self.folder_list.addItem(str(normalized))
+                self._sync_remove_enabled()
+
+    def _add_default_pictures_folder(self) -> None:
+        pic_dir = default_pictures_dir()
+        if not pic_dir.is_dir():
+            return
+        existing = {normalize_path_key(Path(p)) for p in self.selected_folders()}
+        if normalize_path_key(pic_dir) not in existing:
+            self.folder_list.addItem(str(pic_dir))
+            self._sync_remove_enabled()
 
     def _remove_selected(self) -> None:
         for item in self.folder_list.selectedItems():

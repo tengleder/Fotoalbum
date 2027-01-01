@@ -21,8 +21,10 @@ _CSS = """
   --ink: #1a202c;
   --muted: #4a5568;
   --border: #cbd5e0;
-  --accent: #2b6cb0;
-  --accent-dark: #2c5282;
+  --accent: #1d5fa7;
+  --accent-dark: #1e3a8a;
+  --album-bg: #fffaf0;
+  --album-border: #b45309;
   --safe-bg: #f0fff4;
   --safe-border: #2f855a;
   --safe-ink: #22543d;
@@ -75,12 +77,8 @@ body {
   color: #ffffff;
   border-color: var(--accent-dark);
 }
-.btn-primary:hover, .btn-primary:focus { background: #3182ce; }
-main {
-  max-width: 980px;
-  margin: 24px auto 48px;
-  padding: 0 20px;
-}
+.btn-primary:hover, .btn-primary:focus { background: #2563eb; }
+main { max-width: 980px; margin: 24px auto 48px; padding: 0 20px; }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -89,6 +87,8 @@ main {
   margin-bottom: 24px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
+.card-album { border-left: 6px solid var(--album-border); background: var(--album-bg); }
+.card-viewer { border-left: 6px solid var(--accent); }
 h1 { margin: 0 0 8px; font-size: 1.85em; color: var(--accent-dark); }
 h2 {
   display: flex;
@@ -111,6 +111,7 @@ h2 {
   font-weight: 700;
   font-size: 1em;
 }
+.badge-album { background: var(--album-border); }
 .safe-box {
   background: var(--safe-bg);
   border-left: 6px solid var(--safe-border);
@@ -134,10 +135,7 @@ h2 {
 .toc a:hover, .toc a:focus { text-decoration: underline; }
 ul, ol { padding-left: 24px; margin: 10px 0; }
 li { margin-bottom: 10px; }
-figure {
-  margin: 18px 0 6px;
-  text-align: center;
-}
+figure { margin: 18px 0 6px; text-align: center; }
 figure img {
   max-width: 100%;
   height: auto;
@@ -145,11 +143,7 @@ figure img {
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
-figcaption {
-  margin-top: 8px;
-  font-size: 0.88em;
-  color: var(--muted);
-}
+figcaption { margin-top: 8px; font-size: 0.88em; color: var(--muted); }
 .ui {
   display: inline-block;
   padding: 1px 7px;
@@ -176,23 +170,18 @@ footer {
 
 _SCRIPT = """
 (function () {
-  var size = 19;
-  var minSize = 16;
-  var maxSize = 26;
+  var size = 19, minSize = 16, maxSize = 26;
   function apply() {
     document.documentElement.style.setProperty("--text-size", size + "px");
   }
   document.getElementById("btn-smaller").addEventListener("click", function () {
-    size = Math.max(minSize, size - 2);
-    apply();
+    size = Math.max(minSize, size - 2); apply();
   });
   document.getElementById("btn-reset").addEventListener("click", function () {
-    size = 19;
-    apply();
+    size = 19; apply();
   });
   document.getElementById("btn-larger").addEventListener("click", function () {
-    size = Math.min(maxSize, size + 2);
-    apply();
+    size = Math.min(maxSize, size + 2); apply();
   });
   document.getElementById("btn-print").addEventListener("click", function () {
     window.print();
@@ -204,8 +193,7 @@ _SCRIPT = """
 def _embed_png(images_dir: Path, filename: str) -> str:
     """Return a Base64 PNG data URI for ``images_dir / filename``."""
     data = (images_dir / filename).read_bytes()
-    encoded = base64.b64encode(data).decode("ascii")
-    return f"data:image/png;base64,{encoded}"
+    return f"data:image/png;base64,{base64.b64encode(data).decode('ascii')}"
 
 
 def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
@@ -236,196 +224,189 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
 <main>
   <section class="card">
     <h1>Willkommen bei Fotoalbum</h1>
-    <p>Diese Anleitung erklärt Schritt für Schritt und in einfacher Sprache,
-       wie Sie Ihre Fotos in Ruhe anschauen, nach Datum suchen und eigene
-       Fotoalben zusammenstellen.</p>
+    <p>Dieses Programm hilft Ihnen, Ihre Fotos in Ruhe anzuschauen und schöne
+       Fotoalben zu erstellen – ganz ohne Computer-Fachwissen. Jeder Reiter oben
+       hat eine eigene Farbe:</p>
+    <ul>
+      <li><strong>Blau – „Bildbetrachter“:</strong> Fotos und Alben in Ruhe
+          ansehen.</li>
+      <li><strong>Gelb/Orange – „Alben“:</strong> Fotoalben anlegen und
+          zusammenstellen.</li>
+      <li><strong>Grau – „Einstellungen“:</strong> Ordner, Schriftgröße,
+          Sprache und Sicherheit.</li>
+    </ul>
     <div class="safe-box">
-      Keine Sorge: Ihre Originalfotos werden immer nur gelesen.
-      Fotoalbum verändert, verschiebt oder löscht niemals eines Ihrer Bilder.
+      Keine Sorge: Standardmäßig werden Ihre Fotos nur gelesen. Es wird nichts
+      verändert, verschoben oder gelöscht.
     </div>
     <p><strong>Inhalt dieser Anleitung:</strong></p>
     <ol class="toc">
       <li><a href="#kapitel-1">Bilder-Ordner auswählen und Bilder laden</a></li>
       <li><a href="#kapitel-2">
-        Reiter „Bilder“: Übersicht, Größe, Zeitraum &amp; rote Linie
+        Reiter „Bildbetrachter“ (blau): Fotos &amp; Alben ansehen
       </a></li>
-      <li><a href="#kapitel-3">
-        Originalbild groß ansehen und zurück zur Übersicht
-      </a></li>
+      <li><a href="#kapitel-3">Ein Foto ganz groß ansehen</a></li>
       <li><a href="#kapitel-4">
-        Reiter „Alben“: Eigene Fotoalben und „Alben aus Unterordnern“
+        Reiter „Alben“ (gelb/orange): Eigene Alben &amp; „Alben aus Unterordnern“
       </a></li>
       <li><a href="#kapitel-5">
-        Speicherort der Datenbank, Sprache und Schriftgröße
+        Speicherort der Datenbank, Schriftgröße &amp; Löschen-Option
       </a></li>
-      <li><a href="#kapitel-6">
-        Hinweis bei geänderten Bildern und sicher beenden
-      </a></li>
+      <li><a href="#kapitel-6">Keine Angst – häufige Fragen</a></li>
     </ol>
   </section>
 
   <section class="card" id="kapitel-1">
     <h2><span class="badge">1</span>Bilder-Ordner auswählen und Bilder laden</h2>
-    <p>Klicken Sie oben auf den Reiter <span class="ui">Einstellungen</span>,
-       um festzulegen, wo Ihre Fotos gespeichert sind.</p>
+    <p>Klicken Sie oben auf den grauen Reiter
+       <span class="ui">Einstellungen</span>.</p>
     <ul>
-      <li>Klicken Sie auf <span class="ui">Ordner hinzufügen...</span> und wählen Sie
-          einen Ordner mit Ihren Fotos aus. Sie können mehrere Ordner hinzufügen.</li>
-      <li>Möchten Sie einen Ordner wieder aus der Liste nehmen, klicken Sie ihn an
-          und drücken Sie <span class="ui">Ordner entfernen</span>.</li>
-      <li>Lassen Sie den Haken bei
-          <span class="ui">Auch Unterordner durchsuchen</span> gesetzt, damit auch Fotos
-          in Unterordnern gefunden werden.</li>
-      <li>Klicken Sie auf den blauen Knopf <span class="ui">Bilder laden</span>.
-          Ein gut sichtbarer Fortschrittsbalken zeigt Ihnen den aktuellen Stand.</li>
+      <li>Beim ersten Start trägt Fotoalbum Ihren normalen Windows-Ordner
+          <span class="ui">Bilder</span> automatisch ein. Über den Knopf
+          <span class="ui">Windows-Ordner „Bilder“</span> können Sie ihn
+          jederzeit wieder hinzufügen.</li>
+      <li>Mit <span class="ui">Ordner hinzufügen...</span> wählen Sie weitere
+          Ordner (z.&nbsp;B. eine externe Festplatte).</li>
+      <li>Klicken Sie anschließend auf <span class="ui">Bilder laden</span>. Ein
+          Fortschrittsbalken zeigt Ihnen den aktuellen Stand.</li>
     </ul>
     <figure>
       <img src="{img_settings}" alt="Reiter Einstellungen in Fotoalbum">
       <figcaption>
-        Der Reiter „Einstellungen“ mit Bilder-Ordnern, Speicherort der Datenbank
-        sowie Sprache und Schriftgröße.
+        Der graue Reiter „Einstellungen“ mit Bilder-Ordnern, Speicherort der
+        Datenbank, Sprache, Schriftgröße und Löschen-Option.
       </figcaption>
     </figure>
   </section>
 
-  <section class="card" id="kapitel-2">
+  <section class="card card-viewer" id="kapitel-2">
     <h2><span class="badge">2</span>
-      Reiter „Bilder“: Übersicht, Größe, Zeitraum &amp; rote Linie
+      Reiter „Bildbetrachter“ (blau): Fotos &amp; Alben ansehen
     </h2>
-    <p>Im Reiter <span class="ui">Bilder</span> sehen Sie alle Ihre Fotos in einer
-       ordentlichen Übersicht. Die <strong>neuesten Bilder stehen immer oben</strong>.
-    </p>
+    <p>Im blauen Reiter <span class="ui">Bildbetrachter</span> stehen die
+       <strong>neuesten Fotos immer ganz oben</strong>.</p>
     <ul>
+      <li><strong>Ansicht umschalten:</strong> Oben im blauen Balken wählen Sie
+          <span class="ui">Alle Bilder</span> oder ein einzelnes Album. Mit dem
+          Knopf <span class="ui">Alle Bilder anzeigen</span> springen Sie mit
+          einem Klick sofort zurück zu allen Fotos.</li>
       <li><strong>Bildgröße ändern:</strong> Mit <span class="ui">Kleiner</span>,
-          <span class="ui">Größer</span> oder dem Schieberegler wählen Sie eine
-          angenehme Größe. Jedes Bild passt vollständig in sein Kärtchen.</li>
-      <li><strong>Jahres- und Monatsleiste rechts:</strong> Die
-          <strong>dicke rote Linie</strong> zeigt mit dem Datum genau an, an welcher
-          Stelle Sie gerade sind. Klicken oder ziehen Sie dort für schnelle Sprünge.
-      </li>
+          <span class="ui">Größer</span> oder dem Schieberegler machen Sie die
+          Fotos sehr groß oder kleiner – nichts wird abgeschnitten.</li>
+      <li><strong>Zeitleiste &amp; rote Linie:</strong> Rechts zeigt die
+          <strong>dicke rote Linie</strong> mit dem Datum genau, wo Sie sind.
+          Klicken oder ziehen Sie dort für schnelle Sprünge.</li>
       <li><strong>Zeitraum eingrenzen:</strong> Setzen Sie den Haken bei
           <span class="ui">Zeitraum eingrenzen</span> und wählen Sie
-          <span class="ui">Von:</span> und <span class="ui">Bis:</span>. Rechts daneben
-          sehen Sie sofort, wie viele Bilder ausgewählt sind. Mit
-          <span class="ui">Alle zeigen</span> kehren Sie zu allen Fotos zurück.</li>
+          <span class="ui">Von:</span> und <span class="ui">Bis:</span>.</li>
     </ul>
     <figure>
-      <img src="{img_main}" alt="Reiter Bilder mit Übersicht und roter Datums-Linie">
+      <img src="{img_main}" alt="Reiter Bildbetrachter mit Übersicht und roter Linie">
       <figcaption>
-        Der Reiter „Bilder“ mit Zeitraum-Filter, aktivem Album, 4:3-Übersicht
-        und roter Datums-Linie rechts.
+        Der blaue Reiter „Bildbetrachter“ mit „Alle Bilder anzeigen“,
+        Zeitraum-Filter, Übersicht und roter Datums-Linie.
       </figcaption>
     </figure>
   </section>
 
-  <section class="card" id="kapitel-3">
-    <h2><span class="badge">3</span>
-      Originalbild groß ansehen und zurück zur Übersicht
-    </h2>
-    <p>Möchten Sie ein Foto ganz groß und gestochen scharf betrachten?</p>
+  <section class="card card-viewer" id="kapitel-3">
+    <h2><span class="badge">3</span>Ein Foto ganz groß ansehen</h2>
     <ul>
-      <li>Klicken Sie einfach auf das gewünschte Bild – oder auf den Knopf
-          <span class="ui">Vollbild</span>.</li>
+      <li>Klicken Sie einfach einmal auf ein Bild (oder auf
+          <span class="ui">Vollbild</span>), um es groß und scharf zu sehen.</li>
       <li>Mit <span class="ui">← Vorheriges</span> und
-          <span class="ui">Nächstes →</span> (oder den Pfeiltasten auf der Tastatur)
-          blättern Sie bequem von Bild zu Bild.</li>
-      <li>Mit dem großen blauen Knopf
-          <span class="ui">← Zurück zur Übersicht</span> (oder der Taste
-          <span class="ui">Esc</span>) kommen Sie sofort wieder zur Übersicht.</li>
+          <span class="ui">Nächstes →</span> (oder den Pfeiltasten rechts/links
+          auf der Tastatur) blättern Sie bequem weiter.</li>
+      <li>Mit <span class="ui">← Zurück zur Übersicht</span> (oder der Taste
+          <span class="ui">Esc</span> ganz oben links auf der Tastatur) kehren
+          Sie sofort zurück.</li>
     </ul>
     <figure>
       <img src="{img_viewer}" alt="Einzelansicht mit Originalbild">
       <figcaption>
-        Die Großansicht zeigt das scharfe Originalbild mit Zurück-Knopf
-        und einfachem Weiterblättern.
+        Die Großansicht zeigt das scharfe Originalbild mit einfachem Zurück-Knopf.
       </figcaption>
     </figure>
   </section>
 
-  <section class="card" id="kapitel-4">
-    <h2><span class="badge">4</span>
-      Reiter „Alben“: Eigene Fotoalben und „Alben aus Unterordnern“
+  <section class="card card-album" id="kapitel-4">
+    <h2><span class="badge badge-album">4</span>
+      Reiter „Alben“ (gelb/orange): Eigene Alben &amp; „Alben aus Unterordnern“
     </h2>
-    <p>Ein Album ist wie eine digitale Mappe: Es speichert <strong>nur Verweise</strong>
-       auf Ihre Fotos. Es werden keine doppelten Dateien angelegt.</p>
+    <p>Ein Album funktioniert wie ein <strong>Lesezeichen</strong>: Kein Foto
+       wird doppelt gespeichert, kopiert oder verändert.</p>
     <ul>
-      <li><strong>Neues Album anlegen:</strong> Klicken Sie auf
-          <span class="ui">+ Neues Album...</span> und geben Sie einen Namen ein
-          (zum Beispiel „Urlaub“ oder „Familie“). Das neue Album wird sofort als
-          aktives Standard-Album ausgewählt.</li>
-      <li><strong>Bilder per Klick hinzufügen:</strong> Solange im Reiter „Bilder“
-          ein aktives Album gewählt ist, fügt jeder Klick auf ein Bild es mit einem
-          <strong>grünen Haken</strong> hinzu. Ein zweiter Klick entfernt es wieder.
-          Für die Großansicht klicken Sie auf <span class="ui">Vollbild</span>.</li>
-      <li><strong>Alben aus Unterordnern:</strong> Klicken Sie im Reiter
-          <span class="ui">Alben</span> links auf
-          <span class="ui">Alben aus Unterordnern</span>. Fotoalbum legt automatisch
-          für jeden Unterordner ein passendes Album mit dem Ordnernamen an.</li>
-      <li><strong>Bilder verwalten:</strong> Rechts öffnen Sie über
-          <span class="ui">+ Bilder hinzufügen...</span> ein großes Auswahlfenster
-          mit Zeitraum-Filter und Zeitleiste. Zum Entfernen markieren Sie Bilder per
-          Klick (<strong>rotes Kreuz</strong>) und drücken
+      <li><strong>Neues Album:</strong> Klicken Sie links auf
+          <span class="ui">+ Neues Album...</span> und geben Sie einen Namen ein.</li>
+      <li><strong>Alben aus Unterordnern:</strong> Mit
+          <span class="ui">Alben aus Unterordnern</span> entsteht für jeden
+          Unterordner automatisch ein passendes Album.</li>
+      <li><strong>Bilder hinzufügen oder ändern:</strong> Klicken Sie rechts auf
+          <span class="ui">+ Bilder hinzufügen...</span>. Im großen Fenster
+          markieren Sie Bilder per Klick (<strong>grüner Haken</strong>).
+          Unten links verwirft <span class="ui">Abbrechen</span> alle Änderungen;
+          unten rechts speichert <span class="ui">Übernehmen</span> Ihre Auswahl.</li>
+      <li><strong>Bilder entfernen:</strong> Markieren Sie Bilder per Klick
+          (<strong>rotes Kreuz</strong>) und drücken Sie
           <span class="ui">Aus Album entfernen</span> oder die Taste
-          <span class="ui">Entf</span>. Mit
+          <span class="ui">Entf (Entfernen)</span>. Mit
           <span class="ui">Rückgängig</span> holen Sie das letzte Entfernen
           sofort zurück.</li>
-      <li><strong>Standard, Umbenennen und Löschen:</strong> Links können Sie ein Album
-          <span class="ui">Als Standard setzen</span>,
+      <li><strong>Umbenennen / Löschen:</strong> Links können Sie Alben
           <span class="ui">Umbenennen...</span> oder mit
-          <span class="ui">Album löschen</span> entfernen. Ihre Originalfotos auf der
-          Festplatte bleiben dabei immer erhalten.</li>
+          <span class="ui">Album löschen</span> entfernen. Ihre echten Fotos
+          bleiben immer erhalten.</li>
     </ul>
     <figure>
       <img src="{img_albums}" alt="Reiter Alben mit ausgewähltem Fotoalbum">
       <figcaption>
-        Der Reiter „Alben“ mit Albumliste links, „Alben aus Unterordnern“
-        und Bildübersicht rechts.
+        Der gelb/orange Reiter „Alben“ mit Albumliste links, „Alben aus
+        Unterordnern“ und Bildverwaltung rechts.
       </figcaption>
     </figure>
   </section>
 
   <section class="card" id="kapitel-5">
     <h2><span class="badge">5</span>
-      Speicherort der Datenbank, Sprache und Schriftgröße
+      Speicherort der Datenbank, Schriftgröße &amp; Löschen-Option
     </h2>
-    <p>Im Reiter <span class="ui">Einstellungen</span> können Sie das Programm ganz
-       nach Ihren Wünschen anpassen:</p>
     <ul>
-      <li><strong>Speicherort der Datenbank:</strong> Hier merkt sich Fotoalbum Ihren
-          Bild-Index, Ihre Alben und die kleinen Vorschaubilder. Mit
-          <span class="ui">Ordner wählen...</span> können Sie einen anderen Speicherort
-          festlegen. Mit <span class="ui">Standard</span> kehren Sie jederzeit zum
-          ursprünglichen Ordner zurück.</li>
-      <li><strong>Sprache:</strong> Wechseln Sie jederzeit zwischen
-          <strong>Deutsch</strong> und <strong>English</strong>.</li>
-      <li><strong>Schriftgröße:</strong> Stellen Sie mit dem Regler oder den Pfeilen
-          eine gut lesbare Schriftgröße zwischen <strong>10 und 16 pt</strong> ein.
-          Fotoalbum merkt sich Ihre Einstellung für den nächsten Start.</li>
+      <li><strong>Speicherort der Datenbank:</strong> Hier merkt sich Fotoalbum
+          sein digitales Inhaltsverzeichnis und die Vorschaubilder. Ihre Fotos
+          bleiben unberührt.</li>
+      <li><strong>Sprache &amp; Schriftgröße:</strong> Wählen Sie
+          <strong>Deutsch</strong> oder <strong>English</strong> sowie eine
+          angenehme Schriftgröße (bis <strong>16</strong>).</li>
+      <li><strong>Bilder löschen (Sicherheit):</strong> Diese Einstellung ist
+          <strong>absichtlich ausgeschaltet</strong>. Erst wenn Sie hier einen
+          Haken setzen, erscheinen im <span class="ui">Bildbetrachter</span>
+          rote Lösch-Knöpfe:
+          <span class="ui">Bilder zum Löschen markieren</span>,
+          <span class="ui">Ausgewählte löschen</span> und
+          <span class="ui">Abbrechen</span> (hebt alle roten Kreuze sofort
+          wieder auf). Erst nach ausdrücklicher Bestätigung mit
+          <strong>Ja</strong> werden Fotos dauerhaft gelöscht.</li>
     </ul>
   </section>
 
   <section class="card" id="kapitel-6">
-    <h2><span class="badge">6</span>
-      Hinweis bei geänderten Bildern und sicher beenden
-    </h2>
-    <p>Wenn Sie später neue Fotos speichern, Ordner umbenennen oder Dateien löschen,
-       erkennt Fotoalbum das automatisch und fragt Sie, ob die Datenbank aktualisiert
-       werden soll.</p>
-    <div class="warn-box">
-      Wenn Sie die Aktualisierung ablehnen, erscheint oben ein deutlicher gelber
-      Hinweis: Manche Originalbilder sind dann möglicherweise nicht mehr verfügbar und
-      lassen sich in der Großansicht nicht öffnen. Über
-      <span class="ui">Jetzt aktualisieren</span> können Sie dies jederzeit nachholen.
-    </div>
+    <h2><span class="badge">6</span>Keine Angst – häufige Fragen</h2>
     <ul>
-      <li><strong>Statuszeile unten:</strong> Unten am Fensterrand sehen Sie
-          jederzeit, was Fotoalbum gerade macht oder wie viele Bilder geladen sind.</li>
-      <li><strong>Über &amp; Hilfe im Programm:</strong> Oben rechts zeigt
-          <span class="ui">Über</span> Version, Autor und Lizenz, und
-          <span class="ui">Hilfe</span> öffnet diese Anleitung direkt in Fotoalbum
-          (auf Wunsch auch über <span class="ui">Im Browser öffnen</span>).</li>
-      <li><strong>Sicher beenden:</strong> Klicken Sie oben rechts auf
-          <span class="ui">Beenden</span>, um Fotoalbum sauber zu schließen.</li>
+      <li><strong>„Ich habe mich verklickt – ist ein Foto jetzt weg?“</strong>
+          Nein! Solange das Löschen ausgeschaltet ist, kann Fotoalbum kein Bild
+          löschen. Und selbst danach fragt das Programm immer ausdrücklich nach
+          (<strong>Nein</strong> ist vorausgewählt).</li>
+      <li><strong>„Wenn ich ein Album lösche, sind dann meine Fotos weg?“</strong>
+          Nein! Es wird nur die Lesezeichen-Liste gelöscht; alle Originalfotos
+          bleiben an ihrem Platz.</li>
+      <li><strong>„Geänderte Ordner oder Bilder?“</strong>
+          Fotoalbum erkennt Änderungen automatisch und fragt, ob das
+          Inhaltsverzeichnis aktualisiert werden soll. Falls Sie ablehnen,
+          erscheint oben ein deutlicher gelber Hinweis.</li>
+      <li><strong>Statuszeile, Über, Hilfe &amp; Beenden:</strong> Unten zeigt
+          die Statuszeile in klarem Deutsch, was gerade passiert. Oben rechts
+          finden Sie <span class="ui">Über</span>, <span class="ui">Hilfe</span>
+          und <span class="ui">Beenden</span>.</li>
     </ul>
   </section>
 

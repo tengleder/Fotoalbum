@@ -1,9 +1,9 @@
 [project]
 name = "fotoalbum"
-version = "2.1.2"
+version = "2.2.0"
 description = "Desktop Qt 6 application for organizing pictures"
 readme = "README.md"
-license = { text = "PolyForm-Noncommercial-1.0.0" }
+license = { text = "GPL-3.0-or-later" }
 authors = [{ name = "Thomas Engleder" }]
 requires-python = ">=3.12"
 dependencies = [

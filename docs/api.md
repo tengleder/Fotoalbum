@@ -81,7 +81,9 @@ docstrings.
 
 ::: fotoalbum.ui.preview_panel
 
-::: fotoalbum.ui.album_bar
+::: fotoalbum.ui.viewer_bar
+
+::: fotoalbum.ui.viewer_deletion
 
 ::: fotoalbum.ui.album_add_dialog
 
