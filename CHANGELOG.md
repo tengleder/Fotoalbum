@@ -3,6 +3,26 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- The warnings for resetting, clearing, and restoring the database now state
+  that notes, rotations, favorites, and face-scan results are affected too.
+- Cancelling a restore no longer shows "Cancelling backup...".
+
+### Documentation
+
+- User guides and offline help: added **Also search subfolders**, opening
+  pictures in **Albums** by double-click, the loss of notes and album links when
+  files are renamed or moved outside Fotoalbum, and what backup, restore, and
+  reset include.
+- Technical docs: added the `picture_metadata` DDL and cascades, the Slideshow
+  screenshots, current shutdown and storage-switch steps, and newer tests; fixed
+  misplaced face-query notes and removed outdated version examples.
+- Corrected outdated docstrings. Documentation screenshots no longer show the
+  local Windows user name.
+
 ## [2.12.0] - 2027-01-01
 
 ### Added

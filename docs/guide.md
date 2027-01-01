@@ -60,8 +60,10 @@ Die **neuesten Fotos stehen immer ganz oben**.
 
 ![Einzelansicht mit Originalbild und Zurück-Knopf](images/gui-viewer-de.png)
 
-- Klicken Sie im **Bildbetrachter** einfach einmal auf ein Bild (oder auf den
-  Knopf **Vollbild**). Das Foto öffnet sich sofort groß und scharf.
+- Klicken Sie im **Bildbetrachter** oder unter **Personen** einfach einmal auf
+  ein Bild (oder auf den Knopf **Vollbild**). Das Foto öffnet sich sofort groß
+  und scharf. Im Reiter **Alben** öffnen Sie ein Bild mit einem **Doppelklick**,
+  weil ein einfacher Klick es dort zum Entfernen markiert.
 - Mit **← Vorheriges** und **Nächstes →** (oder den Pfeiltasten rechts/links
   auf Ihrer Tastatur) blättern Sie bequem weiter.
 - **Verdrehtes Foto aufrichten (90° drehen):** Liegt ein Bild quer oder steht
@@ -116,13 +118,14 @@ mehreren Alben gleichzeitig vorkommen.
   entfernen** (oder der Taste **Entf / Entfernen**). Falls Sie sich verklickt
   haben, bringt der Knopf **Rückgängig** die gerade entfernten Bilder sofort
   zurück ins Album.
-- **Album exportieren (Kopieren):** Möchten Sie die Fotos eines Albums weitergeben
-  oder auf einem USB-Stick speichern? Klicken Sie links auf **Album
+- **Album exportieren (Kopieren):** Möchten Sie die Fotos eines Albums
+  weitergeben oder auf einem USB-Stick speichern? Klicken Sie links auf **Album
   exportieren...**. Wählen Sie einen Zielordner aus – als Name für den neuen
   Ordner wird automatisch der Albumname vorgeschlagen. Fotoalbum kopiert alle
   Bilder in Ruhe in diesen Ordner; Ihre **Originalfotos bleiben dabei völlig
-  unverändert**. Nach dem Export können Sie mit **Ordner öffnen** direkt in den
-  neuen Ordner schauen.
+  unverändert**. Kopiert werden die Originaldateien – Ihre Drehungen und Notizen
+  sind in den Kopien nicht enthalten. Nach dem Export können Sie mit **Ordner
+  öffnen** direkt in den neuen Ordner schauen.
 - **Album umbenennen oder löschen:** Links können Sie ein Album
   **Umbenennen...** oder mit **Album löschen** entfernen. **Ihre echten Fotos
   auf der Festplatte bleiben dabei immer erhalten.**
@@ -247,20 +250,28 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   Windows-Ordner **Bilder** automatisch ein. Falls Sie ihn später wieder
   hinzufügen möchten, klicken Sie einfach auf **Windows-Ordner „Bilder“**. Über
   **Ordner hinzufügen...** wählen Sie weitere Ordner (z. B. eine externe
-  Festplatte). Klicken Sie anschließend auf **Bilder laden**. Bilder, die in
+  Festplatte). Mit dem Haken bei **Auch Unterordner durchsuchen** werden auch
+  alle Ordner innerhalb dieser Ordner berücksichtigt (empfohlen). Klicken Sie
+  anschließend auf **Bilder laden**. Bilder, die in
   **OneDrive nur in der Wolke** liegen, werden automatisch übersprungen, damit
   das Programm nicht hängen bleibt und nichts ungefragt heruntergeladen wird.
   Während des Ladens können Sie jederzeit auf **Abbrechen** oder **Beenden**
   klicken. Wenn Sie alle Bilder-Ordner entfernen und anschließend auf
   **Bilder laden** (oder **Datenbank aktualisieren**) klicken, fragt Fotoalbum
-  ausdrücklich nach, ob das Inhaltsverzeichnis geleert werden soll – Ihre
-  Originalfotos bleiben dabei immer erhalten.
+  ausdrücklich nach, ob das Inhaltsverzeichnis geleert werden soll. Dabei gehen
+  auch Albuminhalte, Favoriten, Notizen und Drehungen verloren – Ihre
+  Originalfotos bleiben aber immer erhalten.
+- **Fotos in Windows umbenannt oder verschoben?** Fotoalbum behandelt sie beim
+  nächsten Aktualisieren wie neue Bilder. Notizen, Drehungen, Favoriten und die
+  Zuordnung zu Alben gehen für diese Bilder verloren. Ordnen Sie Ihre Fotos
+  deshalb am besten zuerst in Windows und legen Sie danach Alben und Notizen an.
 - **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
   digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell
   lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt. Bei jedem
   Programmstart legt Fotoalbum automatisch eine Sicherheitskopie Ihrer
-  Bilderliste und Alben im Unterordner **backups** an (die letzten 10 Kopien
-  werden aufgehoben).
+  Bilderliste, Alben, Notizen und Drehungen im Unterordner **backups** an (die
+  letzten 10 Kopien werden aufgehoben). Ihre Fotos selbst sind darin nicht
+  enthalten – dafür gibt es die vollständige Datensicherung weiter unten.
 - **Anzeige und Sprache:** Stellen Sie hier **Deutsch** oder **English** ein
   und wählen Sie eine für Ihre Augen angenehme Schriftgröße (große Schrift bis
   **16**).
@@ -276,19 +287,26 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
      Sicherheitsabfrage ausdrücklich mit **Ja** bestätigen, werden die Fotos
      dauerhaft von der Festplatte und aus allen Alben entfernt.
 - **Vollständige Datensicherung (.tar):** Mit **Sicherung erstellen...**
-  speichert Fotoalbum alle Ihre Bilder sowie Ihren Bild-Index und Ihre Alben
-  (ohne den großen Vorschaubild-Cache) in unkomprimierten `.tar`-Dateien. Große
-  Sammlungen werden automatisch in **3,5-GB-Teile** aufgeteilt, damit sie auch
-  auf normale USB-Sticks passen. Mit **Sicherung wiederherstellen...** wählen
-  Sie einfach den ersten Teil aus – Fotoalbum entpackt Ihre Fotos in einen neuen
-  Ordner und stellt alle Alben automatisch wieder her.
+  speichert Fotoalbum alle Ihre Bilder sowie Ihren Bild-Index, Ihre Alben,
+  Notizen und Drehungen (ohne den großen Vorschaubild-Cache) in unkomprimierten
+  `.tar`-Dateien. Große Sammlungen werden automatisch in **3,5-GB-Teile**
+  aufgeteilt, damit sie auch auf normale USB-Sticks passen. Mit **Sicherung
+  wiederherstellen...** wählen Sie einfach den ersten Teil aus – Fotoalbum
+  entpackt Ihre Fotos in einen neuen Ordner und stellt alle Alben automatisch
+  wieder her. **Wichtig:** Das aktuelle Inhaltsverzeichnis mit Ihren jetzigen
+  Alben und Notizen wird dabei durch die Sicherung ersetzt. Mit **Abbrechen**
+  stoppen Sie die Wiederherstellung; dann bleibt alles wie vorher und die
+  bereits entpackten Fotos werden wieder entfernt.
 - **Gefahrenbereich (alles zurücksetzen):** Ganz unten finden Sie den rot
   umrandeten Bereich **Gefahrenbereich** mit dem Knopf **Datenbanken & Cache
   zurücksetzen...**. Damit können Sie alle gespeicherten Bilder-Ordner, den
-  Bild-Index, alle Alben und den gesamten Vorschaubild-Cache vollständig leeren.
+  Bild-Index, alle Alben, Favoriten, Notizen, Drehungen und die Ergebnisse der
+  Gesichtersuche sowie den gesamten Vorschaubild-Cache vollständig leeren.
   Fotoalbum fragt dabei **zweimal hintereinander** ausdrücklich nach – dies
   kann **nicht rückgängig** gemacht werden! Ihre **Originalfotos auf der
-  Festplatte bleiben dabei immer völlig unverändert**.
+  Festplatte bleiben dabei immer völlig unverändert**. Die automatischen
+  Sicherheitskopien im Unterordner **backups** bleiben ebenfalls bestehen – sie
+  enthalten weiterhin Ihre bisherigen Alben und Notizen.
 
 ## 7. Keine Angst – häufige Fragen
 
@@ -308,7 +326,8 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   wiederherstellen...** holen Sie alles in einen neuen Ordner zurück.
 - **„Wenn ich im Gefahrenbereich zurücksetze, sind dann meine Fotos weg?“**
   Nein! Es werden nach zweifacher Bestätigung nur das Inhaltsverzeichnis, die
-  Albenlisten, die Gesichtersuch-Ergebnisse und der Vorschaubild-Cache geleert
+  Albenlisten, Ihre Notizen und Drehungen, die Gesichtersuch-Ergebnisse und der
+  Vorschaubild-Cache geleert
   (kein Rückgängig). Ihre Originalfotos auf der Festplatte bleiben völlig
   unberührt.
 - **„Speichert Fotoalbum meinen Namen oder biometrische Gesichtsdaten?“**

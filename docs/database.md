@@ -2,7 +2,7 @@
 
 Fotoalbum persists all local state in two **SQLite WAL** databases plus one tiny
 JSON bootstrap file inside the active database folder (`data/` by default).
-Original user photo folders (for example `E:\RENATE_BILDER`) are strictly
+Original user photo folders are strictly
 **read-only by default** — Fotoalbum never writes, renames, moves, or deletes
 any image file unless permanent deletion is explicitly enabled in **Settings**.
 
@@ -14,7 +14,7 @@ any image file unless permanent deletion is explicitly enabled in **Settings**.
 | Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteFaceRepository`, `SqlitePictureMetadataRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, non-destructive display rotations & notes, face bounding-box counts (no identity embeddings), and UI preferences |
 | Startup backups | `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3` | `backup_catalog_database` (`fotoalbum/infrastructure/sqlite_backup.py`) | Automatic WAL-safe online backup copies of `catalog.sqlite3` created on startup (latest 10 retained) |
 | Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `480×360` JPEG preview BLOBs (regenerable cache) |
-| Error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `install_error_logging` (`fotoalbum/infrastructure/error_logging.py`) | Created lazily only on unhandled exceptions or fatal faults under `pythonw.exe` |
+| Error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `install_error_logging` (`fotoalbum/infrastructure/error_logging.py`) | The error log is created on the first unhandled exception. The crash log is opened at startup when no console exists (`pythonw.exe`, EXE) and stays empty unless a fatal fault occurs |
 
 While a SQLite database is open in **Write-Ahead Logging (WAL)** mode, SQLite
 may also create sibling `<name>.sqlite3-wal` and `<name>.sqlite3-shm` sidecar
@@ -142,10 +142,10 @@ Example payload (UTF-8, 2-space indent, trailing newline):
 
 ## Catalog and album database (`catalog.sqlite3`)
 
-`SqlitePictureCatalog`, `SqliteAlbumRepository`, and `SqliteSettingsStore` all
-share the single `catalog.sqlite3` file and run the same idempotent DDL
-(`SCHEMA_SQL` in `fotoalbum/infrastructure/sqlite_schema.py`) during
-initialization.
+`SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteFaceRepository`,
+`SqlitePictureMetadataRepository`, and `SqliteSettingsStore` all share the
+single `catalog.sqlite3` file and run the same idempotent DDL (`SCHEMA_SQL` in
+`fotoalbum/infrastructure/sqlite_schema.py`) during initialization.
 
 ### Connection and PRAGMA configuration
 
@@ -156,7 +156,7 @@ Every adapter opens short-lived connections inside a `@contextmanager`
 | --- | --- | --- |
 | `timeout` | `30.0` s | Avoids spurious `database is locked` errors during concurrent reads/writes |
 | `PRAGMA journal_mode` | `WAL` | Concurrent readers without blocking writers; atomic commits |
-| `PRAGMA foreign_keys` | `ON` | Enforces foreign keys and `ON DELETE CASCADE` (`SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteFaceRepository`) |
+| `PRAGMA foreign_keys` | `ON` | Enforces foreign keys and `ON DELETE CASCADE` (all adapters except `SqliteSettingsStore`) |
 | Commit / rollback | Explicit per context | Commits on clean exit, rolls back on exception |
 | Close | Always in `finally:` | Critical on Windows to prevent `WinError 32` when switching or deleting folders |
 
@@ -207,6 +207,11 @@ CREATE TABLE IF NOT EXISTS picture_faces (
 );
 CREATE INDEX IF NOT EXISTS idx_picture_faces_picture
     ON picture_faces (picture_id);
+CREATE TABLE IF NOT EXISTS picture_metadata (
+    picture_id INTEGER PRIMARY KEY REFERENCES pictures(id) ON DELETE CASCADE,
+    rotation_deg INTEGER NOT NULL DEFAULT 0,
+    note TEXT NOT NULL DEFAULT ''
+);
 ```
 
 ### Table: `source_folders`
@@ -269,11 +274,15 @@ preserves album links:
 4. Upserts changed rows using `ON CONFLICT(path) DO UPDATE` — this **preserves
    `pictures.id`** so existing `album_pictures` references remain intact.
 5. Deletes rows whose `path` is no longer present on disk; `ON DELETE CASCADE`
-   automatically removes any orphaned rows from `album_pictures`.
+   automatically removes the related rows from `album_pictures`,
+   `picture_face_scans`, `picture_faces`, and `picture_metadata`. A renamed or
+   moved file is a new `path`, so its album links, rotation, and note are lost.
+   A missing source folder aborts the sync (`SourceFolderNotFoundError`) before
+   any row is deleted.
 6. When a populated catalog has all source folders removed and the user confirms
    the **Clear database?** prompt (`confirm_clear_catalog`), `sync_library(...,
    allow_empty=True)` saves `source_folders = ()` and clears `pictures` (and
-   cascading `album_pictures` links) while keeping original files untouched.
+   all rows cascading from it) while keeping original files untouched.
 
 When the user explicitly opts into permanent deletion in Settings and confirms
 the no-undo warning in the Viewer, `PictureLibraryService.delete_pictures()`
@@ -367,6 +376,16 @@ zero re-scanning.
 
 **Index:** `idx_picture_faces_picture ON picture_faces (picture_id)`.
 
+- **Instant slider SQL query:** Optionally joins `album_pictures` when an
+  existing album is selected in the **Album** filter dropdown, filters
+  `confidence >= ? AND rel_width >= ?`, groups by `picture_id`, enforces
+  `HAVING COUNT(f.id) >= 1` (plus `AND COUNT(f.id) <= ?` when **Max faces** is
+  not `Any`), and returns matches ordered newest-first
+  (`ORDER BY p.taken_at DESC, p.path DESC`).
+- **Privacy guarantee:** Only those four numeric box/score values are stored.
+  **No** biometric face embeddings, faceprints, landmarks, cropped face images,
+  or person names/identities are ever extracted or saved.
+
 ### Table: `picture_metadata`
 
 Stores non-destructive display rotation angles and personal per-picture notes
@@ -383,16 +402,6 @@ photo files on disk.
   keep the database compact.
 - Existing `note` text is preserved when rotating, and existing `rotation_deg`
   is preserved when updating `note`.
-
-- **Instant slider SQL query:** Optionally joins `album_pictures` when an
-  existing album is selected in the **Album** filter dropdown, filters
-  `confidence >= ? AND rel_width >= ?`, groups by `picture_id`, enforces
-  `HAVING COUNT(f.id) >= 1` (plus `AND COUNT(f.id) <= ?` when **Max faces** is
-  not `Any`), and returns matches ordered newest-first
-  (`ORDER BY p.taken_at DESC, p.path DESC`).
-- **Privacy guarantee:** Only those four numeric box/score values are stored.
-  **No** biometric face embeddings, faceprints, landmarks, cropped face images,
-  or person names/identities are ever extracted or saved.
 
 ---
 
@@ -469,18 +478,23 @@ tab without restarting Fotoalbum (`main.py` `_open_storage_backend()` and
 `fotoalbum/ui/storage_switch.py`):
 
 1. `switch_storage_folder()` ignores no-op requests (same resolved path) and
-   blocks switching while a sync is busy.
+   blocks switching while a sync, album operation, backup/restore, or face scan
+   is busy.
 2. `_open_storage_backend()` creates the target directory, opens
-   `SqliteSettingsStore`, `SqlitePictureCatalog`, `SqliteAlbumRepository`, and
-   `SqliteFaceRepository` on `<target_dir>/catalog.sqlite3`, opens
-   `SqliteThumbnailCache` on `<target_dir>/thumbnails.sqlite3`, and writes
-   `<target_dir>` atomically to `database_location.json`.
+   `SqliteSettingsStore`, `SqlitePictureCatalog`, `SqliteAlbumRepository`,
+   `SqliteFaceRepository`, and `SqlitePictureMetadataRepository` on
+   `<target_dir>/catalog.sqlite3`, opens `SqliteThumbnailCache` on
+   `<target_dir>/thumbnails.sqlite3`, and writes `<target_dir>` atomically to
+   `database_location.json`.
 3. `apply_storage_backend()` seeds the current `font_size` and `language` into
    the new `app_settings` if unset, clears any active date filter, drains and
    closes the old thumbnail provider (`loader.replace_provider(...)`), swaps the
    catalog (`controller.replace_catalog(...)`), refreshes the folder/database
-   panels, and rebinds `album_coordinator.replace_backend(...)` and
-   `people_controller.replace_backend(...)`.
+   panels including the subfolder setting, and rebinds
+   `album_coordinator.replace_backend(...)`.
+   `apply_storage_switch_to_window()` then rebinds
+   `people_controller.replace_backend(...)` and
+   `metadata_controller.replace_backend(...)`.
 4. If opening the target directory fails with `OSError` (for example an
    unwritable location), the previous backend remains active, the UI reverts
    the displayed path, and `error.database_folder_unwritable` is reported.
@@ -514,9 +528,10 @@ Run read-only queries with the project virtual environment:
   (avoiding Windows file-lock errors). Rotation keeps the latest **10**
   snapshots automatically (`DEFAULT_MAX_BACKUPS = 10`).
 - **Scope**: Only `catalog.sqlite3` (source folders, picture metadata, albums,
-  album references, UI settings, and face bounding-box scan tables) is backed
-  up — so restoring a backup preserves face-scan results without re-scanning.
-  `thumbnails.sqlite3` is a large regenerable cache and is intentionally skipped.
+  album references, rotations, notes, UI settings, and face bounding-box scan
+  tables) is backed up — so restoring a backup preserves face-scan results
+  without re-scanning. `thumbnails.sqlite3` is a large regenerable cache and is
+  intentionally skipped.
 - **Unwritable backup path**: Errors (`OSError`, `sqlite3.Error`) during the
   startup backup are suppressed so a read-only backup directory never prevents
   Fotoalbum from launching.
@@ -532,7 +547,8 @@ Run read-only queries with the project virtual environment:
   `thumbnails.sqlite3-wal`, and `thumbnails.sqlite3-shm`, recreates empty
   databases, marks `default_pictures_seeded = "1"` so Windows Pictures is not
   re-added on restart, and clears all in-memory image caches. Startup backups
-  under `<data_dir>/backups/` and original photos on disk are never touched.
+  under `<data_dir>/backups/` (which still contain albums and notes) and original
+  photos on disk are never touched.
 - **Full `.tar` backup & restore (`full_backup.py`, `full_restore.py`)**:
   - Creates uncompressed POSIX PAX `.tar` archive(s), splitting automatically
     into standalone **3.5 GB (`3,758,096,384` B) FAT32-safe parts**
@@ -544,7 +560,7 @@ Run read-only queries with the project virtual environment:
   - On restore, Fotoalbum validates archive safety (rejecting symlinks, absolute
     paths, and `..` traversal), auto-discovers sibling parts, extracts photos
     into a unique new subfolder, remaps `pictures.path` / `file_size_bytes` /
-    `mtime_ns` while **preserving `pictures.id`** and all `album_pictures` links,
+    `mtime_ns` while **preserving `pictures.id`** and all rows referencing it,
     removes stale `thumbnails.sqlite3`, and installs the restored catalog
     atomically.
   - `source_folders.recursive` is taken from the archived catalog, but stays `1`

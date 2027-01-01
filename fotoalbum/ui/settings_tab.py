@@ -1,4 +1,4 @@
-"""Settings tab hosting folder management, DB path, display, and deletion."""
+"""Settings tab for folders, DB path, display, deletion, backup, and reset."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ _MAX_CONTENT_WIDTH = 960
 
 
 class SettingsTab(QWidget):
-    """Group folders, database path, language, font scaling, and delete flag."""
+    """Group folder, database, display, deletion, backup, and reset cards."""
 
     language_changed = Signal(str)
     font_size_changed = Signal(int)

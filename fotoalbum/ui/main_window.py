@@ -1,4 +1,4 @@
-"""Main desktop window coordinating Viewer, Albums, People, and Settings tabs."""
+"""Main desktop window coordinating all five tabs and background tasks."""
 
 from __future__ import annotations
 
@@ -295,5 +295,5 @@ class MainWindow(QMainWindow):
         self.status_label.setText(self._state.render_status(self._translator))
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
-        """Cancel running workers and close immediately without blocking."""
+        """Hide the window, cancel running workers, and close."""
         shutdown_main_window(self, event)

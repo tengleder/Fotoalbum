@@ -197,7 +197,7 @@ class SqlitePictureCatalog:
         return int(row[0]) if row is not None else 0
 
     def delete_pictures(self, picture_ids: Sequence[int]) -> int:
-        """Delete picture rows by ID (cascading album_pictures references)."""
+        """Delete picture rows by ID, cascading to albums, faces, and metadata."""
         unique_ids = tuple(dict.fromkeys(picture_ids))
         if not unique_ids:
             return 0

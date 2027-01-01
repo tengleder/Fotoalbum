@@ -173,7 +173,7 @@ class SqliteThumbnailCache:
         max_workers: int | None = None,
         progress_callback: ProgressCallback | None = None,
     ) -> int:
-        """Generate missing thumbnail BLOBs concurrently across all CPU cores."""
+        """Generate missing thumbnail BLOBs concurrently within the 80% CPU budget."""
         total = len(pictures)
         if total == 0:
             return 0

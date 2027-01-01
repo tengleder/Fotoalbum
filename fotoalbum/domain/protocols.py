@@ -100,7 +100,7 @@ class PictureCatalog(Protocol):
         ...
 
     def delete_pictures(self, picture_ids: Sequence[int]) -> int:
-        """Delete indexed picture rows by ID (cascading album references)."""
+        """Delete picture rows by ID, cascading to albums, faces, and metadata."""
         ...
 
 
@@ -220,7 +220,7 @@ class ThumbnailProvider(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class StorageBackend:
-    """Swappable set of persistent catalog, album, thumbnail, and settings adapters."""
+    """Swappable set of persistent adapters opened for one database folder."""
 
     data_dir: Path
     catalog: PictureCatalog

@@ -67,7 +67,7 @@ def format_single_viewer_caption(
     total: int,
     translator: Translator,
 ) -> str:
-    """Format filename, localized date, and position string for the top bar."""
+    """Format filename, localized date, and position string for the caption row."""
     date_str = format_picture_date(picture, translator.language)
     pos_str = translator.t("viewer.position", current=index + 1, total=total)
     return f"{picture.file_name}  —  {date_str}  ({pos_str})"

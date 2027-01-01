@@ -343,8 +343,16 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           <span class="ui">Abbrechen</span> oder <span class="ui">Beenden</span>
           stoppen Sie das Laden jederzeit sicher. Entfernen Sie alle
           Bilder-Ordner und aktualisieren die Datenbank, fragt Fotoalbum vor dem
-          Leeren des Inhaltsverzeichnisses noch einmal nach – Ihre Originalfotos
-          bleiben immer erhalten.</li>
+          Leeren des Inhaltsverzeichnisses noch einmal nach. Albuminhalte,
+          Notizen und Drehungen gehen dabei verloren – Ihre Originalfotos bleiben
+          immer erhalten.</li>
+      <li>Mit dem Haken bei <span class="ui">Auch Unterordner durchsuchen</span>
+          werden auch alle Ordner innerhalb Ihrer Bilder-Ordner berücksichtigt
+          (empfohlen).</li>
+      <li><strong>Wichtig:</strong> Wenn Sie Fotos in Windows umbenennen oder
+          verschieben, behandelt Fotoalbum sie wie neue Bilder. Notizen,
+          Drehungen, Favoriten und Albenzuordnungen dieser Bilder gehen
+          verloren.</li>
     </ul>
     <figure>
       <img src="{img_settings}" alt="Reiter Einstellungen in Fotoalbum">
@@ -391,7 +399,9 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     <h2><span class="badge">3</span>Ein Foto ganz groß ansehen</h2>
     <ul>
       <li>Klicken Sie einfach einmal auf ein Bild (oder auf
-          <span class="ui">Vollbild</span>), um es groß und scharf zu sehen.</li>
+          <span class="ui">Vollbild</span>), um es groß und scharf zu sehen. Im
+          Reiter <span class="ui">Alben</span> öffnen Sie ein Bild mit einem
+          <strong>Doppelklick</strong>.</li>
       <li>Mit <span class="ui">← Vorheriges</span> und
           <span class="ui">Nächstes →</span> (oder den Pfeiltasten rechts/links
           auf der Tastatur) blättern Sie bequem weiter.</li>
@@ -695,7 +705,8 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>Speicherort der Datenbank:</strong> Hier merkt sich Fotoalbum
           sein digitales Inhaltsverzeichnis und die Vorschaubilder. Ihre Fotos
           bleiben unberührt. Bei jedem Programmstart legt Fotoalbum automatisch
-          eine Sicherheitskopie Ihrer Bilderliste und Alben im Unterordner
+          eine Sicherheitskopie Ihrer Bilderliste, Alben und
+          Notizen (ohne die Fotos selbst) im Unterordner
           <span class="ui">backups</span> an (die letzten 10 Kopien werden
           aufgehoben).</li>
       <li><strong>Sprache &amp; Schriftgröße:</strong> Wählen Sie
@@ -712,15 +723,20 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           <strong>Ja</strong> werden Fotos dauerhaft gelöscht.</li>
       <li><strong>Vollständige Datensicherung (.tar):</strong> Mit
           <span class="ui">Sicherung erstellen...</span> sichern Sie alle Bilder,
-          den Bild-Index und alle Alben (ohne Vorschaubild-Cache) automatisch
+          den Bild-Index, alle Alben, Notizen und Drehungen (ohne
+          Vorschaubild-Cache) automatisch
           in handliche <strong>3,5-GB-Teile</strong>. Mit
           <span class="ui">Sicherung wiederherstellen...</span> holen Sie Fotos
-          und Alben in einen neuen Ordner wieder zurück.</li>
+          und Alben in einen neuen Ordner wieder zurück. <strong>Wichtig:</strong>
+          Ihre jetzigen Alben und Notizen werden dabei durch die Sicherung
+          ersetzt.</li>
       <li><strong>Gefahrenbereich (Zurücksetzen):</strong> Ganz unten im rot
           umrandeten <span class="ui">Gefahrenbereich</span> leert der Knopf
           <span class="ui">Datenbanken &amp; Cache zurücksetzen...</span> alle
-          Datenbanken und den Bild-Cache nach <strong>zweifacher
-          Bestätigung</strong>. Es gibt <strong>kein Rückgängig</strong>; Ihre
+          Datenbanken (auch Alben, Notizen und Drehungen) und den Bild-Cache nach
+          <strong>zweifacher Bestätigung</strong>. Automatische Sicherheitskopien
+          im Unterordner <strong>backups</strong> bleiben bestehen.
+          Es gibt <strong>kein Rückgängig</strong>; Ihre
           Originalfotos auf der Festplatte bleiben unverändert.</li>
     </ul>
   </section>
@@ -743,8 +759,9 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           und Alben in einen neuen Ordner zurück.</li>
       <li><strong>„Wenn ich im Gefahrenbereich zurücksetze, sind dann meine
           Fotos weg?“</strong>
-          Nein! Nach zweifacher Bestätigung werden nur Datenbanken und
-          Vorschaubild-Cache geleert (kein Rückgängig). Ihre Originalfotos auf
+          Nein! Nach zweifacher Bestätigung werden nur die Datenbanken (mit
+          Alben, Notizen und Drehungen) und der Vorschaubild-Cache
+          geleert (kein Rückgängig). Ihre Originalfotos auf
           der Festplatte bleiben unverändert.</li>
       <li><strong>„Geänderte Ordner oder Bilder?“</strong>
           Fotoalbum erkennt Änderungen automatisch und fragt, ob das
@@ -853,7 +870,13 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           Click <span class="ui">Cancel</span> or <span class="ui">Close</span>
           anytime to stop safely. If you remove all folders and update the
           database, Fotoalbum asks for confirmation before clearing the catalog —
-          your original photos stay untouched.</li>
+          your original photos stay untouched, but album contents, notes, and
+          rotations are lost.</li>
+      <li>Keep <span class="ui">Also search subfolders</span> checked to include
+          all folders inside your picture folders (recommended).</li>
+      <li><strong>Important:</strong> If you rename or move photos in Windows,
+          Fotoalbum treats them as new pictures. Their notes, rotations,
+          favorites, and album links are lost.</li>
     </ul>
     <figure>
       <img src="{img_settings}" alt="Settings tab in Fotoalbum">
@@ -899,7 +922,9 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     <h2><span class="badge">3</span>View a photo full-size</h2>
     <ul>
       <li>Click any photo once (or click <span class="ui">Full window</span>)
-          to view the sharp original image.</li>
+          to view the sharp original image. In the
+          <span class="ui">Albums</span> tab, <strong>double-click</strong> a photo
+          instead.</li>
       <li>Step through with <span class="ui">← Previous</span> and
           <span class="ui">Next →</span> (or the left/right arrow keys).</li>
       <li><strong>Rotate sideways photos:</strong> Click
@@ -1182,7 +1207,8 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     <ul>
       <li><strong>Database folder:</strong> Stores Fotoalbum’s compact catalog
           and thumbnail cache. Original photos remain untouched. Every startup
-          saves an automatic backup inside the
+          saves an automatic backup of your catalog, albums, and
+          notes (without the photos themselves) inside the
           <span class="ui">backups</span> subfolder (retaining the latest 10
           copies).</li>
       <li><strong>Language &amp; text size:</strong> Switch instantly between
@@ -1197,16 +1223,19 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           Permanent deletion happens only after confirming <strong>Yes</strong>.</li>
       <li><strong>Full backup (.tar):</strong> Click
           <span class="ui">Create backup...</span> to archive all indexed photos,
-          your catalog, and all albums (excluding the thumbnail cache) into
+          your catalog, all albums, notes, and rotations (excluding the thumbnail
+          cache) into
           uncompressed <strong>3.5 GB parts</strong>. Use
           <span class="ui">Restore backup...</span> to extract photos into a new
-          folder and restore all albums.</li>
+          folder and restore all albums. <strong>Important:</strong> your present
+          albums and notes are replaced by the backup.</li>
       <li><strong>Danger Zone (reset):</strong> At the bottom, the red
           <span class="ui">Danger Zone</span> button
           <span class="ui">Reset databases &amp; cache...</span> wipes all
-          databases and the thumbnail cache after <strong>double
-          confirmation</strong> (<strong>no undo</strong>; original photos stay
-          untouched).</li>
+          databases (including albums, notes, and rotations) and the thumbnail
+          cache after <strong>double confirmation</strong> (<strong>no
+          undo</strong>; original photos stay untouched). Automatic copies in the
+          <strong>backups</strong> subfolder are kept.</li>
     </ul>
   </section>
 
@@ -1226,7 +1255,8 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           <strong>3.5 GB parts</strong>, excluding the thumbnail cache). Use
           <span class="ui">Restore backup...</span> to bring everything back.</li>
       <li><strong>“If I reset in the Danger Zone, are my photos gone?”</strong>
-          No! Only the catalog, album lists, and thumbnail cache are cleared
+          No! Only the catalog, album lists, notes, rotations, and thumbnail cache
+          are cleared
           after double confirmation (no undo). Original photos stay untouched.</li>
       <li><strong>“Changed folders or pictures?”</strong>
           Fotoalbum detects changes automatically and offers to update the

@@ -56,7 +56,7 @@ class AlbumNotFoundError(FotoalbumError):
 
 
 class SyncCancelledError(FotoalbumError):
-    """Raised when a running scan or indexing sync is cancelled."""
+    """Raised when a running scan, indexing sync, or restore is cancelled."""
 
 
 class AlbumExportTargetError(FotoalbumError):

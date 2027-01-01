@@ -1,4 +1,4 @@
-"""Generate bilingual screenshots for Viewer, Albums, People, and Settings."""
+"""Generate bilingual screenshots for all five tabs and the full-size view."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_faces import SqliteFaceRepository
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
+from fotoalbum.ui.main_window import MainWindow
 from main import create_main_window
 
 _application: QApplication | None = None
@@ -128,6 +129,14 @@ def _create_sample_library(data_dir: Path, photos_dir: Path) -> None:
         thumbnails.close()
 
 
+def _show_neutral_paths(window: MainWindow) -> None:
+    """Hide the temporary paths, which contain the Windows user name."""
+    folder_list = window.folder_panel.folder_list
+    for row in range(folder_list.count()):
+        folder_list.item(row).setText(r"D:\Familienfotos")
+    window.database_panel.path_edit.setText(r"D:\Fotoalbum-Daten")
+
+
 def _pump(application: QApplication) -> None:
     for _ in range(8):
         application.processEvents()
@@ -174,6 +183,7 @@ def _capture(
         window.preview_panel.open_single_view(1)
         window.preview_panel.single_view._loader.wait_for_done(2000)
         _pump(application)
+    _show_neutral_paths(window)
     try:
         if not window.grab().save(str(output_path)):
             raise OSError(f"Could not save GUI screenshot to {output_path}")

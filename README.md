@@ -6,8 +6,9 @@ thoughtfully designed for everyday users — including elderly family members
 with no IT background.
 
 - **Your originals stay safe:** Photo folders are strictly **read-only by
-  default** — Fotoalbum never edits, copies, renames, moves, or deletes your
-  photos unless you explicitly turn on deletion in **Settings**.
+  default** — Fotoalbum never edits, renames, or moves your photos, copies them
+  only when you export, back up, or restore, and deletes them only if you
+  explicitly turn on deletion in **Settings**.
 - **Clear, color-coded design:** Five calm, easy-to-tell-apart tabs guide you
   through the app — **Viewer** (blue), **Albums** (warm amber), **People**
   (teal), **Slideshow** (purple), and **Settings** (slate) — with live
@@ -134,8 +135,8 @@ with no IT background.
   seeding of your default Windows **Pictures** folder and clear loading
   progress bars.
 - Configurable **Database folder** with live switching, a reset-to-default
-  button, and automatic **startup backups** of your picture catalog and albums
-  (retaining the latest **10** copies).
+  button, and automatic **startup backups** of your picture catalog, albums, and
+  notes (retaining the latest **10** copies).
 - Automatic background **change detection** comparing your folders and photos
   against the saved catalog; offers to update and shows a clear warning dialog
   and persistent amber banner if skipped.
@@ -143,18 +144,19 @@ with no IT background.
   accessible **font size (10–16 pt)**, and the opt-in **Allow deleting
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
-  during loading or export, version number in the window title
-  (`Fotoalbum 2.10.0`), top-right **About**, **Help**, and **Quit** buttons,
+  during long-running tasks, version number in the window title, top-right
+  **About**, **Help**, and **Close** (`Beenden`) buttons,
   embedded offline HTML help viewer (automatically matching German or English),
   and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
   folders without opening or downloading them.
 - **Full backup & restore (`.tar`)**: back up all indexed photos plus your
-  catalog and albums (excluding the thumbnail cache) into uncompressed
-  `.tar` file(s) automatically split into **3.5 GB FAT32-safe parts** — with
-  disk-space checks, progress, cancel, OneDrive cloud-only protection, and a
-  safe **Restore backup...** flow that extracts photos into a new subfolder and
-  restores all albums cleanly.
+  catalog, albums, notes, and rotations (excluding the thumbnail cache) into
+  uncompressed `.tar` file(s) automatically split into **3.5 GB FAT32-safe
+  parts** — with disk-space checks, progress, cancel, OneDrive cloud-only
+  protection, and a safe **Restore backup...** flow that extracts photos into a
+  new subfolder, replaces the current catalog, and removes its files again when
+  cancelled.
 - **Danger Zone reset**: a clearly marked red section at the bottom of
   **Settings** lets you reset all databases and clear the entire image cache
   after **double confirmation** (explicitly **no undo**; original photos on

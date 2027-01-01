@@ -17,7 +17,7 @@ _KEY_DEFAULT_PICTURES_SEEDED = "default_pictures_seeded"
 
 
 class SqliteSettingsStore:
-    """Persist font size and active UI language in the ``app_settings`` table."""
+    """Persist user-interface preferences in the ``app_settings`` table."""
 
     def __init__(self, db_path: Path) -> None:
         """Open or initialize the SQLite database storing UI settings."""

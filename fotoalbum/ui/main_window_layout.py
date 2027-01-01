@@ -1,4 +1,4 @@
-"""Main window layout builder with Viewer, Albums, People, and Settings tabs."""
+"""Main window layout builder with five color-coded tabs."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def build_main_window_ui(
     initial_allow_deletion: bool = False,
     dialog_pause_callback: Callable[[bool], None] | None = None,
 ) -> tuple[QWidget, MainWindowWidgets]:
-    """Assemble the tabbed desktop window (Viewer, Albums, People, Settings)."""
+    """Assemble the tabbed desktop window with all five tabs."""
     about_button = QPushButton()
     about_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     help_button = QPushButton()

@@ -46,7 +46,7 @@ class AsyncThumbnailLoader(QObject):
         max_threads: int | None = None,
         parent: QObject | None = None,
     ) -> None:
-        """Create a dedicated multi-core thread pool sized to logical CPU cores."""
+        """Create a dedicated multi-core thread pool within the 80% CPU budget."""
         super().__init__(parent)
         self._provider = provider
         self._pool = QThreadPool(self)

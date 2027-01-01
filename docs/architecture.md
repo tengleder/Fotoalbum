@@ -17,14 +17,14 @@ Step 2 album features.
 | Crash safety | Partial write risks corruption | ACID atomic commits |
 | Step 2 albums | Fragile duplicated paths | Relational `albums` + `album_pictures` tables with FK cascade |
 
-The local catalog lives under `data/catalog.sqlite3` (gitignored) and the
-packed thumbnail cache lives under `data/thumbnails.sqlite3` (configurable via
-the **Database folder** setting persisted in `data/database_location.json` via
-`JsonStorageLocationStore`). Original user photos (such as `E:\RENATE_BILDER`)
-are strictly **read-only**. On every startup (before opening the catalog),
-Fotoalbum automatically writes a WAL-safe online snapshot of `catalog.sqlite3`
-(pictures, albums, and settings) to `<data_dir>/backups/` and retains the
-latest 10 copies.
+The local catalog lives under `data/catalog.sqlite3` (gitignored) and the packed
+thumbnail cache lives under `data/thumbnails.sqlite3` (configurable via the
+**Database folder** setting persisted in `data/database_location.json` via
+`JsonStorageLocationStore`). Original user photos are **read-only** unless the
+user opts into permanent deletion in **Settings**. On every startup (before
+opening the catalog), Fotoalbum automatically writes a WAL-safe online snapshot
+of `catalog.sqlite3` (pictures, albums, notes, rotations, face-scan results, and
+settings) to `<data_dir>/backups/` and retains the latest 10 copies.
 
 ## Reference drift check
 
@@ -118,12 +118,20 @@ Step 2 builds reference-only albums directly on the existing `albums` and
   `AlbumAddPicturesDialog`, and `AlbumCoordinator` separate pure viewing from
   album editing with distinct color-coded tabs (cool ocean blue for
   **Bildbetrachter / Viewer**, warm amber for **Alben / Albums**, calm teal
-  for **Personen / People**, and neutral slate for **Einstellungen / Settings**).
+  for **Personen / People**, royal purple for **Diashow / Slideshow**, and
+  neutral slate for **Einstellungen / Settings**).
   - **Viewer** displays either **All pictures** or any selected album with
     one-click **Favorites** (`favorites_controller.py`, `♥` badge and `F`
     shortcut populating the automatic `Meine Favoriten` album), click-to-open
     original viewing, and optional opt-in red-cross deletion (off by default in
     Settings, explicit no-undo confirmation).
+  - **Rotation, details, and notes** are available in the full-size view of
+    Viewer, Albums, and People. `MetadataController` and
+    `PictureMetadataService` store them per picture in `picture_metadata`
+    (`SqlitePictureMetadataRepository`) and never modify photo files.
+    `PictureInfoPanel` saves a note whenever it is hidden or another picture is
+    shown, and is cleared on database switches so that a note never reaches a
+    picture of another database.
   - **Albums** is the dedicated workspace for creating, renaming, deleting,
     subfolder-generating, exporting to a chosen folder (`album_export.py`,
     `AlbumExportDialog`, `AlbumExportController`), red-cross batch removal
@@ -149,9 +157,10 @@ Step 2 builds reference-only albums directly on the existing `albums` and
   - **Settings** hosts folder setup, database folder switching, display &
     language preferences, opt-in deletion safety, **3.5 GB multi-part `.tar`
     Full Backup & Restore** (`backup_paths.py`, `full_backup.py`,
-    `full_restore.py`, `BackupRestorePanel`, `BackupRestoreController`), and a
-    red-bordered **Danger Zone** reset (`DangerZonePanel`,
-    `reset_storage_databases`) requiring double confirmation (no undo).
+    `full_restore.py`, `restore_catalog.py`, `BackupRestorePanel`,
+    `BackupRestoreController`), and a red-bordered **Danger Zone** reset
+    (`DangerZonePanel`, `reset_storage_databases`) requiring double confirmation
+    (no undo).
 
 - `FileSystemPictureScanner`, `exif_reader`, `SqliteThumbnailCache`,
   `full_image_loader`, `album_export`, `full_backup`, `FaceLibraryService`, and

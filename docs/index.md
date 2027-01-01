@@ -40,10 +40,12 @@ Play/Pause/Prev/Next controls, speed presets, and prepared music selection.
 
 - **Technical documentation** (comments, Google-style docstrings, `README.md`,
   `CHANGELOG.md`, `docs/index.md`, `docs/architecture.md`, `docs/database.md`,
-  `docs/development.md`, `docs/api.md`) is written strictly in **English**.
+  `docs/development.md`, `docs/packaging.md`, `docs/api.md`) is written strictly
+  in **English**.
 - **User interface and user help** (`docs/guide.md`, `Fotoalbum-Hilfe.html`,
   and the in-app Help dialog) default to **simple, warm German** for elderly
-  users with no IT knowledge.
+  users with no IT knowledge. Matching English editions are `docs/guide-en.md`
+  and `Fotoalbum-Help.html`.
 - **Bilingual GUI** supports **German (`de`, default)** and **English (`en`)**
   via separate Android-style UTF-8 JSON dictionaries under
   `fotoalbum/ui/locales/` with instant live switching.

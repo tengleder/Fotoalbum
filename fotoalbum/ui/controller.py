@@ -94,7 +94,7 @@ class LibraryController(QObject):
         return self._service.load_recursive()
 
     def load_initial_folders(self) -> tuple[Path, ...]:
-        """Return saved folders or the read-only test dataset path if available."""
+        """Return saved folders, falling back to the OS Pictures folder."""
         return self._service.load_initial_folders()
 
     def load_cached_library(self) -> OrganizationSummary:

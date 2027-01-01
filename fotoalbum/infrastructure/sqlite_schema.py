@@ -1,4 +1,4 @@
-"""SQLite schema DDL for catalog, albums, settings, and face-detection tables."""
+"""SQLite schema DDL for catalog, albums, settings, faces, and metadata."""
 
 from __future__ import annotations
 

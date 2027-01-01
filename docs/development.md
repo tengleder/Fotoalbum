@@ -8,11 +8,12 @@ for **Fotoalbum**.
 
 - **Technical documentation** (code comments, Google-style docstrings,
   `README.md`, `CHANGELOG.md`, `docs/index.md`, `docs/architecture.md`,
-  `docs/database.md`, `docs/development.md`, `docs/api.md`): strictly
-  **English**.
+  `docs/database.md`, `docs/development.md`, `docs/packaging.md`,
+  `docs/api.md`): strictly **English**.
 - **User interface and end-user help** (`docs/guide.md`,
   `Fotoalbum-Hilfe.html`, and the in-app Help dialog): **simple, polite
-  German** designed for elderly users with no IT knowledge.
+  German** designed for elderly users with no IT knowledge. Keep the English
+  editions (`docs/guide-en.md`, `Fotoalbum-Help.html`) in sync.
 - **Bilingual GUI**: separate Android-style UTF-8 JSON dictionaries live in
   `fotoalbum/ui/locales/de.json` and `fotoalbum/ui/locales/en.json`. Both files
   must keep identical keys and format placeholders (`tests/test_i18n.py`).
@@ -110,21 +111,23 @@ All background worker pools share a single policy in
 
 ### Clean shutdown sequence
 
-`MainWindow.closeEvent()` never blocks the UI while shutting down:
+`MainWindow.closeEvent()` (`shutdown_main_window` in `window_lifecycle.py`) hides
+the window first, so waiting for workers is not visible to the user:
 
 1. `self.hide()` immediately so the window disappears without lag.
 2. Cancel and wait (up to 2 s) for any active library sync, album export,
    subfolder album creation (`AlbumCoordinator.shutdown()`), `.tar`
    backup/restore (`BackupRestoreController.shutdown()`), and local face scan
-   (`PeopleController.shutdown()`).
+   (`PeopleController.shutdown()`). A cancelled restore may take up to 30 s to
+   remove the photos it already extracted.
 3. Cancel and wait (up to 1 s) for `ReferenceCheckCoordinator`.
-4. Shut down `album_tab`, `people_tab`, and `preview_panel` original-image
-   loaders (`shutdown_main_window` in `main_window_layout.py`).
+4. Shut down the original-image loaders of `album_tab`, `people_tab`,
+   `slideshow_tab`, and `preview_panel`.
 5. `AsyncThumbnailLoader.shutdown(2000)`: clears queued tasks, calls
    `SqliteThumbnailCache.request_stop()` (setting `_stop_event` so active
    encodes/writes abort immediately), waits up to 2 s, and closes all
    thread-local SQLite connections.
-6. Accept the close event immediately.
+6. Accept the close event.
 
 Background thumbnail pre-warming is also paused via
 `set_background_paused(True)` around folder picker dialogs and active syncs
@@ -187,6 +190,12 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
     schemas, cascade deletes, CPU cap, BLOB cache, and storage switching.
   - `tests/test_people_faces.py` — YuNet ONNX loading, SQLite face filtering,
     cascade delete, incremental cache/cancel, and People tab live sliders.
+  - `tests/test_rotation.py`, `tests/test_picture_info.py` — rotation, picture
+    details, note auto-save, and isolation between databases.
+  - `tests/test_full_backup_restore.py`, `tests/test_restore_safety.py` —
+    multi-part backup, restore, cancellation, cleanup, and subfolder setting.
+  - `tests/test_favorites.py`, `tests/test_slideshow.py` — Favorites album and
+    Slideshow playback.
   - `tests/test_standalone_help.py` — validates both generated
     `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) guides and
     language-aware Help dialog switching.
@@ -210,12 +219,14 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
 `docs/hooks/generate_gui_screenshots.py` runs during `on_pre_build` on every
 `mkdocs build`. It generates synthetic sample JPEGs in a temporary directory,
 indexes them into temporary SQLite databases (plus sample face-scan rows), and
-captures ten screenshots (five German, five English):
+captures twelve screenshots (six German, six English):
 
-- `docs/images/gui-main-de.png` / `gui-main-en.png` — Pictures overview (EN with active date filter)
+- `docs/images/gui-main-de.png` / `gui-main-en.png` — Viewer overview (EN with
+  active date filter)
 - `docs/images/gui-viewer-de.png` / `gui-viewer-en.png` — full-resolution single-picture view
 - `docs/images/gui-albums-de.png` / `gui-albums-en.png` — Albums tab
 - `docs/images/gui-people-de.png` / `gui-people-en.png` — People tab with live face-detection sliders
+- `docs/images/gui-slideshow-de.png` / `gui-slideshow-en.png` — Slideshow tab
 - `docs/images/gui-settings-de.png` / `gui-settings-en.png` — Settings tab (`1360×760`)
 
 ### Standalone offline HTML help (DE & EN)
@@ -235,14 +246,15 @@ dependencies and are displayed automatically inside Fotoalbum's Help viewer
 ## Release checklist
 
 1. Update `__version__` in `fotoalbum/__init__.py`, `version` in
-   `pyproject.toml`, `#define AppVersion` in `packaging/fotoalbum.iss`, and
-   version examples in `README.md` and `docs/packaging.md`.
+   `pyproject.toml`, and `#define AppVersion` in `packaging/fotoalbum.iss`.
 2. Add the new version section and validation summary to `CHANGELOG.md`.
-3. Run `.\.venv\Scripts\python.exe -m mkdocs build --strict` so all ten
+3. Run `.\.venv\Scripts\python.exe -m mkdocs build --strict` so all twelve
    screenshots reflect the new version title and all links validate.
 4. Run `.\.venv\Scripts\python.exe scripts/build_standalone_help.py` so both
    `Fotoalbum-Hilfe.html` and `Fotoalbum-Help.html` embed the fresh screenshots.
 5. Run all quality checks (`compileall`, `ruff check`, `ruff format --check`,
    `mypy`, `unittest`, `pytest`, and `main.py --version`).
-6. Commit all changes, create an annotated bare semver tag
-   (`git tag -a X.Y.Z -m "Release X.Y.Z"`), and push `main` and the tag.
+6. Commit all changes, test a fresh `git clone` (`main.py --version` and
+   `pytest`) to catch files hidden by `.gitignore`, create an annotated bare
+   semver tag (`git tag -a X.Y.Z -m "Release X.Y.Z"`), and push `main` and the
+   tag.

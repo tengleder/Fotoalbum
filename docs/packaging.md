@@ -105,10 +105,12 @@ After building `--mode onedir`, you can compile `packaging/fotoalbum.iss` with
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`ISCC.exe`):
 
 ```powershell
-iscc /DAppVersion=2.10.0 packaging\fotoalbum.iss
+iscc packaging\fotoalbum.iss
 ```
 
-Output: `dist\installer\Fotoalbum-2.10.0-Setup.exe`
+Output: `dist\installer\Fotoalbum-<version>-Setup.exe`. The version comes from
+`#define AppVersion` in the script and can be overridden with
+`/DAppVersion=<version>`.
 
 The installer:
 
@@ -140,5 +142,6 @@ a clean folder or Windows Sandbox):
    open a single photo, create/export an album, test **People / Personen** face
    scanning (bundled YuNet ONNX model), and test **Backup & Restore** on
    synthetic test data.
-7. Click **Quit / Beenden** and verify the process exits cleanly with no error
-   or crash logs written under `%LOCALAPPDATA%\Fotoalbum\data\`.
+7. Click **Close / Beenden** and verify the process exits cleanly. Under
+   `%LOCALAPPDATA%\Fotoalbum\data\` there must be no `fotoalbum-error.log`, and
+   `fotoalbum-crash.log` must be empty.

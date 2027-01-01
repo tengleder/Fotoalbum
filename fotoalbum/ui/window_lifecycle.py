@@ -54,7 +54,7 @@ def attach_feature_controllers(
 
 
 def shutdown_main_window(window: object, event: object) -> None:
-    """Cancel running workers and close ``window`` immediately without blocking."""
+    """Hide ``window``, cancel workers with bounded waits, and accept the event."""
     w: Any = window
     ev: Any = event
     w.hide()

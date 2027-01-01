@@ -53,8 +53,9 @@ The **newest photos always appear at the top**.
 
 ![Single-photo viewer with original image and Back button](images/gui-viewer-en.png)
 
-- Click any picture in the **Viewer** once (or click **Full window**) to open
-  it large and sharp.
+- Click any picture in the **Viewer** or **People** tab once (or click **Full
+  window**) to open it large and sharp. In the **Albums** tab, **double-click** a
+  picture instead, because a single click marks it for removal there.
 - Step through photos using **← Previous** and **Next →** (or the left/right
   arrow keys on your keyboard).
 - **Straighten sideways photos (Rotate 90°):** Is a picture sideways or upside
@@ -103,6 +104,8 @@ changed. The same photo can appear in several albums at once.
   Click **Export album...** on the left and choose a destination folder — the
   new subfolder name defaults to the album name. Fotoalbum copies all photos
   into that folder while leaving your **original photos completely untouched**.
+  The original files are copied as they are, so your rotations and notes are not
+  part of the copies.
   When done, click **Open folder** to view the exported files right away.
 - **Rename or delete an album:** Use **Rename...** or **Delete album** on the
   left. **Your original photos on disk are always kept safe.**
@@ -215,16 +218,25 @@ crossfade transitions:
 - **Picture folders:** On first launch, Fotoalbum automatically adds your
   default Windows **Pictures** folder. You can re-add it anytime via
   **Windows Pictures folder**. Use **Add folder...** to include more folders
-  (such as an external drive), then click **Load pictures**. Files stored in
+  (such as an external drive). Keep **Also search subfolders** checked to
+  include all folders inside them (recommended), then click **Load pictures**.
+  Files stored in
   **OneDrive cloud-only** mode are skipped automatically so nothing hangs or
   downloads unexpectedly. During loading you can click **Cancel** or **Close**
   at any time. If you remove all folders and click **Load pictures** (or
   **Update database**), Fotoalbum asks for confirmation before clearing its
-  catalog — your original photos remain untouched.
+  catalog. Album contents, favorites, notes, and rotations are lost as well, but
+  your original photos remain untouched.
+- **Renamed or moved photos in Windows?** Fotoalbum treats them as new pictures
+  at the next update. Their notes, rotations, favorites, and album links are
+  lost. It is best to organize your files in Windows first and create albums and
+  notes afterwards.
 - **Database folder:** Stores Fotoalbum's compact digital catalog and preview
   thumbnails for fast browsing. Your real photos are never modified. On every
-  startup, Fotoalbum saves an automatic backup of your picture catalog and
-  albums inside the **backups** subfolder (keeping the latest 10 copies).
+  startup, Fotoalbum saves an automatic backup of your picture catalog, albums,
+  notes, and rotations inside the **backups** subfolder (keeping the latest 10
+  copies). Your photos themselves are not included — use the full backup below
+  for that.
 - **Display and language:** Switch instantly between **Deutsch** and
   **English** and pick a comfortable text size (up to **16 pt**).
 - **Picture deletion (Safety):** **Disabled by default.** Only if you
@@ -237,16 +249,21 @@ crossfade transitions:
   4. Only after clicking **Delete selected** *and* confirming **Yes** are the
      photos permanently deleted from disk and removed from all albums.
 - **Full backup (.tar):** Click **Create backup...** to archive all indexed
-  photos plus your catalog and albums (excluding the regenerable thumbnail
-  cache) into uncompressed `.tar` file(s). Large collections are split
-  automatically into **3.5 GB parts** so they fit on standard USB drives. Click
-  **Restore backup...** and pick the first part to extract photos into a new
-  folder and restore all albums automatically.
+  photos plus your catalog, albums, notes, and rotations (excluding the
+  regenerable thumbnail cache) into uncompressed `.tar` file(s). Large
+  collections are split automatically into **3.5 GB parts** so they fit on
+  standard USB drives. Click **Restore backup...** and pick the first part to
+  extract photos into a new folder and restore all albums automatically.
+  **Important:** the current catalog with your present albums and notes is
+  replaced by the backup. Click **Cancel** to stop a restore; everything then
+  stays as it was and photos extracted so far are removed again.
 - **Danger Zone (reset everything):** At the bottom, the red-bordered **Danger
   Zone** lets you click **Reset databases & cache...** to wipe all saved
-  folders, catalog entries, albums, and cached thumbnails. Fotoalbum requires
+  folders, catalog entries, albums, favorites, notes, rotations, face-scan
+  results, and cached thumbnails. Fotoalbum requires
   **double confirmation** — there is **no undo**! Your **original photos on
-  disk always stay untouched**.
+  disk always stay untouched**. The automatic copies in the **backups** subfolder
+  are kept as well and still contain your previous albums and notes.
 
 ## 7. Don't worry — frequently asked questions
 
@@ -262,10 +279,10 @@ crossfade transitions:
   photos, your catalog, and your albums (excluding the thumbnail cache) into
   uncompressed `.tar` file(s), split automatically into **3.5 GB parts**. Use
   **Restore backup...** to restore everything into a new folder.
-- **"If I reset in the Danger Zone, are my photos gone?"**
-  No! After double confirmation, only the catalog, album lists, face-scan
-  results, and thumbnail cache are wiped (no undo). Your original photos on
-  disk stay untouched.
+- **"If I reset in the Danger Zone, are my photos gone?"** No! After double
+  confirmation, only the catalog, album lists, notes, rotations, face-scan
+  results, and thumbnail cache are wiped (no undo). Your original photos on disk
+  stay untouched.
 - **"Does Fotoalbum save names or biometric faceprints?"**
   No! Face detection in the **People** tab runs completely offline on your PC
   and stores only the count, relative box size, and confidence score — never
