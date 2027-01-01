@@ -290,6 +290,12 @@ standalone Windows executables (`--onedir` / `--onefile`) with PyInstaller
 (`packaging/fotoalbum.spec`, `scripts/build_exe.py`) and the optional Inno
 Setup 6 installer (`packaging/fotoalbum.iss`).
 
+## Contributors
+
+- **[tengleder](https://github.com/tengleder)**: author and maintainer
+- **[Gemini](https://gemini.google.com)** (Google): AI-assisted development
+- **[Claude](https://claude.com/claude-code)** (Anthropic): AI-assisted development
+
 ## License & Author
 
 Released under the [GNU General Public License v3.0](LICENSE)
