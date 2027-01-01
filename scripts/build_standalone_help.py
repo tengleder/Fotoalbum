@@ -452,6 +452,9 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>Bilder hinzufügen oder ändern:</strong> Klicken Sie rechts auf
           <span class="ui">+ Bilder hinzufügen...</span>. Im großen Fenster
           markieren Sie Bilder per Klick (<strong>grüner Haken</strong>).
+          Bilder mit braunem Rahmen und <strong>Im Album</strong> sind schon
+          enthalten; ein Klick darauf ändert den Hinweis in
+          <strong>Wird entfernt</strong>.
           Unten links verwirft <span class="ui">Abbrechen</span> alle Änderungen;
           unten rechts speichert <span class="ui">Übernehmen</span> Ihre Auswahl.</li>
       <li><strong>Bilder entfernen:</strong> Markieren Sie Bilder per Klick
@@ -502,7 +505,7 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
        <span class="ui">Personen suchen</span> <strong>nicht</strong> noch
        einmal drücken.</p>
 
-    <h3>Schritt 2: Die drei Filter-Einstellungen genau erklärt (wirken sofort)</h3>
+    <h3>Schritt 2: Die Filter-Einstellungen genau erklärt (wirken sofort)</h3>
     <p>Oben sehen Sie <span class="ui">Gefunden: X Bilder (Y von Z geprüft)</span>.
        Sobald Sie einen Regler bewegen oder die Genauigkeit umschalten,
        aktualisiert sich die Auswahl <strong>sofort</strong>. Die
@@ -766,7 +769,19 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>„Geänderte Ordner oder Bilder?“</strong>
           Fotoalbum erkennt Änderungen automatisch und fragt, ob das
           Inhaltsverzeichnis aktualisiert werden soll. Falls Sie ablehnen,
-          erscheint oben ein deutlicher gelber Hinweis.</li>
+          erscheint oben ein deutlicher gelber Hinweis. Werden
+          <strong>nicht mehr gefundene Bilder</strong> gemeldet, wählen Sie zuerst
+          <span class="ui">Nicht aktualisieren</span> und prüfen Sie, ob Fotos
+          verschoben wurden: Beim Aktualisieren gehen deren Notizen, Favoriten und
+          Albenzuordnungen verloren.</li>
+      <li><strong>„Welche Bildformate werden angezeigt?“</strong>
+          JPG, PNG, TIFF und WebP. HEIC-Fotos (häufig bei iPhones) und Rohdateien
+          von Kameras erscheinen in der Übersicht, können aber derzeit nicht
+          angezeigt werden.</li>
+      <li><strong>„Zurücksetzen oder Wiederherstellen hat nicht geklappt?“</strong>
+          Ihre bisherige Datenbank bleibt unverändert. Meist benutzt ein anderes
+          Programm die Dateien. Schließen Sie es und versuchen Sie es noch
+          einmal.</li>
       <li><strong>„Speichert Fotoalbum biometrische Gesichtsdaten?“</strong>
           Nein! Im Reiter <span class="ui">Personen</span> werden nur Anzahl,
           Größe und Sicherheit der gefundenen Gesichter lokal gespeichert –
@@ -970,7 +985,10 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           with a <span class="ui">Cancel</span> button appears at the bottom.</li>
       <li><strong>Add or change pictures:</strong> Click
           <span class="ui">+ Add pictures...</span> on the right. Mark photos
-          with a click (<strong>green check mark</strong>). Bottom left
+          with a click (<strong>green check mark</strong>).
+          Photos with a brown frame and <strong>In album</strong> are already
+          included; clicking one changes the label to
+          <strong>Will be removed</strong>. Bottom left
           <span class="ui">Cancel</span> discards changes; bottom right
           <span class="ui">Apply</span> saves them.</li>
       <li><strong>Remove pictures:</strong> Mark photos with a click
@@ -1017,7 +1035,7 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
        sliders <strong>never</strong> requires clicking
        <span class="ui">Find people</span> again.</p>
 
-    <h3>Step 2: How the three filter controls work (instant updates)</h3>
+    <h3>Step 2: How the filter controls work (instant updates)</h3>
     <p>At the top, <span class="ui">Found: X pictures (Y of Z scanned)</span>
        shows how many scanned photos match right now. Moving any slider or
        changing strictness updates the grid <strong>immediately</strong>.
@@ -1260,7 +1278,16 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           after double confirmation (no undo). Original photos stay untouched.</li>
       <li><strong>“Changed folders or pictures?”</strong>
           Fotoalbum detects changes automatically and offers to update the
-          catalog. If skipped, a clear amber banner appears at the top.</li>
+          catalog. If skipped, a clear amber banner appears at the top. If
+          <strong>pictures no longer found</strong> are listed, choose
+          <span class="ui">Do not update</span> first and check whether photos were
+          moved: updating removes their notes, favorites, and album links.</li>
+      <li><strong>“Which image formats are displayed?”</strong>
+          JPG, PNG, TIFF, and WebP. HEIC photos (common on iPhones) and camera raw
+          files appear in the overview but currently cannot be displayed.</li>
+      <li><strong>“Reset or restore did not work?”</strong>
+          Your current database remains unchanged. Usually another program is using
+          the files. Close it and try again.</li>
       <li><strong>“Does Fotoalbum store biometric faceprints?”</strong>
           No! The <span class="ui">People</span> tab stores only face count,
           relative box size, and confidence locally — never names, cropped

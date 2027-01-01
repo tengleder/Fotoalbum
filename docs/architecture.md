@@ -2,8 +2,7 @@
 
 Fotoalbum uses a strictly layered, modular architecture (every production file
 `<= 300` lines, enforced automatically by `tests/test_architecture.py`) built
-to handle **up to 45,000 images** smoothly on desktop hardware and ready for
-Step 2 album features.
+to handle **up to 45,000 images** smoothly on desktop hardware.
 
 ## 45,000-image design decisions
 
@@ -15,7 +14,7 @@ Step 2 album features.
 | Date-range filtering | Full in-memory linear scan | Indexed `BETWEEN` on `(taken_at, path)` |
 | Incremental rescan | Rewrite entire file on any change | Single transaction upsert/delete for changed rows |
 | Crash safety | Partial write risks corruption | ACID atomic commits |
-| Step 2 albums | Fragile duplicated paths | Relational `albums` + `album_pictures` tables with FK cascade |
+| Albums | Fragile duplicated paths | Relational `albums` + `album_pictures` tables with FK cascade |
 
 The local catalog lives under `data/catalog.sqlite3` (gitignored) and the packed
 thumbnail cache lives under `data/thumbnails.sqlite3` (configurable via the
@@ -101,9 +100,9 @@ caps all background worker pools at **at most 80%** via
 | `fotoalbum.ui` | stdlib, `PySide6`, `domain`, `application` | `infrastructure` |
 | `main.py` (composition root) | All layers | — |
 
-## Step 2 album architecture
+## Album and tab architecture
 
-Step 2 builds reference-only albums directly on the existing `albums` and
+Reference-only albums build directly on the existing `albums` and
 `album_pictures` tables (zero file duplication or edits to original photos):
 
 - `SqliteAlbumRepository` (`fotoalbum/infrastructure/sqlite_albums.py`) manages
@@ -136,7 +135,9 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     subfolder-generating, exporting to a chosen folder (`album_export.py`,
     `AlbumExportDialog`, `AlbumExportController`), red-cross batch removal
     (`Del`/`Entf`) with Undo, and the 80%-size `AlbumAddPicturesDialog` with
-    staged **Cancel / Apply** (`Abbrechen` / `Übernehmen`).
+    staged **Cancel / Apply** (`Abbrechen` / `Übernehmen`). The picker marks
+    saved, newly picked, and to-be-removed pictures differently
+    (`resolve_tile_mark()` in `gallery_delegate.py`, `SAVED_MEMBER_ROLE`).
 
   - **People** (`Personen`) hosts 100% local offline face detection powered by
     **OpenCV YuNet** (`YuNetFaceDetector`, bundled MIT-licensed

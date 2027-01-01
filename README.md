@@ -88,7 +88,8 @@ with no IT background.
 - One-click **Albums from subfolders** (`Alben aus Unterordnern`) to turn
   existing folder trees into matching albums automatically.
 - Spacious **Add pictures** dialog reusing the same date filter, timeline, and
-  preview navigation as the **Viewer**, with staged **`Cancel`** (left,
+  preview navigation as the **Viewer**, labels for pictures that are already in
+  the album or will be removed, and staged **`Cancel`** (left,
   discards changes) and **`Apply`** (right, saves your selection) buttons.
 - **Batch removal** with bold **red cross (`✕`) and frame** markers,
   **`Del` / `Entf`** shortcut, and single-step **Undo** (`Rückgängig`).
@@ -137,6 +138,8 @@ with no IT background.
 - Configurable **Database folder** with live switching, a reset-to-default
   button, and automatic **startup backups** of your picture catalog, albums, and
   notes (retaining the latest **10** copies).
+- Displays **JPG, PNG, TIFF, and WebP**. HEIC and camera raw files are indexed but
+  currently cannot be displayed.
 - Automatic background **change detection** comparing your folders and photos
   against the saved catalog; offers to update and shows a clear warning dialog
   and persistent amber banner if skipped.

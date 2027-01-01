@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoalbum Hilfe (Version 2.12.1)</title>
+<title>Fotoalbum Hilfe (Version 2.13.0)</title>
 <style>
 :root {
   --text-size: 19px;
@@ -189,7 +189,7 @@ footer {
 </head>
 <body>
 <div class="toolbar" role="region" aria-label="Lesehilfe">
-  <span class="toolbar-title">Fotoalbum – Benutzerhilfe (Version 2.12.1)</span>
+  <span class="toolbar-title">Fotoalbum – Benutzerhilfe (Version 2.13.0)</span>
   <button type="button" class="btn" id="btn-smaller">Kleiner (A−)</button>
   <button type="button" class="btn" id="btn-reset">Normal</button>
   <button type="button" class="btn" id="btn-larger">Größer (A+)</button>
@@ -377,6 +377,9 @@ footer {
       <li><strong>Bilder hinzufügen oder ändern:</strong> Klicken Sie rechts auf
           <span class="ui">+ Bilder hinzufügen...</span>. Im großen Fenster
           markieren Sie Bilder per Klick (<strong>grüner Haken</strong>).
+          Bilder mit braunem Rahmen und <strong>Im Album</strong> sind schon
+          enthalten; ein Klick darauf ändert den Hinweis in
+          <strong>Wird entfernt</strong>.
           Unten links verwirft <span class="ui">Abbrechen</span> alle Änderungen;
           unten rechts speichert <span class="ui">Übernehmen</span> Ihre Auswahl.</li>
       <li><strong>Bilder entfernen:</strong> Markieren Sie Bilder per Klick
@@ -427,7 +430,7 @@ footer {
        <span class="ui">Personen suchen</span> <strong>nicht</strong> noch
        einmal drücken.</p>
 
-    <h3>Schritt 2: Die drei Filter-Einstellungen genau erklärt (wirken sofort)</h3>
+    <h3>Schritt 2: Die Filter-Einstellungen genau erklärt (wirken sofort)</h3>
     <p>Oben sehen Sie <span class="ui">Gefunden: X Bilder (Y von Z geprüft)</span>.
        Sobald Sie einen Regler bewegen oder die Genauigkeit umschalten,
        aktualisiert sich die Auswahl <strong>sofort</strong>. Die
@@ -691,7 +694,19 @@ footer {
       <li><strong>„Geänderte Ordner oder Bilder?“</strong>
           Fotoalbum erkennt Änderungen automatisch und fragt, ob das
           Inhaltsverzeichnis aktualisiert werden soll. Falls Sie ablehnen,
-          erscheint oben ein deutlicher gelber Hinweis.</li>
+          erscheint oben ein deutlicher gelber Hinweis. Werden
+          <strong>nicht mehr gefundene Bilder</strong> gemeldet, wählen Sie zuerst
+          <span class="ui">Nicht aktualisieren</span> und prüfen Sie, ob Fotos
+          verschoben wurden: Beim Aktualisieren gehen deren Notizen, Favoriten und
+          Albenzuordnungen verloren.</li>
+      <li><strong>„Welche Bildformate werden angezeigt?“</strong>
+          JPG, PNG, TIFF und WebP. HEIC-Fotos (häufig bei iPhones) und Rohdateien
+          von Kameras erscheinen in der Übersicht, können aber derzeit nicht
+          angezeigt werden.</li>
+      <li><strong>„Zurücksetzen oder Wiederherstellen hat nicht geklappt?“</strong>
+          Ihre bisherige Datenbank bleibt unverändert. Meist benutzt ein anderes
+          Programm die Dateien. Schließen Sie es und versuchen Sie es noch
+          einmal.</li>
       <li><strong>„Speichert Fotoalbum biometrische Gesichtsdaten?“</strong>
           Nein! Im Reiter <span class="ui">Personen</span> werden nur Anzahl,
           Größe und Sicherheit der gefundenen Gesichter lokal gespeichert –
@@ -702,7 +717,7 @@ footer {
           und <span class="ui">Beenden</span>.</li>
     </ul>
   </section>
-  <footer>Fotoalbum Benutzerhilfe · Version 2.12.1 · Funktioniert vollständig ohne Internetverbindung.</footer>
+  <footer>Fotoalbum Benutzerhilfe · Version 2.13.0 · Funktioniert vollständig ohne Internetverbindung.</footer>
 </main>
 <script>
 (function () {

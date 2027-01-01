@@ -149,12 +149,14 @@ class PicturePreviewPanel(QWidget):
         self,
         active: bool,
         member_ids: frozenset[int] = frozenset(),
+        saved_ids: frozenset[int] = frozenset(),
     ) -> None:
-        """Enable/disable click-to-toggle green-check album picker mode."""
+        """Enable/disable album picker mode, labeling already saved members."""
         self._album_click_mode = active
         self._delete_click_mode = False
         self._marked_ids = member_ids if active else frozenset()
         self._delegate.set_mark_mode("add")
+        self._model.set_saved_member_ids(saved_ids if active else frozenset())
         self._model.set_album_member_ids(self._marked_ids)
         self.list_view.viewport().update()
 
@@ -215,6 +217,9 @@ class PicturePreviewPanel(QWidget):
         self.toolbar.retranslate_ui(translator)
         self.single_view.retranslate_ui(translator)
         self._model.set_language(translator.language)
+        self._delegate.set_membership_labels(
+            translator.t("album.mark_saved"), translator.t("album.mark_removed")
+        )
         self.timeline_rail.set_translator(translator)
         self._update_empty_and_count()
 

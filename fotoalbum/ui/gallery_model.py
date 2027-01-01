@@ -20,6 +20,7 @@ CAPTION_DATE_ROLE = int(Qt.ItemDataRole.UserRole) + 4
 IN_ALBUM_ROLE = int(Qt.ItemDataRole.UserRole) + 5
 FAVORITE_ROLE = int(Qt.ItemDataRole.UserRole) + 6
 ROTATION_ROLE = int(Qt.ItemDataRole.UserRole) + 7
+SAVED_MEMBER_ROLE = int(Qt.ItemDataRole.UserRole) + 8
 
 _MAX_MEMORY_PIXMAPS = 1000
 
@@ -48,6 +49,7 @@ class PictureGalleryModel(QAbstractListModel):
         self._max_cache_items = max(1, max_cache_items)
         self._pictures: tuple[PictureItem, ...] = ()
         self._album_member_ids: frozenset[int] = frozenset()
+        self._saved_member_ids: frozenset[int] = frozenset()
         self._favorite_ids: frozenset[int] = frozenset()
         self._rotations: dict[int, int] = {}
         self._rows_by_key: dict[str, list[int]] = {}
@@ -91,6 +93,16 @@ class PictureGalleryModel(QAbstractListModel):
             top = self.index(0, 0)
             bottom = self.index(len(self._pictures) - 1, 0)
             self.dataChanged.emit(top, bottom, [IN_ALBUM_ROLE])
+
+    def set_saved_member_ids(self, member_ids: frozenset[int]) -> None:
+        """Update IDs already stored in the album being edited and repaint."""
+        if self._saved_member_ids == member_ids:
+            return
+        self._saved_member_ids = member_ids
+        if self._pictures:
+            top = self.index(0, 0)
+            bottom = self.index(len(self._pictures) - 1, 0)
+            self.dataChanged.emit(top, bottom, [SAVED_MEMBER_ROLE])
 
     def set_favorite_ids(self, favorite_ids: frozenset[int]) -> None:
         """Update favorite picture IDs and refresh heart badges in the grid."""
@@ -164,6 +176,11 @@ class PictureGalleryModel(QAbstractListModel):
             return (
                 picture.picture_id is not None
                 and picture.picture_id in self._album_member_ids
+            )
+        if role == SAVED_MEMBER_ROLE:
+            return (
+                picture.picture_id is not None
+                and picture.picture_id in self._saved_member_ids
             )
         if role == FAVORITE_ROLE:
             return (

@@ -95,6 +95,11 @@ changed. The same photo can appear in several albums at once.
   picker dialog opens that works just like the Viewer:
   - Clicking a photo adds a **green check mark** (included in the album).
     Clicking it again removes the check mark.
+  - Pictures already in the album have a **brown frame** and the label **In
+    album**. Clicking one changes the label to **Will be removed** (red frame);
+    clicking again undoes this.
+  - The top right shows how many pictures are already in the album, new, or going
+    to be removed.
   - **Bottom left — Cancel:** Discards all changes; the album stays unchanged.
   - **Bottom right — Apply:** Saves your selection into the album.
 - **Remove pictures from an album:** Click one or more pictures in the album
@@ -129,7 +134,7 @@ photos. Once every photo has been scanned, clicking it again skips scanning and
 shows *"All pictures have already been scanned for faces."* Moving the sliders
 **never** requires clicking **Find people** again.
 
-### Step 2: How the three filter controls work (instant updates)
+### Step 2: How the filter controls work (instant updates)
 
 At the top, **Found: X pictures (Y of Z scanned)** shows how many already
 scanned photos match right now. Moving any slider or changing strictness
@@ -231,6 +236,9 @@ crossfade transitions:
   at the next update. Their notes, rotations, favorites, and album links are
   lost. It is best to organize your files in Windows first and create albums and
   notes afterwards.
+- **Which image formats are displayed?** JPG, PNG, TIFF, and WebP. **HEIC**
+  photos (common on iPhones) and camera raw files (such as CR2, NEF, ARW, DNG)
+  appear in the overview but currently **cannot be displayed**.
 - **Database folder:** Stores Fotoalbum's compact digital catalog and preview
   thumbnails for fast browsing. Your real photos are never modified. On every
   startup, Fotoalbum saves an automatic backup of your picture catalog, albums,
@@ -248,6 +256,9 @@ crossfade transitions:
      nothing is deleted.
   4. Only after clicking **Delete selected** *and* confirming **Yes** are the
      photos permanently deleted from disk and removed from all albums.
+
+  The full-size view then also offers **Delete picture** (or the **Del** key) for
+  the single photo, again with a confirmation.
 - **Full backup (.tar):** Click **Create backup...** to archive all indexed
   photos plus your catalog, albums, notes, and rotations (excluding the
   regenerable thumbnail cache) into uncompressed `.tar` file(s). Large
@@ -283,6 +294,16 @@ crossfade transitions:
   confirmation, only the catalog, album lists, notes, rotations, face-scan
   results, and thumbnail cache are wiped (no undo). Your original photos on disk
   stay untouched.
+- **"Fotoalbum reports changes to my pictures — what should I do?"**
+  Fotoalbum automatically compares your folders with its catalog. For new
+  pictures, click **Update now**. If it lists **Pictures no longer found**, click
+  **Do not update** first and check whether photos were moved, for example:
+  updating removes the notes, favorites, and album links of those pictures. If you
+  decline, an amber banner with the button **Update database** appears at the top.
+- **"Reset or restore did not work — what now?"**
+  Your current database then remains unchanged. Usually another program is using
+  the files, such as a second Fotoalbum window or backup software. Close it and
+  try again.
 - **"Does Fotoalbum save names or biometric faceprints?"**
   No! Face detection in the **People** tab runs completely offline on your PC
   and stores only the count, relative box size, and confidence score — never

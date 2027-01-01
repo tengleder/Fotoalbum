@@ -243,6 +243,13 @@ Stores one metadata row per indexed picture file.
 
 **Index:** `idx_pictures_taken_at ON pictures (taken_at, path)`.
 
+#### Supported formats
+
+`DEFAULT_IMAGE_EXTENSIONS` also indexes `.heic`, `.raw`, `.cr2`, `.nef`, `.arw`,
+and `.dng`, but the bundled Qt and Pillow versions cannot decode them. Such
+files appear without a preview, and the full-size view reports that they cannot
+be opened.
+
 #### Capture-date extraction rules
 
 During indexing, `fotoalbum/infrastructure/exif_reader.py` reads at most **64 KB**

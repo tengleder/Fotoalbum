@@ -59,6 +59,7 @@ class AlbumAddPicturesDialog(QDialog):
         self._album_name = album_name
         self._query_pictures = query_pictures
         self._translator = translator
+        self._saved_member_ids = member_ids
         self._pending_member_ids: set[int] = set(member_ids)
         if parent is not None and parent.width() > 0 and parent.height() > 0:
             self.resize(
@@ -71,6 +72,8 @@ class AlbumAddPicturesDialog(QDialog):
 
         self.header_label = QLabel()
         self.header_label.setStyleSheet("color: #78350f; font-weight: bold;")
+        self.summary_label = QLabel()
+        self.summary_label.setStyleSheet("color: #78350f;")
         self.hint_label = QLabel(translator.t("album.add_dialog_hint"))
         self.hint_label.setWordWrap(True)
         self.hint_label.setStyleSheet("color: #92400e; font-weight: bold;")
@@ -80,7 +83,6 @@ class AlbumAddPicturesDialog(QDialog):
         self.preview_panel = PicturePreviewPanel(
             loader, translator, font_point_size=font_point_size
         )
-        self.preview_panel.set_album_selection_mode(True, member_ids)
 
         self.cancel_button = QPushButton(translator.t("button.cancel"))
         self.cancel_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
@@ -98,7 +100,10 @@ class AlbumAddPicturesDialog(QDialog):
         root = QVBoxLayout(self)
         root.setContentsMargins(14, 12, 14, 12)
         root.setSpacing(8)
-        root.addWidget(self.header_label)
+        header_row = QHBoxLayout()
+        header_row.addWidget(self.header_label, stretch=1)
+        header_row.addWidget(self.summary_label)
+        root.addLayout(header_row)
         root.addWidget(self.hint_label)
         root.addWidget(self.date_filter_bar)
         root.addWidget(self.preview_panel, stretch=1)
@@ -122,8 +127,11 @@ class AlbumAddPicturesDialog(QDialog):
         self.date_filter_bar.set_date_bounds(summary.earliest_date, summary.latest_date)
         self.date_filter_bar.set_selection_counts(summary.picture_count, count)
         self.preview_panel.set_pictures(summary.pictures, has_loaded=count > 0)
+        self._sync_marks()
+
+    def _sync_marks(self) -> None:
         self.preview_panel.set_album_selection_mode(
-            True, frozenset(self._pending_member_ids)
+            True, frozenset(self._pending_member_ids), self._saved_member_ids
         )
 
     def _on_filter_changed(self, bounds: object) -> None:
@@ -143,6 +151,15 @@ class AlbumAddPicturesDialog(QDialog):
                 count=len(self._pending_member_ids),
             )
         )
+        saved, pending = self._saved_member_ids, self._pending_member_ids
+        self.summary_label.setText(
+            self._translator.t(
+                "album.add_dialog_summary",
+                saved=len(saved & pending),
+                added=len(pending - saved),
+                removed=len(saved - pending),
+            )
+        )
 
     def _on_picture_clicked(self, picture: object) -> None:
         if not isinstance(picture, PictureItem) or picture.picture_id is None:
@@ -151,9 +168,7 @@ class AlbumAddPicturesDialog(QDialog):
             self._pending_member_ids.discard(picture.picture_id)
         else:
             self._pending_member_ids.add(picture.picture_id)
-        self.preview_panel.set_album_selection_mode(
-            True, frozenset(self._pending_member_ids)
-        )
+        self._sync_marks()
         self._update_header()
 
     def done(self, result: int) -> None:

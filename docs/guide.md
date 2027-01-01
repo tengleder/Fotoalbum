@@ -109,6 +109,11 @@ mehreren Alben gleichzeitig vorkommen.
   funktioniert wie der Bildbetrachter:
   - Ein Klick auf ein Bild versieht es mit einem **grünen Haken** (wird in das
     Album aufgenommen). Ein zweiter Klick entfernt den Haken wieder.
+  - Bilder, die schon im Album sind, haben einen **braunen Rahmen** und den
+    Hinweis **Im Album**. Ein Klick darauf ändert den Hinweis in **Wird
+    entfernt** (roter Rahmen); ein weiterer Klick macht das rückgängig.
+  - Oben rechts sehen Sie, wie viele Bilder schon im Album sind, neu dazukommen
+    oder entfernt werden.
   - **Unten links – Abbrechen:** Verwirft alle Änderungen, das Album bleibt so,
     wie es vorher war.
   - **Unten rechts – Übernehmen:** Speichert Ihre Auswahl erst jetzt in das
@@ -151,7 +156,7 @@ Suchlauf und unten erscheint der Hinweis *„Alle Bilder sind bereits auf Gesich
 geprüft.“* Wenn Sie nur die Regler verschieben, müssen Sie **Personen suchen**
 **nicht** noch einmal drücken.
 
-### Schritt 2: Die drei Filter-Einstellungen genau erklärt (wirken sofort)
+### Schritt 2: Die Filter-Einstellungen genau erklärt (wirken sofort)
 
 Oben sehen Sie die Anzeige **Gefunden: X Bilder (Y von Z geprüft)**. Sobald Sie
 einen Regler bewegen oder die Genauigkeit umschalten, aktualisiert sich die
@@ -265,6 +270,10 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   nächsten Aktualisieren wie neue Bilder. Notizen, Drehungen, Favoriten und die
   Zuordnung zu Alben gehen für diese Bilder verloren. Ordnen Sie Ihre Fotos
   deshalb am besten zuerst in Windows und legen Sie danach Alben und Notizen an.
+- **Welche Bildformate werden angezeigt?** JPG, PNG, TIFF und WebP. Fotos im
+  Format **HEIC** (häufig bei iPhones) und Rohdateien von Kameras (zum Beispiel
+  CR2, NEF, ARW, DNG) erscheinen zwar in der Übersicht, können aber derzeit
+  **nicht angezeigt** werden.
 - **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
   digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell
   lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt. Bei jedem
@@ -286,6 +295,9 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   4. Erst wenn Sie auf **Ausgewählte löschen** klicken *und* die
      Sicherheitsabfrage ausdrücklich mit **Ja** bestätigen, werden die Fotos
      dauerhaft von der Festplatte und aus allen Alben entfernt.
+
+  In der Großansicht gibt es dann auch den Knopf **Bild löschen** (oder die Taste
+  **Entf**) für das einzelne Foto – ebenfalls mit Sicherheitsabfrage.
 - **Vollständige Datensicherung (.tar):** Mit **Sicherung erstellen...**
   speichert Fotoalbum alle Ihre Bilder sowie Ihren Bild-Index, Ihre Alben,
   Notizen und Drehungen (ohne den großen Vorschaubild-Cache) in unkomprimierten
@@ -330,6 +342,18 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   Vorschaubild-Cache geleert
   (kein Rückgängig). Ihre Originalfotos auf der Festplatte bleiben völlig
   unberührt.
+- **„Fotoalbum meldet Änderungen an meinen Bildern – was soll ich tun?“**
+  Fotoalbum vergleicht Ihre Ordner automatisch mit seinem Inhaltsverzeichnis.
+  Bei neuen Bildern klicken Sie auf **Jetzt aktualisieren**. Steht dort
+  **Nicht mehr gefundene Bilder**, klicken Sie zuerst auf **Nicht aktualisieren**
+  und prüfen Sie, ob zum Beispiel Fotos verschoben wurden: Beim Aktualisieren
+  gehen Notizen, Favoriten und Albenzuordnungen dieser Bilder verloren. Lehnen Sie
+  ab, erscheint oben ein gelber Hinweis mit dem Knopf **Datenbank
+  aktualisieren**.
+- **„Zurücksetzen oder Wiederherstellen hat nicht geklappt – was nun?“**
+  Ihre bisherige Datenbank bleibt dann unverändert. Meist benutzt gerade ein
+  anderes Programm die Dateien, zum Beispiel ein zweites Fotoalbum-Fenster oder
+  eine Datensicherung. Schließen Sie es und versuchen Sie es noch einmal.
 - **„Speichert Fotoalbum meinen Namen oder biometrische Gesichtsdaten?“**
   Nein! Die Gesichtersuche im Reiter **Personen** läuft komplett offline auf
   Ihrem Computer und merkt sich nur Anzahl, Größe und Erkennungs-Sicherheit der

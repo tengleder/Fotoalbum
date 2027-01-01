@@ -2,11 +2,11 @@
 
 Fotoalbum is a Python / Qt 6 (`PySide6`) desktop application for browsing and
 organizing large picture collections (designed for **up to 45,000 images**).
-Step 1 delivers multi-folder scanning, a configurable database folder,
+It offers multi-folder scanning, a configurable database folder,
 background reference-drift checking, incremental SQLite WAL indexing,
 multi-core EXIF parsing and thumbnail generation, a sizable 4:3 preview grid,
 a Year/Month timeline scrollbar, and inclusive start/end date filtering.
-Step 2 adds reference-only albums, one-click album assignment, an Albums
+It also provides reference-only albums, one-click album assignment, an Albums
 viewer with batch removal and Undo, subfolder-based album creation, album
 export to a chosen folder, 3.5 GB multi-part `.tar` full backup & restore
 (excluding the thumbnail cache), a double-confirmed Danger Zone database reset,
@@ -55,7 +55,7 @@ Play/Pause/Prev/Next controls, speed presets, and prepared music selection.
 - [Benutzerhilfe (Deutsch)](guide.md) — simple German step-by-step help.
 - [User guide (English)](guide-en.md) — plain-English step-by-step help.
 - [Architecture](architecture.md) — 45,000-image design decisions, multi-core
-  processing, layered architecture, and Step 2 album design.
+  processing, layered architecture, and album design.
 - [Database](database.md) — SQLite WAL schemas, ER diagram, thumbnail BLOB
   cache, PRAGMA settings, live storage switching, and backup notes.
 - [Development](development.md) — module map, coding rules, CPU budget, i18n

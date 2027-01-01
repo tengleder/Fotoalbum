@@ -2,10 +2,10 @@
 ; Compile after running:
 ;   .\.venv\Scripts\python.exe scripts\build_exe.py --mode onedir
 ; Override version if needed:
-;   iscc /DAppVersion=2.12.1 packaging\fotoalbum.iss
+;   iscc /DAppVersion=2.13.0 packaging\fotoalbum.iss
 
 #ifndef AppVersion
-  #define AppVersion "2.12.1"
+  #define AppVersion "2.13.0"
 #endif
 
 #define AppName "Fotoalbum"

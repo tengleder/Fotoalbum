@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoalbum Help (Version 2.12.1)</title>
+<title>Fotoalbum Help (Version 2.13.0)</title>
 <style>
 :root {
   --text-size: 19px;
@@ -189,7 +189,7 @@ footer {
 </head>
 <body>
 <div class="toolbar" role="region" aria-label="Reading controls">
-  <span class="toolbar-title">Fotoalbum – User Guide (Version 2.12.1)</span>
+  <span class="toolbar-title">Fotoalbum – User Guide (Version 2.13.0)</span>
   <button type="button" class="btn" id="btn-smaller">Smaller (A−)</button>
   <button type="button" class="btn" id="btn-reset">Normal</button>
   <button type="button" class="btn" id="btn-larger">Larger (A+)</button>
@@ -363,7 +363,10 @@ footer {
           with a <span class="ui">Cancel</span> button appears at the bottom.</li>
       <li><strong>Add or change pictures:</strong> Click
           <span class="ui">+ Add pictures...</span> on the right. Mark photos
-          with a click (<strong>green check mark</strong>). Bottom left
+          with a click (<strong>green check mark</strong>).
+          Photos with a brown frame and <strong>In album</strong> are already
+          included; clicking one changes the label to
+          <strong>Will be removed</strong>. Bottom left
           <span class="ui">Cancel</span> discards changes; bottom right
           <span class="ui">Apply</span> saves them.</li>
       <li><strong>Remove pictures:</strong> Mark photos with a click
@@ -410,7 +413,7 @@ footer {
        sliders <strong>never</strong> requires clicking
        <span class="ui">Find people</span> again.</p>
 
-    <h3>Step 2: How the three filter controls work (instant updates)</h3>
+    <h3>Step 2: How the filter controls work (instant updates)</h3>
     <p>At the top, <span class="ui">Found: X pictures (Y of Z scanned)</span>
        shows how many scanned photos match right now. Moving any slider or
        changing strictness updates the grid <strong>immediately</strong>.
@@ -653,7 +656,16 @@ footer {
           after double confirmation (no undo). Original photos stay untouched.</li>
       <li><strong>“Changed folders or pictures?”</strong>
           Fotoalbum detects changes automatically and offers to update the
-          catalog. If skipped, a clear amber banner appears at the top.</li>
+          catalog. If skipped, a clear amber banner appears at the top. If
+          <strong>pictures no longer found</strong> are listed, choose
+          <span class="ui">Do not update</span> first and check whether photos were
+          moved: updating removes their notes, favorites, and album links.</li>
+      <li><strong>“Which image formats are displayed?”</strong>
+          JPG, PNG, TIFF, and WebP. HEIC photos (common on iPhones) and camera raw
+          files appear in the overview but currently cannot be displayed.</li>
+      <li><strong>“Reset or restore did not work?”</strong>
+          Your current database remains unchanged. Usually another program is using
+          the files. Close it and try again.</li>
       <li><strong>“Does Fotoalbum store biometric faceprints?”</strong>
           No! The <span class="ui">People</span> tab stores only face count,
           relative box size, and confidence locally — never names, cropped
@@ -664,7 +676,7 @@ footer {
           and <span class="ui">Close</span>.</li>
     </ul>
   </section>
-  <footer>Fotoalbum User Guide · Version 2.12.1 · Works completely offline with no internet connection.</footer>
+  <footer>Fotoalbum User Guide · Version 2.13.0 · Works completely offline with no internet connection.</footer>
 </main>
 <script>
 (function () {

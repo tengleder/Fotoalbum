@@ -3,6 +3,29 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.13.0] - 2027-01-01
+
+### Added
+
+- The **Add pictures** window distinguishes pictures that are already in the
+  album (amber frame, label **In album**), newly picked ones (green check), and
+  album pictures that will be removed (red frame, label **Will be removed**), and
+  shows a live count of all three.
+
+### Documentation
+
+- Manuals now explain the change-detection prompt, what to do when a reset or
+  restore fails, deleting a single picture, and which image formats can be
+  displayed (HEIC and camera raw files cannot).
+- Completed the module and test overview and removed outdated "Step 1 / Step 2"
+  wording.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 95 source
+  files), and `mkdocs build --strict` pass; all 151 tests pass, also in a fresh
+  clone.
+
 ## [2.12.1] - 2027-01-01
 
 ### Fixed

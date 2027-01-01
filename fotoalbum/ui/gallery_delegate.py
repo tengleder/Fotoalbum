@@ -13,6 +13,7 @@ from .gallery_model import (
     IN_ALBUM_ROLE,
     PIXMAP_ROLE,
     ROTATION_ROLE,
+    SAVED_MEMBER_ROLE,
 )
 from .styles import DEFAULT_FONT_POINT_SIZE, clamp_font_size
 
@@ -21,6 +22,31 @@ MIN_TILE_WIDTH: int = 160
 MAX_TILE_WIDTH: int = 640
 _PADDING = 8
 _IMAGE_GAP = 6
+
+_TileColors = tuple[str, str, int]
+# Keys: mark style and whether the tile is also the current (selected) one.
+_MARK_COLORS: dict[tuple[str, bool], _TileColors] = {
+    ("add", False): ("#dcfce7", "#16a34a", 5),
+    ("add", True): ("#bbf7d0", "#15803d", 5),
+    ("remove", False): ("#fee2e2", "#dc2626", 5),
+    ("remove", True): ("#fecaca", "#b91c1c", 5),
+    ("saved", False): ("#fef3c7", "#b45309", 5),
+    ("saved", True): ("#fde68a", "#92400e", 5),
+}
+_LABEL_COLORS: dict[str, str] = {"saved": "#92400e", "remove": "#b91c1c"}
+
+
+def resolve_tile_mark(mark_mode: str, *, marked: bool, saved: bool) -> str | None:
+    """Return the mark style of a tile, or ``None`` when it is unmarked.
+
+    Args:
+        mark_mode: ``"add"`` for picking and ``"remove"`` for deleting pictures.
+        marked: Whether the picture is part of the current selection.
+        saved: Whether the picture is already stored in the edited album.
+    """
+    if not saved:
+        return mark_mode if marked else None
+    return "saved" if marked else "remove"
 
 
 def compute_image_height(tile_width: int) -> int:
@@ -72,6 +98,11 @@ class PictureTileDelegate(QStyledItemDelegate):
         self._tile_width = max(MIN_TILE_WIDTH, min(MAX_TILE_WIDTH, tile_width))
         self._font_point_size = clamp_font_size(font_point_size)
         self._mark_mode = mark_mode
+        self._saved_label, self._removed_label = "", ""
+
+    def set_membership_labels(self, saved: str, removed: str) -> None:
+        """Set localized texts for album pictures that are kept or removed."""
+        self._saved_label, self._removed_label = saved, removed
 
     def set_tile_width(self, width: int) -> None:
         """Update the 4:3 image frame width."""
@@ -107,17 +138,13 @@ class PictureTileDelegate(QStyledItemDelegate):
         card_rect = option.rect.adjusted(3, 3, -3, -3)
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
-        in_album = bool(index.data(IN_ALBUM_ROLE))
+        saved = bool(index.data(SAVED_MEMBER_ROLE))
+        mark = resolve_tile_mark(
+            self._mark_mode, marked=bool(index.data(IN_ALBUM_ROLE)), saved=saved
+        )
 
-        is_remove = self._mark_mode == "remove"
-        if in_album and selected:
-            bg, border, pen_width = (
-                ("#fecaca", "#b91c1c", 5) if is_remove else ("#bbf7d0", "#15803d", 5)
-            )
-        elif in_album:
-            bg, border, pen_width = (
-                ("#fee2e2", "#dc2626", 5) if is_remove else ("#dcfce7", "#16a34a", 5)
-            )
+        if mark is not None:
+            bg, border, pen_width = _MARK_COLORS[mark, selected]
         elif selected:
             bg, border, pen_width = "#dbeafe", "#1d4ed8", 5
         elif hovered:
@@ -151,7 +178,10 @@ class PictureTileDelegate(QStyledItemDelegate):
             painter.setPen(QColor("#cbd5e0"))
             painter.drawRect(frame_rect.adjusted(0, 0, -1, -1))
 
-        if in_album:
+        if saved and mark is not None:
+            self._paint_membership_label(painter, option, frame_rect, mark)
+        elif mark is not None:
+            is_remove = mark == "remove"
             badge_size = 34
             badge_rect = QRect(
                 frame_rect.right() - badge_size - 5,
@@ -194,7 +224,7 @@ class PictureTileDelegate(QStyledItemDelegate):
 
         name_font = QFont(option.font)
         name_font.setPointSize(self._font_point_size)
-        name_font.setBold(in_album or selected)
+        name_font.setBold(mark is not None or selected)
         painter.setFont(name_font)
         painter.setPen(QColor("#1a202c"))
         elided = painter.fontMetrics().elidedText(
@@ -212,3 +242,34 @@ class PictureTileDelegate(QStyledItemDelegate):
         painter.drawText(date_rect, Qt.AlignmentFlag.AlignCenter, date_text)
 
         painter.restore()
+
+    def _paint_membership_label(
+        self,
+        painter: QPainter,
+        option: QStyleOptionViewItem,
+        frame_rect: QRect,
+        mark: str,
+    ) -> None:
+        """Draw a text band, so the state is not conveyed by color alone."""
+        text = f"✓ {self._saved_label}" if mark == "saved" else self._removed_label
+        if mark == "remove":
+            text = f"✕ {text}"
+        font = QFont(option.font)
+        font.setPointSize(min(self._font_point_size, 13))
+        font.setBold(True)
+        painter.setFont(font)
+        metrics = painter.fontMetrics()
+        height = metrics.height() + 8
+        band = QRect(
+            frame_rect.left(),
+            frame_rect.bottom() - height + 1,
+            frame_rect.width(),
+            height,
+        )
+        painter.fillRect(band, QColor(_LABEL_COLORS[mark]))
+        painter.setPen(QColor("#ffffff"))
+        painter.drawText(
+            band,
+            Qt.AlignmentFlag.AlignCenter,
+            metrics.elidedText(text, Qt.TextElideMode.ElideRight, band.width() - 8),
+        )
