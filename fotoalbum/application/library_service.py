@@ -83,6 +83,10 @@ class PictureLibraryService:
         self._catalog.save_folders((*saved, pictures_dir), recursive=True)
         return True
 
+    def has_catalog_data(self) -> bool:
+        """Return ``True`` when the catalog has saved folders or pictures."""
+        return bool(self._catalog.load_folders()) or self._catalog.count_pictures() > 0
+
     def delete_pictures(self, pictures: Sequence[PictureItem]) -> DeletePicturesResult:
         """Delete files from disk and remove corresponding catalog rows."""
         deleted_ids: list[int] = []
@@ -147,6 +151,7 @@ class PictureLibraryService:
         status_callback: StatusCallback | None = None,
         progress_callback: ProgressCallback | None = None,
         cancel_event: threading.Event | None = None,
+        allow_empty: bool = False,
     ) -> OrganizationSummary:
         """Scan folders, update the SQLite index incrementally, and query results.
 
@@ -156,26 +161,33 @@ class PictureLibraryService:
             status_callback: Optional callback receiving :class:`ScanStatus`.
             progress_callback: Optional callback receiving ``(completed, total)``.
             cancel_event: Optional cooperative cancellation flag.
+            allow_empty: When ``True``, allow an empty ``source_dirs`` list to
+                clear saved folders and indexed picture rows.
 
         Returns:
             Immutable :class:`OrganizationSummary` ordered by capture date.
 
         Raises:
-            MissingSourceFolderError: If ``config.source_dirs`` is empty.
+            MissingSourceFolderError: If ``config.source_dirs`` is empty and
+                ``allow_empty`` is ``False``.
             SyncCancelledError: If ``cancel_event`` is set during sync.
         """
-        if not config.source_dirs:
+        if not config.source_dirs and not allow_empty:
             raise MissingSourceFolderError("at least one source folder is required")
 
         if status_callback is not None:
             status_callback(ScanStatus(phase=ScanPhase.SCANNING))
 
-        scanned = self._scanner.scan_folders(
-            config.source_dirs,
-            recursive=config.recursive,
-            allowed_extensions=config.allowed_extensions,
-            progress_callback=progress_callback,
-            cancel_event=cancel_event,
+        scanned = (
+            self._scanner.scan_folders(
+                config.source_dirs,
+                recursive=config.recursive,
+                allowed_extensions=config.allowed_extensions,
+                progress_callback=progress_callback,
+                cancel_event=cancel_event,
+            )
+            if config.source_dirs
+            else ()
         )
         if cancel_event is not None and cancel_event.is_set():
             raise SyncCancelledError("sync cancelled")

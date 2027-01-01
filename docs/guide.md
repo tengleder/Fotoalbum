@@ -101,7 +101,10 @@ mehreren Alben gleichzeitig vorkommen.
   **OneDrive nur in der Wolke** liegen, werden automatisch übersprungen, damit
   das Programm nicht hängen bleibt und nichts ungefragt heruntergeladen wird.
   Während des Ladens können Sie jederzeit auf **Abbrechen** oder **Beenden**
-  klicken.
+  klicken. Wenn Sie alle Bilder-Ordner entfernen und anschließend auf
+  **Bilder laden** (oder **Datenbank aktualisieren**) klicken, fragt Fotoalbum
+  ausdrücklich nach, ob das Inhaltsverzeichnis geleert werden soll – Ihre
+  Originalfotos bleiben dabei immer erhalten.
 - **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
   digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell
   lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt. Bei jedem

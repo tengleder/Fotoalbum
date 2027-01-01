@@ -5,7 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .styles import BACK_BUTTON_STYLE, DANGER_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
 
@@ -46,6 +53,7 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
     image_label = QLabel()
     image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
     image_label.setWordWrap(True)
+    image_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
     image_label.setStyleSheet(CANVAS_STYLE)
     image_label.setMinimumSize(320, 220)
 

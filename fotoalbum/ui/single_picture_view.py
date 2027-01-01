@@ -38,6 +38,7 @@ class SinglePictureView(QWidget):
         super().__init__(parent)
         self._translator = translator
         self._pictures: tuple[PictureItem, ...] = ()
+        self._picture_by_path: dict[str, PictureItem] = {}
         self._index: int = -1
         self._active_request_id: int = 0
         self._missing_error_key: str | None = None
@@ -94,7 +95,9 @@ class SinglePictureView(QWidget):
         placeholder: QPixmap | None = None,
     ) -> None:
         """Display ``pictures[index]`` at full viewport resolution."""
-        self._pictures = pictures
+        if pictures is not self._pictures:
+            self._pictures = pictures
+            self._picture_by_path = {str(pic.path): pic for pic in pictures}
         self._missing_error_key = None
         self.image_label.clear()
         self.image_label.setStyleSheet(CANVAS_STYLE)
@@ -157,14 +160,13 @@ class SinglePictureView(QWidget):
         if not isinstance(image, QImage) or image.isNull():
             return
         target = self._physical_target_size()
-        for pic in self._pictures:
-            if str(pic.path) == path_str:
-                key = self._cache_key(pic, target)
-                self._cache[key] = image
-                self._cache.move_to_end(key)
-                while len(self._cache) > _MAX_ORIGINAL_CACHE:
-                    self._cache.popitem(last=False)
-                break
+        matched = self._picture_by_path.get(path_str)
+        if matched is not None:
+            key = self._cache_key(matched, target)
+            self._cache[key] = image
+            self._cache.move_to_end(key)
+            while len(self._cache) > _MAX_ORIGINAL_CACHE:
+                self._cache.popitem(last=False)
         current = self.current_picture
         if current is not None and (
             req_id == self._active_request_id or str(current.path) == path_str

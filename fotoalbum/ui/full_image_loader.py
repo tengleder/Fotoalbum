@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, Signal
-from PySide6.QtGui import QImage, QImageReader, QPixmap
+from PySide6.QtGui import QImage, QImageIOHandler, QImageReader, QPixmap
 
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.concurrency import compute_background_worker_count
@@ -21,8 +21,17 @@ def load_original_qimage(path: Path, target_size: QSize) -> QImage | None:
     reader.setAutoTransform(True)
     orig_size = reader.size()
     if orig_size.isValid() and not orig_size.isEmpty():
+        swaps_axes = bool(
+            reader.transformation()
+            & QImageIOHandler.Transformation.TransformationRotate90
+        )
+        fit_target = (
+            QSize(target_size.height(), target_size.width())
+            if swaps_axes
+            else target_size
+        )
         reader.setScaledSize(
-            orig_size.scaled(target_size, Qt.AspectRatioMode.KeepAspectRatio)
+            orig_size.scaled(fit_target, Qt.AspectRatioMode.KeepAspectRatio)
         )
     image = reader.read()
     return None if image.isNull() else image
@@ -61,12 +70,17 @@ class _OriginalTask(QRunnable):
         self._signals = signals
 
     def run(self) -> None:
-        image = load_original_qimage(self._path, self._target_size)
-        if image is not None:
-            self._signals.ready.emit(self._request_id, str(self._path), image)
-        else:
+        try:
+            image = load_original_qimage(self._path, self._target_size)
+            if image is not None:
+                self._signals.ready.emit(self._request_id, str(self._path), image)
+                return
             error_key = classify_missing_original_error(self._path)
             self._signals.failed.emit(self._request_id, str(self._path), error_key)
+        except Exception:
+            self._signals.failed.emit(
+                self._request_id, str(self._path), "viewer.original_unreadable"
+            )
 
 
 class AsyncOriginalLoader(QObject):
@@ -80,13 +94,24 @@ class AsyncOriginalLoader(QObject):
         super().__init__(parent)
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(min(2, compute_background_worker_count()))
-        self._signals = _OriginalSignals()
-        self._signals.ready.connect(self.image_ready.emit)
-        self._signals.failed.connect(self.image_failed.emit)
+        self._shutting_down = False
+        self._signals = _OriginalSignals(self)
+        self._signals.ready.connect(self._on_ready)
+        self._signals.failed.connect(self._on_failed)
         self._next_id = 0
+
+    def _on_ready(self, req_id: int, path_str: str, image: object) -> None:
+        if not self._shutting_down:
+            self.image_ready.emit(req_id, path_str, image)
+
+    def _on_failed(self, req_id: int, path_str: str, error_key: str) -> None:
+        if not self._shutting_down:
+            self.image_failed.emit(req_id, path_str, error_key)
 
     def request(self, path: Path, target_size: QSize) -> int:
         """Queue decoding ``path`` at ``target_size`` and return its request ID."""
+        if self._shutting_down:
+            return 0
         self._next_id += 1
         req_id = self._next_id
         self._pool.start(_OriginalTask(req_id, path, target_size, self._signals))
@@ -98,5 +123,6 @@ class AsyncOriginalLoader(QObject):
 
     def shutdown(self, timeout_ms: int = 5000) -> None:
         """Discard pending tasks and wait for active decodes to exit."""
+        self._shutting_down = True
         self._pool.clear()
         self._pool.waitForDone(timeout_ms)

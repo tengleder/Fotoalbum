@@ -113,12 +113,13 @@ class LibraryController(QObject):
         config: AppConfig,
         *,
         date_range: DateRange | None = None,
+        allow_empty: bool = False,
     ) -> bool:
         """Scan folders and update the SQLite catalog on a background thread."""
         if self.is_busy:
             self.status_changed.emit("status.busy", {})
             return False
-        if not config.source_dirs:
+        if not config.source_dirs and not allow_empty:
             self.status_changed.emit("status.choose_folder", {})
             return False
 
@@ -133,6 +134,7 @@ class LibraryController(QObject):
                 status_callback=status_callback,
                 progress_callback=progress_callback,
                 cancel_event=cancel_event,
+                allow_empty=allow_empty,
             )
 
         worker = TaskWorker(run_task)
@@ -185,6 +187,12 @@ class LibraryController(QObject):
     def _handle_succeeded(self, result: object) -> None:
         self.library_updated.emit(result)
         self.sync_succeeded.emit()
+        if (
+            isinstance(result, OrganizationSummary)
+            and not result.source_dirs
+            and (result.total_catalog_count or 0) == 0
+        ):
+            self.status_changed.emit("status.catalog_cleared", {})
 
     def _handle_cancelled(self) -> None:
         self.status_changed.emit("status.sync_cancelled", {})

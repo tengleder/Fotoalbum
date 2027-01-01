@@ -90,6 +90,18 @@ def show_originals_unavailable_warning(
     )
 
 
+def confirm_clear_catalog(parent: QWidget, translator: Translator) -> bool:
+    """Ask confirmation before clearing the catalog when no folders remain."""
+    reply = QMessageBox.warning(
+        parent,
+        translator.t("dialog.clear_catalog_title"),
+        translator.t("dialog.clear_catalog_body"),
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        QMessageBox.StandardButton.No,
+    )
+    return reply == QMessageBox.StandardButton.Yes
+
+
 class ReferenceWarningBanner(QFrame):
     """Persistent amber banner offering a one-click update after rejection."""
 

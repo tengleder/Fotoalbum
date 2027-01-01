@@ -14,6 +14,7 @@ file.
 | Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, and UI preferences |
 | Startup backups | `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3` | `backup_catalog_database` (`fotoalbum/infrastructure/sqlite_backup.py`) | Automatic WAL-safe online backup copies of `catalog.sqlite3` created on startup (latest 10 retained) |
 | Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `320×240` JPEG preview BLOBs (regenerable cache) |
+| Error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `install_error_logging` (`main.py`) | Created lazily only on unhandled exceptions or fatal faults under `pythonw.exe` |
 
 While a SQLite database is open in **Write-Ahead Logging (WAL)** mode, SQLite
 may also create sibling `<name>.sqlite3-wal` and `<name>.sqlite3-shm` sidecar
@@ -223,6 +224,10 @@ preserves album links:
    `pictures.id`** so existing `album_pictures` references remain intact.
 5. Deletes rows whose `path` is no longer present on disk; `ON DELETE CASCADE`
    automatically removes any orphaned rows from `album_pictures`.
+6. When a populated catalog has all source folders removed and the user confirms
+   the **Clear database?** prompt (`confirm_clear_catalog`), `sync_library(...,
+   allow_empty=True)` saves `source_folders = ()` and clears `pictures` (and
+   cascading `album_pictures` links) while keeping original files untouched.
 
 When the user explicitly opts into permanent deletion in Settings and confirms
 the no-undo warning in the Viewer, `PictureLibraryService.delete_pictures()`

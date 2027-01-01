@@ -33,6 +33,7 @@ from .viewer_deletion import (
     apply_busy_state,
     apply_progress_update,
     apply_viewer_date_filter,
+    start_window_sync,
 )
 
 
@@ -224,20 +225,12 @@ class MainWindow(QMainWindow):
         apply_storage_switch_to_window(self, outcome)
 
     def _start_sync(self) -> None:
-        if self.album_coordinator is not None and self.album_coordinator.is_export_busy:
-            self._set_status("status.export_busy", {})
-            return
-        cfg = build_config(
-            self.folder_panel.selected_folders(),
-            recursive=self.folder_panel.recursive_checkbox.isChecked(),
-        )
-        try:
-            date_range = self.date_filter_bar.current_range()
-        except Exception:
-            self._show_error("error.invalid_date_range")
-            return
-        self._ref_checker.cancel_pending()
-        self._controller.start_sync(cfg, date_range=date_range)
+        start_window_sync(
+            parent=self, translator=self._translator, folder_panel=self.folder_panel,
+            date_filter_bar=self.date_filter_bar, controller=self._controller,
+            ref_checker=self._ref_checker, album_coordinator=self.album_coordinator,
+            on_status=self._set_status, on_error=self._show_error,
+        )  # fmt: skip
 
     def _set_busy(self, busy: bool) -> None:
         self._loader.set_background_paused(busy)

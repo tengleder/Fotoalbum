@@ -93,7 +93,7 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.5.1`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.5.2`), top-right **About**, **Help**, and **Quit** buttons,
   embedded offline HTML help viewer, and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
   folders without opening or downloading them.

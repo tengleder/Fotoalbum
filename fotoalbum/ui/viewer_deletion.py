@@ -7,15 +7,56 @@ from datetime import date
 
 from PySide6.QtWidgets import QProgressBar, QWidget
 
+from fotoalbum.application.config import build_config
 from fotoalbum.domain.models import DateRange, OrganizationSummary, PictureItem
 from fotoalbum.domain.protocols import SettingsStore
 
 from .controller import LibraryController
+from .date_filter_bar import DateFilterBar
 from .folder_bar import FolderSelectionPanel
 from .i18n import Translator
 from .preview_panel import PicturePreviewPanel
+from .reference_check_dialog import confirm_clear_catalog
+from .reference_checker import ReferenceCheckCoordinator
 from .thumbnail_loader import AsyncThumbnailLoader
 from .viewer_bar import ViewerSourceBar, confirm_delete_pictures
+
+
+def start_window_sync(
+    *,
+    parent: QWidget,
+    translator: Translator,
+    folder_panel: FolderSelectionPanel,
+    date_filter_bar: DateFilterBar,
+    controller: LibraryController,
+    ref_checker: ReferenceCheckCoordinator,
+    album_coordinator: object,
+    on_status: Callable[[str, dict[str, object]], None],
+    on_error: Callable[[str], None],
+) -> None:
+    """Validate folder/date inputs, confirm clearing if empty, and start sync."""
+    from .album_coordinator import AlbumCoordinator
+
+    ac = album_coordinator if isinstance(album_coordinator, AlbumCoordinator) else None
+    if ac is not None and ac.is_export_busy:
+        on_status("status.export_busy", {})
+        return
+    cfg = build_config(
+        folder_panel.selected_folders(),
+        recursive=folder_panel.recursive_checkbox.isChecked(),
+    )
+    try:
+        date_range = date_filter_bar.current_range()
+    except Exception:
+        on_error("error.invalid_date_range")
+        return
+    allow_empty = False
+    if not cfg.source_dirs and controller.service.has_catalog_data():
+        if not confirm_clear_catalog(parent, translator):
+            return
+        allow_empty = True
+    ref_checker.cancel_pending()
+    controller.start_sync(cfg, date_range=date_range, allow_empty=allow_empty)
 
 
 def apply_busy_state(

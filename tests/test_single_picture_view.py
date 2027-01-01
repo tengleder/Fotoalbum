@@ -7,14 +7,17 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PIL import Image
+from PySide6.QtCore import QSize
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QSizePolicy
 
 from fotoalbum.domain.models import DateSource, PictureItem
+from fotoalbum.ui.full_image_loader import AsyncOriginalLoader, load_original_qimage
 from fotoalbum.ui.i18n import Translator
 from fotoalbum.ui.single_picture_view import SinglePictureView
 
@@ -114,6 +117,47 @@ class SinglePictureViewTests(unittest.TestCase):
                 self.assertEqual(view.image_label.text(), "")
             finally:
                 view.shutdown()
+
+    def test_exif_rotated_portrait_fits_target_and_label_ignores_size_hint(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rotated_path = Path(tmp) / "portrait_rot6.jpg"
+            img = Image.new("RGB", (1200, 900), color=(40, 140, 210))
+            exif = img.getexif()
+            exif[0x0112] = 6  # Rotate 90 CW -> displayed portrait 900x1200
+            img.save(rotated_path, format="JPEG", exif=exif)
+
+            loaded = load_original_qimage(rotated_path, QSize(800, 400))
+            assert loaded is not None
+            self.assertLessEqual(loaded.width(), 800)
+            self.assertLessEqual(loaded.height(), 400)
+            self.assertLess(loaded.width(), loaded.height())
+
+            view = SinglePictureView(Translator("de"))
+            try:
+                policy = view.image_label.sizePolicy()
+                self.assertEqual(policy.horizontalPolicy(), QSizePolicy.Policy.Ignored)
+                self.assertEqual(policy.verticalPolicy(), QSizePolicy.Policy.Ignored)
+            finally:
+                view.shutdown()
+
+    def test_async_original_loader_catches_unexpected_exceptions(self) -> None:
+        loader = AsyncOriginalLoader()
+        errors: list[tuple[int, str, str]] = []
+        loader.image_failed.connect(lambda r, p, k: errors.append((r, p, k)))
+        try:
+            with patch(
+                "fotoalbum.ui.full_image_loader.load_original_qimage",
+                side_effect=RuntimeError("boom"),
+            ):
+                loader.request(Path("dummy.jpg"), QSize(400, 300))
+                loader.wait_for_done(5000)
+                QApplication.processEvents()
+            self.assertEqual(len(errors), 1)
+            self.assertEqual(errors[0][2], "viewer.original_unreadable")
+        finally:
+            loader.shutdown()
 
 
 if __name__ == "__main__":

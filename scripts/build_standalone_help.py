@@ -272,7 +272,10 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
           <strong>OneDrive nur in der Wolke</strong> liegen, werden automatisch
           übersprungen (kein ungefragtes Herunterladen). Mit
           <span class="ui">Abbrechen</span> oder <span class="ui">Beenden</span>
-          stoppen Sie das Laden jederzeit sicher.</li>
+          stoppen Sie das Laden jederzeit sicher. Entfernen Sie alle
+          Bilder-Ordner und aktualisieren die Datenbank, fragt Fotoalbum vor dem
+          Leeren des Inhaltsverzeichnisses noch einmal nach – Ihre Originalfotos
+          bleiben immer erhalten.</li>
     </ul>
     <figure>
       <img src="{img_settings}" alt="Reiter Einstellungen in Fotoalbum">

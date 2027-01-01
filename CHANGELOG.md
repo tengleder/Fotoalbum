@@ -3,6 +3,50 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.5.2] - 2027-01-01
+
+### Fixed
+
+- Allow clearing a populated catalog cleanly when all picture folders are
+  removed and the user triggers **Update database** / **Update now** / **Load
+  pictures**: prompts with a clear bilingual confirmation dialog
+  (`confirm_clear_catalog`, default `No`) explaining that catalog entries and
+  album links will be cleared while original photos stay untouched, then runs
+  `sync_library(..., allow_empty=True)` to clear `source_folders` and
+  `pictures`, hide the warning banner, refresh album counts, and display
+  `status.catalog_cleared`. Empty catalogs still prompt the user to select at
+  least one folder (`fotoalbum/application/library_service.py`,
+  `fotoalbum/ui/controller.py`, `fotoalbum/ui/reference_check_dialog.py`,
+  `fotoalbum/ui/viewer_deletion.py`, `fotoalbum/ui/main_window.py`,
+  `fotoalbum/ui/locales/de.json`, `fotoalbum/ui/locales/en.json`).
+- Fixed EXIF 90°/270° rotated portrait scaling in `load_original_qimage()` by
+  transposing `target_size` before `orig_size.scaled(...)` when
+  `TransformationRotate90` is set, and changed `SinglePictureView`'s
+  `image_label` size policy to `QSizePolicy.Policy.Ignored` so oversized pixmaps
+  cannot force layout expansion or trigger resize/decode loops
+  (`fotoalbum/ui/full_image_loader.py`,
+  `fotoalbum/ui/single_picture_layout.py`).
+- Hardened `AsyncOriginalLoader` (parented `_OriginalSignals(self)`, guarded
+  shutdown relays, and `try/except` in `_OriginalTask.run()`) and replaced the
+  UI-thread O(N) picture scan in `SinglePictureView._on_original_ready()` with
+  O(1) dict lookup (`fotoalbum/ui/full_image_loader.py`,
+  `fotoalbum/ui/single_picture_view.py`).
+- Added lazy unhandled-exception logging (`data/fotoalbum-error.log`) and
+  `faulthandler` crash logging (`data/fotoalbum-crash.log` when `sys.stderr` is
+  `None`, such as under `pythonw.exe`) in `main.py` (`install_error_logging()`).
+- Updated English documentation (`docs/database.md`), plain-German user help
+  (`docs/guide.md`, `scripts/build_standalone_help.py`, `Fotoalbum-Hilfe.html`),
+  and added tests in `tests/test_reference_check.py` and
+  `tests/test_single_picture_view.py`.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`94 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 61 source files.
+- All 89 tests pass under `unittest` (`6.492 s`) and `pytest` (`6.75 s`).
+- `mkdocs build --strict` (`7.62 s`) and `Fotoalbum-Hilfe.html` (`324044 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.5.2`.
+
 ## [2.5.1] - 2027-01-01
 
 ### Changed
