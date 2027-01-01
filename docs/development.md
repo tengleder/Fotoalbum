@@ -24,9 +24,9 @@ for **Fotoalbum**.
 | --- | --- |
 | `main.py` | Composition root and CLI entry point (`--version`, `--lang`) |
 | `fotoalbum/__init__.py` | Package metadata and canonical `__version__` string |
-| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`, `face_models.py`, `metadata_models.py`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `slideshow_models.py`, `cloud_files.py`, `reference_check.py`, `timeline.py` |
-| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`, `face_service.py`, `metadata_service.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
-| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_faces.py`, `sqlite_metadata.py`, `sqlite_settings.py`, `thumbnail_cache.py`), `database_files.py`, `error_logging.py`, local OpenCV YuNet detector (`face_detector.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`, `restore_catalog.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
+| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`, `face_models.py`, `metadata_models.py`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `slideshow_models.py`, `cloud_files.py`, `image_decoding.py`, `reference_check.py`, `timeline.py` |
+| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`, `face_service.py`, `metadata_service.py`, `image_decoding.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
+| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_faces.py`, `sqlite_metadata.py`, `sqlite_settings.py`, `thumbnail_cache.py`), `database_files.py`, `error_logging.py`, local OpenCV YuNet detector (`face_detector.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`, `restore_catalog.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `heif_support.py`, `heif_upgrade.py`, `concurrency.py` |
 | `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators: main window (`main_window.py`, `main_window_layout.py`, `controller.py`, `view_state.py`), Viewer (`viewer_bar.py`, `viewer_deletion.py`, `date_filter_bar.py`, `preview_panel.py`, `preview_toolbar.py`, `gallery_model.py`, `gallery_delegate.py`, `gallery_view_factory.py`, `timeline_painter.py`, `timeline_scrollbar.py`), full-size view (`single_picture_view.py`, `single_picture_layout.py`), Albums (`album_viewer_tab.py`, `album_viewer_layout.py`, `album_coordinator.py`, `album_add_dialog.py`), Settings (`settings_tab.py`, `folder_bar.py`, `database_folder_bar.py`), change detection (`reference_checker.py`, `reference_check_dialog.py`), export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), `favorites_controller.py`, `metadata_controller.py`, `picture_info_panel.py`, `window_lifecycle.py`, Slideshow (`slideshow_canvas.py`, `slideshow_tab_layout.py`, `slideshow_tab.py`, `slideshow_helpers.py`, `slideshow_controller.py`), People face detection (`people_tab_layout.py`, `people_tab.py`, `people_album_save.py`, `people_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `storage_recovery.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
 | `scripts/build_standalone_help.py` | Builds the single-file offline guides `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) with Base64-embedded screenshots |
 | `scripts/generate_app_icon.py` | Generates `assets/fotoalbum.png` and multi-size `assets/fotoalbum.ico` via Pillow |
@@ -46,7 +46,7 @@ One-way dependencies are enforced automatically by AST checks in
 | --- | --- | --- |
 | `fotoalbum.domain` | Python stdlib only | `PySide6`, `application`, `infrastructure`, `ui` |
 | `fotoalbum.application` | stdlib, `domain` | `PySide6`, `infrastructure`, `ui` |
-| `fotoalbum.infrastructure` | stdlib, `PIL`, `cv2`, `numpy`, `domain` | `PySide6`, `ui` |
+| `fotoalbum.infrastructure` | stdlib, `PIL`, `pillow_heif`, `cv2`, `numpy`, `domain` | `PySide6`, `ui` |
 | `fotoalbum.ui` | stdlib, `PySide6`, `domain`, `application` | `infrastructure` |
 | `main.py` | All layers | — |
 
@@ -196,6 +196,8 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
     multi-part backup, restore, cancellation, cleanup, and subfolder setting.
   - `tests/test_database_replacement.py` — failed resets and restores keep the
     previous databases and previews usable.
+  - `tests/test_heif.py` — HEIC display, capture dates, damaged files, and the
+    one-time refresh of known pictures.
   - `tests/test_album_picker_marks.py` — saved, new, and removed pictures in the
     album picker.
   - `tests/test_reference_check.py`, `tests/test_danger_zone_reset.py`,

@@ -41,7 +41,8 @@ All files under `data/` are gitignored.
                                       keys: "font_size", "language",
                                             "active_album_id",
                                             "allow_picture_deletion",
-                                            "default_pictures_seeded"
+                                            "default_pictures_seeded",
+                                            "heif_entries_refreshed"
 
   +-------------------------------+     +-----------------------------------+
   | pictures                      |     | albums                            |
@@ -245,15 +246,22 @@ Stores one metadata row per indexed picture file.
 
 #### Supported formats
 
-`DEFAULT_IMAGE_EXTENSIONS` also indexes `.heic`, `.raw`, `.cr2`, `.nef`, `.arw`,
-and `.dng`, but the bundled Qt and Pillow versions cannot decode them. Such
-files appear without a preview, and the full-size view reports that they cannot
-be opened.
+JPEG, PNG, TIFF, WebP, and HEIC/HEIF (`.heic`, `.heif` via `pillow-heif`) are
+decoded. `DEFAULT_IMAGE_EXTENSIONS` also indexes `.raw`, `.cr2`, `.nef`, `.arw`,
+and `.dng`, but these raw files appear without a preview, and the full-size view
+reports that they cannot be opened.
+
+Versions before 2.14.0 could not read HEIC files and stored the file date. When a
+database is opened, `refresh_heif_entries_once()` therefore sets `mtime_ns = -1`
+for these rows and removes their face-scan marker once (`app_settings` key
+`heif_entries_refreshed`). The regular change detection then offers an update,
+which re-reads the files and keeps `pictures.id` with albums, notes, and
+rotations.
 
 #### Capture-date extraction rules
 
 During indexing, `fotoalbum/infrastructure/exif_reader.py` reads at most **64 KB**
-per JPEG or TIFF header across a multi-core `ThreadPoolExecutor` (capped at 80%
+per JPEG or TIFF header (HEIC metadata is read by `pillow-heif`) across a multi-core `ThreadPoolExecutor` (capped at 80%
 of logical CPUs):
 
 1. EXIF IFD tag `0x9003` (`DateTimeOriginal`)
@@ -354,6 +362,7 @@ Currently stored keys (`fotoalbum/infrastructure/sqlite_settings.py`):
 | `active_album_id` | Integer album ID string | Legacy key retained for compatibility; cleared to `NULL` when deleted |
 | `allow_picture_deletion` | `"0"` (default) or `"1"` | Opt-in flag permitting permanent file/catalog/album deletion from the Viewer tab |
 | `default_pictures_seeded` | `"0"` or `"1"` | One-time marker ensuring the Windows default Pictures folder is added automatically once without re-adding it after manual removal |
+| `heif_entries_refreshed` | `"1"` | One-time marker that HEIC pictures indexed by earlier versions were queued for re-reading |
 
 ### Table: `picture_face_scans`
 

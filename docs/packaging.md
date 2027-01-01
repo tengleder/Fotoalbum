@@ -38,6 +38,12 @@ modules (plus development tools such as `pytest`, `mypy`, `ruff`, and `mkdocs`).
   the **Open in browser** (`Im Browser öffnen`) button for full browser
   rendering.
 
+## Bundled HEIC libraries
+
+`pillow-heif` adds the native libraries libheif, libde265, and x265. Their
+licenses are compatible with GPL-3.0-or-later; `THIRD_PARTY_NOTICES.md` and the
+license files of `pillow-heif` are part of every bundle.
+
 ## Prerequisites
 
 Install the optional build dependency (`pyinstaller`) into the existing

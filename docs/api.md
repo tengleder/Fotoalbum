@@ -27,6 +27,8 @@ docstrings.
 
 ::: fotoalbum.domain.cloud_files
 
+::: fotoalbum.domain.image_decoding
+
 ::: fotoalbum.domain.reference_check
 
 ## Application layer
@@ -44,6 +46,8 @@ docstrings.
 ::: fotoalbum.application.face_service
 
 ::: fotoalbum.application.metadata_service
+
+::: fotoalbum.application.image_decoding
 
 ## Infrastructure layer
 
@@ -82,6 +86,10 @@ docstrings.
 ::: fotoalbum.infrastructure.error_logging
 
 ::: fotoalbum.infrastructure.database_files
+
+::: fotoalbum.infrastructure.heif_support
+
+::: fotoalbum.infrastructure.heif_upgrade
 
 ::: fotoalbum.infrastructure.face_detector
 

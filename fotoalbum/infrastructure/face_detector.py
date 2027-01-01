@@ -12,6 +12,8 @@ from PIL import Image
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.face_models import DetectedFace
 
+from .heif_support import IMAGE_DECODE_ERRORS
+
 _MAX_DETECTION_SIDE: int = 480
 _DEFAULT_SCORE_THRESHOLD: float = 0.55
 _DEFAULT_NMS_THRESHOLD: float = 0.30
@@ -160,7 +162,7 @@ class YuNetFaceDetector:
                 if oriented.mode != "RGB":
                     oriented = oriented.convert("RGB")
                 rgb = np.asarray(oriented)
-        except (OSError, ValueError):
+        except IMAGE_DECODE_ERRORS:
             return ()
         bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
         return self._detect_bgr_image(bgr, cv2)

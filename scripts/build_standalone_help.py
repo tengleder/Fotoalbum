@@ -775,9 +775,12 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           verschoben wurden: Beim Aktualisieren gehen deren Notizen, Favoriten und
           Albenzuordnungen verloren.</li>
       <li><strong>„Welche Bildformate werden angezeigt?“</strong>
-          JPG, PNG, TIFF und WebP. HEIC-Fotos (häufig bei iPhones) und Rohdateien
-          von Kameras erscheinen in der Übersicht, können aber derzeit nicht
-          angezeigt werden.</li>
+          JPG, PNG, TIFF, WebP und HEIC (häufig bei iPhones). Rohdateien von
+          Kameras erscheinen in der Übersicht, können aber derzeit nicht angezeigt
+          werden. Waren iPhone-Fotos schon vorher in Fotoalbum, meldet das Programm
+          einmalig geänderte Bilddateien: Klicken Sie auf
+          <span class="ui">Jetzt aktualisieren</span>, damit das richtige
+          Aufnahmedatum übernommen wird. Alben und Notizen bleiben erhalten.</li>
       <li><strong>„Zurücksetzen oder Wiederherstellen hat nicht geklappt?“</strong>
           Ihre bisherige Datenbank bleibt unverändert. Meist benutzt ein anderes
           Programm die Dateien. Schließen Sie es und versuchen Sie es noch
@@ -1283,8 +1286,11 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           <span class="ui">Do not update</span> first and check whether photos were
           moved: updating removes their notes, favorites, and album links.</li>
       <li><strong>“Which image formats are displayed?”</strong>
-          JPG, PNG, TIFF, and WebP. HEIC photos (common on iPhones) and camera raw
-          files appear in the overview but currently cannot be displayed.</li>
+          JPG, PNG, TIFF, WebP, and HEIC (common on iPhones). Camera raw files
+          appear in the overview but currently cannot be displayed. If iPhone photos
+          were in Fotoalbum before, it reports modified picture files once: click
+          <span class="ui">Update now</span> to get the correct capture date. Albums
+          and notes are kept.</li>
       <li><strong>“Reset or restore did not work?”</strong>
           Your current database remains unchanged. Usually another program is using
           the files. Close it and try again.</li>

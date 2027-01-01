@@ -19,6 +19,7 @@ from fotoalbum.domain.models import PictureItem
 from fotoalbum.domain.protocols import ProgressCallback
 
 from .concurrency import detect_worker_count
+from .heif_support import IMAGE_DECODE_ERRORS
 
 _EXIF_ORIENTATION_TAG = 0x0112
 _TRANSPOSE_MAP: dict[int, tuple[Image.Transpose, ...]] = {
@@ -133,7 +134,7 @@ class SqliteThumbnailCache:
                     optimize=False,
                 )
                 return buffer.getvalue()
-        except (OSError, ValueError):
+        except IMAGE_DECODE_ERRORS:
             return None
 
     def request_stop(self) -> None:

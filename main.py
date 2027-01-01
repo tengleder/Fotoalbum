@@ -15,6 +15,7 @@ from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, DEFAULT_STORAGE_CONFIG_PATH
 from fotoalbum.application.face_service import FaceLibraryService
+from fotoalbum.application.image_decoding import set_extra_image_decoder
 from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.application.metadata_service import PictureMetadataService
 from fotoalbum.application.runtime_paths import (
@@ -31,6 +32,8 @@ from fotoalbum.infrastructure.error_logging import install_error_logging
 from fotoalbum.infrastructure.face_detector import YuNetFaceDetector
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.full_backup import TarBackupService
+from fotoalbum.infrastructure.heif_support import HeifImageDecoder
+from fotoalbum.infrastructure.heif_upgrade import refresh_heif_entries_once
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_backup import backup_catalog_database
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
@@ -58,6 +61,7 @@ def _open_storage_backend(
     albums = SqliteAlbumRepository(db_path)
     faces = SqliteFaceRepository(db_path)
     metadata = SqlitePictureMetadataRepository(db_path)
+    refresh_heif_entries_once(db_path)
     thumbnails = SqliteThumbnailCache(target_dir / "thumbnails.sqlite3")
     if location_store is not None:
         location_store.save_data_dir(target_dir)
@@ -113,6 +117,7 @@ def create_main_window(
                 storage_config_path, DEFAULT_DATA_DIR
             )
 
+    set_extra_image_decoder(HeifImageDecoder())
     recover_interrupted_replacement(active_data_dir)
     if backup_on_start:
         with contextlib.suppress(OSError, sqlite3.Error):

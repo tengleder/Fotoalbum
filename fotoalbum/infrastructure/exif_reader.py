@@ -1,4 +1,4 @@
-"""Fast JPEG APP1 EXIF capture-date reader with multi-core batch helper."""
+"""Fast EXIF capture-date reader (JPEG, TIFF, HEIC) with multi-core batch helper."""
 
 from __future__ import annotations
 
@@ -10,13 +10,15 @@ from pathlib import Path
 
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.errors import SyncCancelledError
+from fotoalbum.domain.image_decoding import HEIF_EXTENSIONS, is_heif_file
 from fotoalbum.domain.models import DateSource
 from fotoalbum.domain.protocols import ProgressCallback, ScannedFile
 
 from .concurrency import detect_worker_count
+from .heif_support import read_heif_exif_date
 
 _HEADER_READ_BYTES = 65536
-_EXIF_EXTENSIONS = frozenset({".jpg", ".jpeg", ".tif", ".tiff"})
+_EXIF_EXTENSIONS = frozenset({".jpg", ".jpeg", ".tif", ".tiff"}) | HEIF_EXTENSIONS
 _TAG_DATE_TIME = 0x0132
 _TAG_EXIF_IFD = 0x8769
 _TAG_DATE_TIME_ORIGINAL = 0x9003
@@ -127,13 +129,18 @@ def _find_jpeg_tiff_payload(header: bytes) -> bytes | None:
 
 
 def read_exif_datetime(path: Path) -> datetime | None:
-    """Extract capture timestamp from a local JPEG/TIFF header (max 64 KB).
+    """Extract the capture timestamp of a local JPEG, TIFF, or HEIC file.
+
+    JPEG and TIFF files are read up to 64 KB; HEIC metadata needs the HEIF library.
 
     Skips cloud-only placeholder files without triggering a download. Returns
     ``None`` on missing EXIF headers, unreadable files, or bad dates.
     """
     if is_cloud_only_file(path):
         return None
+    if is_heif_file(path):
+        text = read_heif_exif_date(path)
+        return _parse_exif_datetime(text) if text else None
     try:
         with path.open("rb") as stream:
             header = stream.read(_HEADER_READ_BYTES)

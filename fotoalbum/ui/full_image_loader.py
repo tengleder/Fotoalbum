@@ -7,9 +7,42 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, Signal
 from PySide6.QtGui import QImage, QImageIOHandler, QImageReader, QPixmap, QTransform
 
+from fotoalbum.application.image_decoding import (
+    decode_extra_image,
+    needs_extra_decoder,
+)
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.concurrency import compute_background_worker_count
 from fotoalbum.domain.metadata_models import normalize_rotation_deg
+
+
+def _load_extra_qimage(path: Path, target_size: QSize, rot: int) -> QImage | None:
+    """Decode formats unknown to Qt (HEIC) fitted for a later rotation by ``rot``."""
+    fit = target_size.transposed() if rot in (90, 270) else target_size
+    decoded = decode_extra_image(path, fit.width(), fit.height())
+    if decoded is None:
+        return None
+    # ``copy`` detaches the image from the temporary Python buffer.
+    image = QImage(
+        decoded.rgb,
+        decoded.width,
+        decoded.height,
+        decoded.width * 3,
+        QImage.Format.Format_RGB888,
+    ).copy()
+    return image.scaled(
+        fit,
+        Qt.AspectRatioMode.KeepAspectRatio,
+        Qt.TransformationMode.SmoothTransformation,
+    )
+
+
+def _rotated(image: QImage, rot: int) -> QImage:
+    if rot == 0:
+        return image
+    return image.transformed(
+        QTransform().rotate(rot), Qt.TransformationMode.SmoothTransformation
+    )
 
 
 def load_original_qimage(
@@ -24,6 +57,9 @@ def load_original_qimage(
     if is_cloud_only_file(path):
         return None
     rot = normalize_rotation_deg(extra_rotation_deg)
+    if needs_extra_decoder(path):
+        extra = _load_extra_qimage(path, target_size, rot)
+        return None if extra is None else _rotated(extra, rot)
     reader = QImageReader(str(path))
     reader.setAutoTransform(True)
     orig_size = reader.size()
@@ -44,11 +80,7 @@ def load_original_qimage(
     image = reader.read()
     if image.isNull():
         return None
-    if rot != 0:
-        image = image.transformed(
-            QTransform().rotate(rot),
-            Qt.TransformationMode.SmoothTransformation,
-        )
+    image = _rotated(image, rot)
     return None if image.isNull() else image
 
 

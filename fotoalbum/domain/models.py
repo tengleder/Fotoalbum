@@ -17,6 +17,7 @@ DEFAULT_IMAGE_EXTENSIONS: frozenset[str] = frozenset(
         ".tif",
         ".tiff",
         ".heic",
+        ".heif",
         ".webp",
         ".raw",
         ".cr2",

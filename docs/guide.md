@@ -270,10 +270,14 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   nächsten Aktualisieren wie neue Bilder. Notizen, Drehungen, Favoriten und die
   Zuordnung zu Alben gehen für diese Bilder verloren. Ordnen Sie Ihre Fotos
   deshalb am besten zuerst in Windows und legen Sie danach Alben und Notizen an.
-- **Welche Bildformate werden angezeigt?** JPG, PNG, TIFF und WebP. Fotos im
-  Format **HEIC** (häufig bei iPhones) und Rohdateien von Kameras (zum Beispiel
-  CR2, NEF, ARW, DNG) erscheinen zwar in der Übersicht, können aber derzeit
-  **nicht angezeigt** werden.
+- **Welche Bildformate werden angezeigt?** JPG, PNG, TIFF, WebP und **HEIC**
+  (häufig bei iPhones). Rohdateien von Kameras (zum Beispiel CR2, NEF, ARW, DNG)
+  erscheinen zwar in der Übersicht, können aber derzeit **nicht angezeigt**
+  werden.
+- **iPhone-Fotos waren schon in Fotoalbum?** Dann meldet Fotoalbum nach dem
+  Umstieg auf Version 2.14 einmalig **Geänderte Bilddateien**. Klicken Sie auf
+  **Jetzt aktualisieren**: Die Fotos erhalten ihr richtiges Aufnahmedatum. Alben,
+  Notizen und Drehungen dieser Fotos bleiben erhalten.
 - **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
   digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell
   lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt. Bei jedem

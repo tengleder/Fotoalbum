@@ -18,6 +18,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from fotoalbum.application.image_decoding import (
+    needs_extra_decoder,
+    read_extra_image_size,
+)
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.models import DateSource, PictureItem
 
@@ -66,6 +70,8 @@ def read_pixel_size(picture: PictureItem) -> tuple[int, int] | None:
     path = picture.path
     if is_cloud_only_file(path) or not path.is_file():
         return None
+    if needs_extra_decoder(path):
+        return read_extra_image_size(path)
     reader = QImageReader(str(path))
     size = reader.size()
     if not size.isValid() or size.isEmpty():

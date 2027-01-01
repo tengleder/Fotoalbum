@@ -8,6 +8,7 @@ from pathlib import Path
 
 from PyInstaller.building.api import COLLECT, EXE, PYZ
 from PyInstaller.building.build_main import Analysis
+from PyInstaller.utils.hooks import copy_metadata
 
 PROJECT_ROOT = Path(SPECPATH).resolve().parent
 BUILD_MODE = os.environ.get("FOTOALBUM_BUILD_MODE", "onedir").strip().lower()
@@ -33,6 +34,8 @@ datas = [
         "assets/models",
     ),
     (str(PROJECT_ROOT / "LICENSE"), "."),
+    (str(PROJECT_ROOT / "THIRD_PARTY_NOTICES.md"), "."),
+    *copy_metadata("pillow-heif"),
 ]
 
 excludes = [
@@ -86,7 +89,7 @@ a = Analysis(
     pathex=[str(PROJECT_ROOT)],
     binaries=[],
     datas=datas,
-    hiddenimports=[],
+    hiddenimports=["pillow_heif", "_pillow_heif"],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

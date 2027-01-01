@@ -3,12 +3,35 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.14.0] - 2027-01-01
+
+### Added
+
+- **HEIC/HEIF photos** (common on iPhones) are displayed in previews, the
+  full-size view, the Slideshow, and picture details, and are included in the
+  face search. Their capture date is read from the file.
+- HEIC pictures indexed by earlier versions are reported as modified once.
+  Updating corrects their date and keeps albums, notes, and rotations.
+- New dependency `pillow-heif` (requires Pillow 13 or later) and
+  `THIRD_PARTY_NOTICES.md`.
+- Added `heif_support.py`, `heif_upgrade.py`, `image_decoding.py` (domain and
+  application), and `tests/test_heif.py`.
+
+### Changed
+
+- Damaged images can no longer interrupt thumbnail creation or the face search
+  with unexpected decoder errors.
 
 ### Documentation
 
 - `README.md` now links the Windows downloads, shows the full-size view and
   Slideshow, describes the album picker marks, and lists the packaging guide.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 99 source
+  files), and `mkdocs build --strict` pass; all 157 tests pass, also in a fresh
+  clone.
 
 ## [2.13.0] - 2027-01-01
 

@@ -158,8 +158,8 @@ New to Fotoalbum? Read the [German guide](docs/guide.md) or the
 - Configurable **Database folder** with live switching, a reset-to-default
   button, and automatic **startup backups** of your picture catalog, albums, and
   notes (retaining the latest **10** copies).
-- Displays **JPG, PNG, TIFF, and WebP**. HEIC and camera raw files are indexed but
-  currently cannot be displayed.
+- Displays **JPG, PNG, TIFF, WebP, and HEIC** (iPhone) photos. Camera raw files are
+  indexed but currently cannot be displayed.
 - Automatic background **change detection** comparing your folders and photos
   against the saved catalog; offers to update and shows a clear warning dialog
   and persistent amber banner if skipped.
@@ -230,8 +230,8 @@ py -3 -m venv .venv
 
 ### Performance & architecture
 
-- Built with **Python 3.12+ / Qt 6 (`PySide6`)**, **Pillow**, and **OpenCV
-  YuNet** (`opencv-python-headless` + bundled MIT-licensed ONNX model) using
+- Built with **Python 3.12+ / Qt 6 (`PySide6`)**, **Pillow**, **pillow-heif**
+  (HEIC), and **OpenCV YuNet** (`opencv-python-headless` + bundled MIT-licensed ONNX model) using
   strict one-way 4-layer boundaries (`domain` ← `application` & `infrastructure`
   ← `ui` ← `main.py`) with `<= 300` lines per production module, enforced by AST
   tests (`tests/test_architecture.py`).
@@ -299,6 +299,7 @@ Setup 6 installer (`packaging/fotoalbum.iss`).
 ## License & Author
 
 Released under the [GNU General Public License v3.0](LICENSE)
-(`GPL-3.0-or-later`) — free, open-source software with strong copyleft.
+(`GPL-3.0-or-later`) — free, open-source software with strong copyleft. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled components.
 
 Copyright © 2026–2027 Thomas Engleder (<https://github.com/tengleder/Fotoalbum>)

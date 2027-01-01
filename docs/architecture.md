@@ -60,7 +60,8 @@ heavy Windows open/close overhead. Instead:
   `SinglePictureView`, decoding the crisp HiDPI **original picture**
   asynchronously with adjacent-photo prefetching, EXIF-rotated portrait sizing
   (`TransformationRotate90`), `QSizePolicy.Ignored` canvas sizing to prevent
-  layout feedback loops, and a wide **← Back to overview**
+  layout feedback loops. HEIC files, which Qt cannot read, are decoded through
+  the `ExtraImageDecoder` port (`HeifImageDecoder`). It also offers a wide **← Back to overview**
   (`← Zurück zur Übersicht`) button.
 
 ### 3. Multi-core CPU auto-detection (max 80% budget)
@@ -96,7 +97,7 @@ caps all background worker pools at **at most 80%** via
 | --- | --- | --- |
 | `fotoalbum.domain` | Python stdlib only | `PySide6`, `PIL`, `application`, `infrastructure`, `ui` |
 | `fotoalbum.application` | stdlib, `domain` | `PySide6`, `PIL`, `infrastructure`, `ui` |
-| `fotoalbum.infrastructure` | stdlib, `PIL`, `cv2`, `numpy`, `domain` | `PySide6`, `ui` |
+| `fotoalbum.infrastructure` | stdlib, `PIL`, `pillow_heif`, `cv2`, `numpy`, `domain` | `PySide6`, `ui` |
 | `fotoalbum.ui` | stdlib, `PySide6`, `domain`, `application` | `infrastructure` |
 | `main.py` (composition root) | All layers | — |
 

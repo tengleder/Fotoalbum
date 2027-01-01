@@ -236,9 +236,13 @@ crossfade transitions:
   at the next update. Their notes, rotations, favorites, and album links are
   lost. It is best to organize your files in Windows first and create albums and
   notes afterwards.
-- **Which image formats are displayed?** JPG, PNG, TIFF, and WebP. **HEIC**
-  photos (common on iPhones) and camera raw files (such as CR2, NEF, ARW, DNG)
-  appear in the overview but currently **cannot be displayed**.
+- **Which image formats are displayed?** JPG, PNG, TIFF, WebP, and **HEIC**
+  (common on iPhones). Camera raw files (such as CR2, NEF, ARW, DNG) appear in
+  the overview but currently **cannot be displayed**.
+- **iPhone photos were already in Fotoalbum?** After switching to version 2.14,
+  Fotoalbum reports **Modified picture files** once. Click **Update now**: the
+  photos then get their correct capture date. Albums, notes, and rotations of
+  these photos are kept.
 - **Database folder:** Stores Fotoalbum's compact digital catalog and preview
   thumbnails for fast browsing. Your real photos are never modified. On every
   startup, Fotoalbum saves an automatic backup of your picture catalog, albums,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoalbum Help (Version 2.13.0)</title>
+<title>Fotoalbum Help (Version 2.14.0)</title>
 <style>
 :root {
   --text-size: 19px;
@@ -189,7 +189,7 @@ footer {
 </head>
 <body>
 <div class="toolbar" role="region" aria-label="Reading controls">
-  <span class="toolbar-title">Fotoalbum – User Guide (Version 2.13.0)</span>
+  <span class="toolbar-title">Fotoalbum – User Guide (Version 2.14.0)</span>
   <button type="button" class="btn" id="btn-smaller">Smaller (A−)</button>
   <button type="button" class="btn" id="btn-reset">Normal</button>
   <button type="button" class="btn" id="btn-larger">Larger (A+)</button>
@@ -661,8 +661,11 @@ footer {
           <span class="ui">Do not update</span> first and check whether photos were
           moved: updating removes their notes, favorites, and album links.</li>
       <li><strong>“Which image formats are displayed?”</strong>
-          JPG, PNG, TIFF, and WebP. HEIC photos (common on iPhones) and camera raw
-          files appear in the overview but currently cannot be displayed.</li>
+          JPG, PNG, TIFF, WebP, and HEIC (common on iPhones). Camera raw files
+          appear in the overview but currently cannot be displayed. If iPhone photos
+          were in Fotoalbum before, it reports modified picture files once: click
+          <span class="ui">Update now</span> to get the correct capture date. Albums
+          and notes are kept.</li>
       <li><strong>“Reset or restore did not work?”</strong>
           Your current database remains unchanged. Usually another program is using
           the files. Close it and try again.</li>
@@ -676,7 +679,7 @@ footer {
           and <span class="ui">Close</span>.</li>
     </ul>
   </section>
-  <footer>Fotoalbum User Guide · Version 2.13.0 · Works completely offline with no internet connection.</footer>
+  <footer>Fotoalbum User Guide · Version 2.14.0 · Works completely offline with no internet connection.</footer>
 </main>
 <script>
 (function () {
