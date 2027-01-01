@@ -81,6 +81,8 @@ docstrings.
 
 ::: fotoalbum.infrastructure.error_logging
 
+::: fotoalbum.infrastructure.database_files
+
 ::: fotoalbum.infrastructure.face_detector
 
 ## Desktop UI layer
@@ -184,6 +186,8 @@ docstrings.
 ::: fotoalbum.ui.reference_check_dialog
 
 ::: fotoalbum.ui.storage_switch
+
+::: fotoalbum.ui.storage_recovery
 
 ::: fotoalbum.ui.main_window_layout
 

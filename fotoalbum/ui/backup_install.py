@@ -16,6 +16,7 @@ from .backup_panel import (
     show_restore_result_dialog,
     warn_insufficient_disk_space,
 )
+from .storage_recovery import reopen_released_storage
 from .storage_switch import (
     StorageSwitchOutcome,
     apply_storage_backend,
@@ -111,7 +112,10 @@ def handle_restore_succeeded(
     except OSError:
         with contextlib.suppress(OSError):
             staged.unlink(missing_ok=True)
-        window._show_error("error.backup_target_unwritable")
+        # The previous database is still active, so these copies are unused.
+        shutil.rmtree(payload.restore_dir, ignore_errors=True)
+        reopen_released_storage(window)
+        window._show_error("error.restore_install_failed")
         return
     window.preview_panel.clear_image_cache()
     window.album_tab.clear_image_cache()

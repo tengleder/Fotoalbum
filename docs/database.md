@@ -568,6 +568,13 @@ Run read-only queries with the project virtual environment:
   - A cancelled or failed restore deletes only the subfolder it created and the
     staged catalog; the live database is not replaced.
 
+- **All-or-nothing replacement (`database_files.py`)**: reset and restore first
+  rename every database file to `<name>.replaced`. A file used by another program
+  cannot be renamed on Windows, so a lock is detected before anything is lost.
+  On failure all files are moved back and `reopen_released_storage()` reopens the
+  thumbnail and face adapters; on success the renamed files are deleted.
+  `recover_interrupted_replacement()` handles leftovers at the next start.
+
 ### Schema evolution guidelines
 
 - Keep `SCHEMA_SQL` in `fotoalbum/infrastructure/sqlite_schema.py` idempotent

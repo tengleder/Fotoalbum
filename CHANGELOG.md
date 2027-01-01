@@ -3,7 +3,20 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.12.1] - 2027-01-01
+
+### Fixed
+
+- Resetting the databases is now all-or-nothing. If another program uses one of
+  the files, nothing is deleted; previously the catalog with albums and notes
+  could already be gone when the reset failed.
+- If the last step of a restore fails, the previous database stays active,
+  previews keep loading without a restart, the extracted copies are removed, and
+  a matching message is shown.
+- A replacement interrupted by a crash or power cut is completed or undone at the
+  next start.
+- Added `fotoalbum/infrastructure/database_files.py`,
+  `fotoalbum/ui/storage_recovery.py`, and `tests/test_database_replacement.py`.
 
 ### Changed
 
@@ -22,6 +35,12 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   misplaced face-query notes and removed outdated version examples.
 - Corrected outdated docstrings. Documentation screenshots no longer show the
   local Windows user name.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 95 source
+  files), and `mkdocs build --strict` pass; all 146 tests pass, also in a fresh
+  clone.
 
 ## [2.12.0] - 2027-01-01
 

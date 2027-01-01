@@ -18,6 +18,7 @@ from .database_folder_bar import DatabaseFolderPanel
 from .date_filter_bar import DateFilterBar
 from .folder_bar import FolderSelectionPanel
 from .i18n import Translator
+from .storage_recovery import reopen_released_storage
 from .thumbnail_loader import AsyncThumbnailLoader
 from .viewer_deletion import reset_busy_status_key
 
@@ -145,7 +146,6 @@ def reset_storage_databases(
     translator: Translator,
     current_dir: Path,
     storage_resetter: StorageBackendFactory | None,
-    storage_switcher: StorageBackendFactory | None,
     font_point_size: int,
     language: str,
     date_filter_bar: DateFilterBar,
@@ -179,12 +179,6 @@ def reset_storage_databases(
     try:
         backend = storage_resetter(current_dir)
     except OSError:
-        if storage_switcher is not None:
-            try:
-                reopened = storage_switcher(current_dir)
-                loader.replace_provider(reopened.thumbnails)
-            except OSError:
-                pass
         return StorageSwitchOutcome(error_key="error.database_reset_failed")
 
     preview_panel.clear_image_cache()
@@ -244,7 +238,6 @@ def reset_window_databases(window: object) -> None:
         translator=w._translator,
         current_dir=w._data_dir,
         storage_resetter=w._storage_resetter,
-        storage_switcher=w._storage_switcher,
         font_point_size=w._font_point_size,
         language=w._translator.language,
         date_filter_bar=w.date_filter_bar,
@@ -260,6 +253,8 @@ def reset_window_databases(window: object) -> None:
         is_backup_busy=w.backup_controller.is_busy,
         is_people_busy=w.people_controller.is_busy,
     )
+    if outcome is not None and outcome.error_key is not None:
+        reopen_released_storage(w)
     apply_storage_switch_to_window(w, outcome)
 
 

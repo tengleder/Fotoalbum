@@ -23,6 +23,10 @@ from fotoalbum.application.runtime_paths import (
     set_windows_app_id,
 )
 from fotoalbum.domain.protocols import StorageBackend
+from fotoalbum.infrastructure.database_files import (
+    recover_interrupted_replacement,
+    replacing_database_files,
+)
 from fotoalbum.infrastructure.error_logging import install_error_logging
 from fotoalbum.infrastructure.face_detector import YuNetFaceDetector
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
@@ -64,35 +68,17 @@ def _open_storage_backend(
     )  # fmt: skip
 
 
-_RESET_DB_FILES: tuple[str, ...] = (
-    "catalog.sqlite3",
-    "catalog.sqlite3-wal",
-    "catalog.sqlite3-shm",
-    "thumbnails.sqlite3",
-    "thumbnails.sqlite3-wal",
-    "thumbnails.sqlite3-shm",
-)
-
-
 def _reset_storage_backend(target_dir: Path) -> StorageBackend:
-    """Remove all SQLite database files in ``target_dir`` and recreate empty DBs."""
-    for name in _RESET_DB_FILES:
-        (target_dir / name).unlink(missing_ok=True)
-    return _open_storage_backend(target_dir, location_store=None)
+    """Replace all SQLite databases in ``target_dir`` with empty ones."""
+    with replacing_database_files(target_dir):
+        return _open_storage_backend(target_dir, location_store=None)
 
 
 def _install_restored_catalog(target_dir: Path, staged_catalog: Path) -> StorageBackend:
-    """Atomically install a restored catalog DB and clear old thumbnail cache."""
-    for name in (
-        "catalog.sqlite3-wal",
-        "catalog.sqlite3-shm",
-        "thumbnails.sqlite3",
-        "thumbnails.sqlite3-wal",
-        "thumbnails.sqlite3-shm",
-    ):
-        (target_dir / name).unlink(missing_ok=True)
-    staged_catalog.replace(target_dir / "catalog.sqlite3")
-    return _open_storage_backend(target_dir, location_store=None)
+    """Install a restored catalog DB or keep the previous databases on failure."""
+    with replacing_database_files(target_dir):
+        staged_catalog.replace(target_dir / "catalog.sqlite3")
+        return _open_storage_backend(target_dir, location_store=None)
 
 
 def create_main_window(
@@ -127,6 +113,7 @@ def create_main_window(
                 storage_config_path, DEFAULT_DATA_DIR
             )
 
+    recover_interrupted_replacement(active_data_dir)
     if backup_on_start:
         with contextlib.suppress(OSError, sqlite3.Error):
             backup_catalog_database(active_data_dir / "catalog.sqlite3")

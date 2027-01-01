@@ -301,6 +301,7 @@
   "error.note_not_saved": "Die Notiz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
   "error.export_target_unwritable": "Der gewählte Zielordner konnte nicht erstellt oder beschrieben werden. Bitte wählen Sie einen anderen Ordner.",
   "error.database_reset_failed": "Die Datenbanken konnten nicht zurückgesetzt werden. Bitte schließen Sie andere Programme und versuchen Sie es erneut.",
+  "error.restore_install_failed": "Die Wiederherstellung konnte nicht abgeschlossen werden. Ihre bisherige Datenbank bleibt unverändert. Bitte schließen Sie andere Programme und versuchen Sie es erneut.",
   "error.backup_target_unwritable": "Am gewählten Speicherort konnte nicht geschrieben werden. Bitte wählen Sie einen anderen Ordner.",
   "error.backup_invalid_archive": "Die gewählte Datei ist keine gültige oder vollständige Fotoalbum-Sicherung.",
   "error.backup_missing_parts": "Es fehlen Teildateien dieser Sicherung im selben Ordner. Bitte legen Sie alle Teile zusammen ab.",

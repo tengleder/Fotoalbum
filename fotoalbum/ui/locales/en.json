@@ -301,6 +301,7 @@
   "error.note_not_saved": "The note could not be saved. Please try again.",
   "error.export_target_unwritable": "The chosen destination folder could not be created or written to. Please choose another folder.",
   "error.database_reset_failed": "The databases could not be reset. Please close other programs and try again.",
+  "error.restore_install_failed": "The restore could not be completed. Your current database remains unchanged. Please close other programs and try again.",
   "error.backup_target_unwritable": "Could not write to the chosen location. Please select another folder.",
   "error.backup_invalid_archive": "The selected file is not a valid or complete Fotoalbum backup.",
   "error.backup_missing_parts": "One or more backup part files are missing from the same folder. Please keep all parts together.",
