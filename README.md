@@ -293,7 +293,8 @@ Setup 6 installer (`packaging/fotoalbum.iss`).
 ## Contributors
 
 - **[tengleder](https://github.com/tengleder)**: author and maintainer
-- **[Gemini](https://gemini.google.com)** (Google): AI-assisted development
+- **[Gemini](https://gemini.google.com)** (Google): AI-assisted development,
+  including most of the current code
 - **[Claude](https://claude.com/claude-code)** (Anthropic): AI-assisted development
 
 ## License & Author
