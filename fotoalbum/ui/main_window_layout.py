@@ -55,6 +55,7 @@ class MainWindowWidgets:
     settings_tab: SettingsTab
     status_label: QLabel
     progress_bar: QProgressBar
+    cancel_sync_button: QPushButton
 
 
 def build_main_window_ui(
@@ -86,6 +87,9 @@ def build_main_window_ui(
     progress_bar.setTextVisible(True)
     progress_bar.setRange(0, 0)
     progress_bar.setVisible(False)
+    cancel_sync_button = QPushButton()
+    cancel_sync_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+    cancel_sync_button.setVisible(False)
 
     viewer_bar = ViewerSourceBar(translator)
     viewer_bar.set_delete_allowed(initial_allow_deletion)
@@ -138,6 +142,7 @@ def build_main_window_ui(
     bottom_bar.setSpacing(10)
     bottom_bar.addWidget(status_label, stretch=1)
     bottom_bar.addWidget(progress_bar)
+    bottom_bar.addWidget(cancel_sync_button)
 
     root = QVBoxLayout(container)
     root.setContentsMargins(12, 10, 12, 10)
@@ -161,6 +166,7 @@ def build_main_window_ui(
         settings_tab=settings_tab,
         status_label=status_label,
         progress_bar=progress_bar,
+        cancel_sync_button=cancel_sync_button,
     )
     return container, widgets
 
@@ -184,6 +190,8 @@ def connect_main_window_signals(
     win.help_button.clicked.connect(win.show_help)
     win.quit_button.clicked.connect(win.close)
     s.folder_panel.load_requested.connect(win._start_sync)
+    s.folder_panel.cancel_requested.connect(c.cancel_sync)
+    widgets.cancel_sync_button.clicked.connect(c.cancel_sync)
     widgets.warning_banner.update_requested.connect(win._start_sync)
     widgets.tabs.currentChanged.connect(win._on_tab_changed)
     widgets.date_filter_bar.filter_changed.connect(win._on_date_filter_changed)

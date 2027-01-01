@@ -126,6 +126,8 @@
   "status.album_undo_restored": "Restored {count} picture(s) in album \"{album}\".",
   "status.pictures_deleted": "Permanently deleted {count} picture(s) from disk and all albums.",
   "status.pictures_delete_partial": "Deleted {deleted} picture(s), {failed} file(s) could not be deleted.",
+  "status.cancelling": "Cancelling picture loading...",
+  "status.sync_cancelled": "Picture loading cancelled.",
   "status.wait_before_close": "Please wait a moment until loading finishes.",
   "status.error": "Something went wrong: {reason}",
   "error.folder_not_found": "A selected folder could not be found. Please check the folder list.",

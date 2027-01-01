@@ -82,6 +82,7 @@ class MainWindow(QMainWindow):
         self.language_selector = s.language_selector
         self.font_size_spinbox = s.font_size_spinbox
         self.status_label, self.progress_bar = w.status_label, w.progress_bar
+        self.cancel_sync_button = w.cancel_sync_button
         self._deletion = ViewerDeletionController(
             parent=self, controller=controller, loader=loader, translator=translator,
             viewer_bar=self.viewer_bar, preview_panel=self.preview_panel,
@@ -113,6 +114,7 @@ class MainWindow(QMainWindow):
         self.about_button.setText(t("button.about"))
         self.help_button.setText(t("button.help"))
         self.quit_button.setText(t("button.quit"))
+        self.cancel_sync_button.setText(t("button.cancel"))
         for w in (
             self.warning_banner, self.date_filter_bar, self.viewer_bar,
             self.preview_panel, self.album_tab, self.settings_tab,
@@ -239,6 +241,7 @@ class MainWindow(QMainWindow):
         self._loader.set_background_paused(busy)
         self.settings_tab.set_busy(busy)
         self.progress_bar.setVisible(busy)
+        self.cancel_sync_button.setVisible(busy)
         if busy:
             fmt = self._translator.t("progress.scanning")
             status = self._state.render_status(self._translator)
@@ -281,13 +284,11 @@ class MainWindow(QMainWindow):
         self.status_label.setText(self._state.render_status(self._translator))
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
-        """Block close during sync and shut down background workers cleanly."""
-        if self._controller.is_busy:
-            self._state.set_status("status.wait_before_close")
-            self.status_label.setText(self._state.render_status(self._translator))
-            event.ignore()
-            return
+        """Cancel running workers and close immediately without blocking."""
         self.hide()
+        if self._controller.is_busy:
+            self._controller.cancel_sync()
+            self._controller.wait_for_idle(2000)
         self._ref_checker.cancel_pending()
         self._ref_checker.wait_for_idle(1000)
         self.album_tab.shutdown()

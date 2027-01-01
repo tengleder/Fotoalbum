@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -36,6 +37,7 @@ class PictureScanner(Protocol):
         recursive: bool = True,
         allowed_extensions: frozenset[str] = DEFAULT_IMAGE_EXTENSIONS,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> tuple[ScannedFile, ...]:
         """Return deduplicated picture files across ``root_dirs``."""
         ...
@@ -62,6 +64,7 @@ class PictureCatalog(Protocol):
         scanned: tuple[ScannedFile, ...],
         *,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> int:
         """Incrementally index new/changed files and prune removed paths."""
         ...

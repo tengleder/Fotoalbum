@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 
-from fotoalbum.domain.errors import MissingSourceFolderError
+from fotoalbum.domain.errors import MissingSourceFolderError, SyncCancelledError
 from fotoalbum.domain.models import (
     DEFAULT_IMAGE_EXTENSIONS,
     AppConfig,
@@ -107,6 +108,7 @@ class PictureLibraryService:
         expected_folders: tuple[Path, ...] | None = None,
         recursive: bool = True,
         allowed_extensions: frozenset[str] = DEFAULT_IMAGE_EXTENSIONS,
+        cancel_event: threading.Event | None = None,
     ) -> ReferenceCheckResult:
         """Compare existing catalog references against current folders and files."""
         saved_folders = self._catalog.load_folders()
@@ -124,6 +126,7 @@ class PictureLibraryService:
                 existing_folders,
                 recursive=recursive,
                 allowed_extensions=allowed_extensions,
+                cancel_event=cancel_event,
             )
             if existing_folders
             else ()
@@ -143,6 +146,7 @@ class PictureLibraryService:
         date_range: DateRange | None = None,
         status_callback: StatusCallback | None = None,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> OrganizationSummary:
         """Scan folders, update the SQLite index incrementally, and query results.
 
@@ -151,12 +155,14 @@ class PictureLibraryService:
             date_range: Optional inclusive date bounds applied to the result.
             status_callback: Optional callback receiving :class:`ScanStatus`.
             progress_callback: Optional callback receiving ``(completed, total)``.
+            cancel_event: Optional cooperative cancellation flag.
 
         Returns:
             Immutable :class:`OrganizationSummary` ordered by capture date.
 
         Raises:
             MissingSourceFolderError: If ``config.source_dirs`` is empty.
+            SyncCancelledError: If ``cancel_event`` is set during sync.
         """
         if not config.source_dirs:
             raise MissingSourceFolderError("at least one source folder is required")
@@ -169,7 +175,10 @@ class PictureLibraryService:
             recursive=config.recursive,
             allowed_extensions=config.allowed_extensions,
             progress_callback=progress_callback,
+            cancel_event=cancel_event,
         )
+        if cancel_event is not None and cancel_event.is_set():
+            raise SyncCancelledError("sync cancelled")
         self._catalog.save_folders(config.source_dirs, recursive=config.recursive)
 
         if status_callback is not None:
@@ -178,6 +187,7 @@ class PictureLibraryService:
         self._catalog.sync_scanned_files(
             scanned,
             progress_callback=progress_callback,
+            cancel_event=cancel_event,
         )
         summary = self.query_library(date_range=date_range)
 

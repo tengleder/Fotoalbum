@@ -115,6 +115,15 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     the 80%-size `AlbumAddPicturesDialog` with staged **Cancel / Apply**
     (`Abbrechen` / `Übernehmen`).
 
+- `FileSystemPictureScanner`, `exif_reader`, `SqliteThumbnailCache`, and
+  `full_image_loader` check Windows cloud placeholder attributes
+  (`fotoalbum.domain.cloud_files`: `FILE_ATTRIBUTE_OFFLINE`,
+  `FILE_ATTRIBUTE_RECALL_ON_OPEN`, `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`) and
+  skip OneDrive Files On-Demand cloud-only files without opening or downloading
+  them. Syncing supports cooperative cancellation via `threading.Event`, and
+  `MainWindow.closeEvent()` cancels active work cleanly so **Beenden** never
+  hangs.
+
 ## Bilingual GUI rendering
 
 All user-facing text lives in separate Android-style UTF-8 JSON dictionaries

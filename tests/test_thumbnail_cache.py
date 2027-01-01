@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -122,6 +123,26 @@ class ThumbnailCacheTests(unittest.TestCase):
                 cache.request_stop()
                 self.assertIsNone(cache.get_or_create_thumbnail_bytes(pic))
                 self.assertEqual(cache.count_cached(), 0)
+            finally:
+                cache.close()
+
+    def test_skips_cloud_only_file_without_opening_image(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            img = root / "cloud.jpg"
+            Image.new("RGB", (320, 240), (10, 80, 160)).save(img, "JPEG")
+            cache = SqliteThumbnailCache(root / "thumbs.sqlite3")
+            try:
+                pic = _make_picture(img)
+                with (
+                    patch(
+                        "fotoalbum.infrastructure.thumbnail_cache.is_cloud_only_file",
+                        return_value=True,
+                    ),
+                    patch("fotoalbum.infrastructure.thumbnail_cache.Image.open") as m,
+                ):
+                    self.assertIsNone(cache.get_or_create_thumbnail_bytes(pic))
+                    m.assert_not_called()
             finally:
                 cache.close()
 

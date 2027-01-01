@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import struct
+import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
+from fotoalbum.domain.cloud_files import is_cloud_only_file
+from fotoalbum.domain.errors import SyncCancelledError
 from fotoalbum.domain.models import DateSource
 from fotoalbum.domain.protocols import ProgressCallback, ScannedFile
 
@@ -124,10 +127,13 @@ def _find_jpeg_tiff_payload(header: bytes) -> bytes | None:
 
 
 def read_exif_datetime(path: Path) -> datetime | None:
-    """Extract capture timestamp from a JPEG/TIFF header (reads at most 64 KB).
+    """Extract capture timestamp from a local JPEG/TIFF header (max 64 KB).
 
-    Returns ``None`` on missing EXIF headers, unreadable files, or bad dates.
+    Skips cloud-only placeholder files without triggering a download. Returns
+    ``None`` on missing EXIF headers, unreadable files, or bad dates.
     """
+    if is_cloud_only_file(path):
+        return None
     try:
         with path.open("rb") as stream:
             header = stream.read(_HEADER_READ_BYTES)
@@ -156,22 +162,36 @@ def resolve_dates_in_parallel(
     *,
     max_workers: int | None = None,
     progress_callback: ProgressCallback | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> list[tuple[ScannedFile, datetime, DateSource]]:
-    """Resolve capture dates concurrently across all available CPU cores."""
+    """Resolve capture dates concurrently with optional cooperative cancel."""
     total = len(files)
     if total == 0:
         return []
     workers = min(total, detect_worker_count(max_workers))
     results: list[tuple[ScannedFile, datetime, DateSource]] = []
 
-    def _work(item: ScannedFile) -> tuple[ScannedFile, datetime, DateSource]:
+    def _work(item: ScannedFile) -> tuple[ScannedFile, datetime, DateSource] | None:
+        if cancel_event is not None and cancel_event.is_set():
+            return None
         taken_at, source = resolve_picture_date(item.path, item.mtime_ns)
         return item, taken_at, source
 
-    with ThreadPoolExecutor(max_workers=workers) as executor:
+    executor = ThreadPoolExecutor(max_workers=workers)
+    cancelled = False
+    try:
         futures = [executor.submit(_work, item) for item in files]
         for done, future in enumerate(as_completed(futures), start=1):
-            results.append(future.result())
+            if cancel_event is not None and cancel_event.is_set():
+                cancelled = True
+                executor.shutdown(wait=False, cancel_futures=True)
+                raise SyncCancelledError("indexing cancelled")
+            item_result = future.result()
+            if item_result is not None:
+                results.append(item_result)
             if progress_callback is not None:
                 progress_callback(done, total)
+    finally:
+        if not cancelled:
+            executor.shutdown(wait=True)
     return results

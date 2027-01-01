@@ -14,6 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.models import PictureItem
 from fotoalbum.domain.protocols import ProgressCallback
 
@@ -109,6 +110,8 @@ class SqliteThumbnailCache:
         return bytes(row[0]) if row is not None else None
 
     def _encode_thumbnail(self, picture: PictureItem) -> bytes | None:
+        if is_cloud_only_file(picture.path):
+            return None
         try:
             with Image.open(picture.path) as image:
                 orientation = int(image.getexif().get(_EXIF_ORIENTATION_TAG, 1))

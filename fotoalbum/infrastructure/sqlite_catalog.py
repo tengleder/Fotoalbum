@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
 
+from fotoalbum.domain.errors import SyncCancelledError
 from fotoalbum.domain.models import DateRange, DateSource, PictureItem
 from fotoalbum.domain.protocols import ProgressCallback, ScannedFile
 
@@ -69,8 +71,9 @@ class SqlitePictureCatalog:
         scanned: tuple[ScannedFile, ...],
         *,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> int:
-        """Incrementally index new/changed files across all CPU cores."""
+        """Incrementally index new/changed files across CPU cores."""
         with self._connection() as conn:
             existing: dict[str, tuple[int, int]] = {
                 str(row[0]): (int(row[1]), int(row[2]))
@@ -91,7 +94,10 @@ class SqlitePictureCatalog:
                 to_index,
                 max_workers=self._max_workers,
                 progress_callback=progress_callback,
+                cancel_event=cancel_event,
             )
+            if cancel_event is not None and cancel_event.is_set():
+                raise SyncCancelledError("sync cancelled")
             rows_to_upsert = [
                 (
                     str(item.path),

@@ -268,7 +268,11 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
       <li>Mit <span class="ui">Ordner hinzufügen...</span> wählen Sie weitere
           Ordner (z.&nbsp;B. eine externe Festplatte).</li>
       <li>Klicken Sie anschließend auf <span class="ui">Bilder laden</span>. Ein
-          Fortschrittsbalken zeigt Ihnen den aktuellen Stand.</li>
+          Fortschrittsbalken zeigt Ihnen den aktuellen Stand. Bilder, die in
+          <strong>OneDrive nur in der Wolke</strong> liegen, werden automatisch
+          übersprungen (kein ungefragtes Herunterladen). Mit
+          <span class="ui">Abbrechen</span> oder <span class="ui">Beenden</span>
+          stoppen Sie das Laden jederzeit sicher.</li>
     </ul>
     <figure>
       <img src="{img_settings}" alt="Reiter Einstellungen in Fotoalbum">

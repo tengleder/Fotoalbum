@@ -3,6 +3,38 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.3.0] - 2027-01-01
+
+### Added
+
+- 4-layer cloud-only placeholder protection (`fotoalbum.domain.cloud_files`)
+  skipping OneDrive Files On-Demand cloud-only files and unhydrated cloud
+  directories (`FILE_ATTRIBUTE_OFFLINE`, `FILE_ATTRIBUTE_RECALL_ON_OPEN`,
+  `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`) without opening or downloading them
+  across `FileSystemPictureScanner`, `exif_reader`, `SqliteThumbnailCache`, and
+  `full_image_loader`.
+- Cooperative sync cancellation (`SyncCancelledError`, `cancel_event` across
+  scanner/EXIF/catalog/service/workers, `LibraryController.cancel_sync()`),
+  keeping the existing SQLite catalog intact on cancellation.
+- **`Abbrechen` / `Cancel`** buttons next to both the bottom progress bar and
+  the inline folder-card progress bar during library loading.
+
+### Fixed
+
+- Non-blocking **`Beenden` / `Close`** (`MainWindow.closeEvent()`): hides the
+  window immediately, cancels active sync and reference-check workers
+  cooperatively, shuts down pools, and always accepts closing instead of
+  blocking while a load is running or stalled.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`87 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 57 source files.
+- All 68 tests pass under `unittest` (`5.016 s`).
+- `mkdocs build --strict` (`7.33 s`) and `Fotoalbum-Hilfe.html` (`321458 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.3.0`.
+- Post-crash `git fsck --no-dangling` and SQLite `PRAGMA quick_check` (`catalog.sqlite3`, `thumbnails.sqlite3`) reported `ok`.
+
 ## [2.2.0] - 2027-01-01
 
 ### Added

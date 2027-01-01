@@ -41,9 +41,15 @@ class _BlockingScanner:
         recursive: bool = True,
         allowed_extensions: frozenset[str] = DEFAULT_IMAGE_EXTENSIONS,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> tuple[ScannedFile, ...]:
         if self._gate is not None:
-            self._gate.wait(timeout=5.0)
+            while not self._gate.is_set():
+                if cancel_event is not None and cancel_event.is_set():
+                    from fotoalbum.domain.errors import SyncCancelledError
+
+                    raise SyncCancelledError("cancelled")
+                self._gate.wait(timeout=0.05)
         return ()
 
 
@@ -61,6 +67,7 @@ class _StubCatalog:
         scanned: tuple[ScannedFile, ...],
         *,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> int:
         return 0
 
@@ -323,17 +330,15 @@ class MainWindowTests(unittest.TestCase):
             self.assertEqual(info_mock.call_args.args[1], "Hilfe zu Fotoalbum")
 
         window.show()
-        try:
-            window.folder_panel.load_button.click()
-            self.assertTrue(controller.is_busy)
-            window.close()
-            self.assertTrue(window.isVisible())
-        finally:
-            gate.set()
-            controller.wait_for_idle()
-            self.application.processEvents()
-        window.quit_button.click()
+        window.folder_panel.load_button.click()
+        self.assertTrue(controller.is_busy)
+        self.assertFalse(window.cancel_sync_button.isHidden())
+        self.assertFalse(window.folder_panel.cancel_button.isHidden())
+        # Closing while busy cancels cooperatively and NEVER traps the user.
+        window.close()
         self.assertFalse(window.isVisible())
+        self.assertFalse(controller.is_busy)
+        self.application.processEvents()
 
 
 if __name__ == "__main__":

@@ -51,6 +51,7 @@ class FolderSelectionPanel(QFrame):
     """Allow users to add/remove folders, start loading, and monitor progress."""
 
     load_requested = Signal()
+    cancel_requested = Signal()
 
     def __init__(
         self,
@@ -101,6 +102,8 @@ class FolderSelectionPanel(QFrame):
         self.progress_bar.setStyleSheet(PROGRESS_BAR_STYLE)
         self.progress_bar.setTextVisible(True)
         self.progress_bar.setRange(0, 0)
+        self.cancel_button: QPushButton = QPushButton()
+        self.cancel_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
 
         self.set_folders(initial_folders)
         self._build_layout()
@@ -117,11 +120,16 @@ class FolderSelectionPanel(QFrame):
         button_row.addStretch()
         button_row.addWidget(self.load_button)
 
+        progress_bar_row = QHBoxLayout()
+        progress_bar_row.setSpacing(10)
+        progress_bar_row.addWidget(self.progress_bar, stretch=1)
+        progress_bar_row.addWidget(self.cancel_button)
+
         progress_layout = QVBoxLayout(self.progress_container)
         progress_layout.setContentsMargins(0, 4, 0, 0)
         progress_layout.setSpacing(6)
         progress_layout.addWidget(self.progress_label)
-        progress_layout.addWidget(self.progress_bar)
+        progress_layout.addLayout(progress_bar_row)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 14, 16, 14)
@@ -141,6 +149,7 @@ class FolderSelectionPanel(QFrame):
         )
         self.remove_button.clicked.connect(self._remove_selected)
         self.load_button.clicked.connect(self.load_requested.emit)
+        self.cancel_button.clicked.connect(self.cancel_requested.emit)
 
     def _sync_remove_enabled(self) -> None:
         has_selection = bool(self.folder_list.selectedItems())
@@ -210,6 +219,7 @@ class FolderSelectionPanel(QFrame):
         self.remove_button.setText(translator.t("button.remove_folder"))
         self.recursive_checkbox.setText(translator.t("checkbox.include_subfolders"))
         self.load_button.setText(translator.t("button.scan"))
+        self.cancel_button.setText(translator.t("button.cancel"))
 
     def _choose_folder(self) -> None:
         current = self.selected_folders()

@@ -53,3 +53,7 @@ class DuplicateAlbumNameError(FotoalbumError):
 
 class AlbumNotFoundError(FotoalbumError):
     """Raised when an album ID does not exist in the database."""
+
+
+class SyncCancelledError(FotoalbumError):
+    """Raised when a running scan or indexing sync is cancelled."""

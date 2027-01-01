@@ -126,6 +126,8 @@
   "status.album_undo_restored": "{count} Bild(er) im Album „{album}“ wiederhergestellt.",
   "status.pictures_deleted": "{count} Bild(er) dauerhaft von der Festplatte und aus allen Alben gelöscht.",
   "status.pictures_delete_partial": "{deleted} Bild(er) gelöscht, {failed} Datei(en) konnten nicht gelöscht werden.",
+  "status.cancelling": "Ladevorgang wird abgebrochen...",
+  "status.sync_cancelled": "Ladevorgang abgebrochen.",
   "status.wait_before_close": "Bitte warten Sie kurz, bis das Laden beendet ist.",
   "status.error": "Das hat leider nicht geklappt: {reason}",
   "error.folder_not_found": "Ein ausgewählter Ordner wurde nicht gefunden. Bitte prüfen Sie die Ordnerliste.",

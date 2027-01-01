@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import threading
 import unittest
 from collections.abc import Sequence
 from datetime import date, datetime
@@ -37,6 +38,7 @@ class _FakeScanner:
         recursive: bool = True,
         allowed_extensions: frozenset[str] = DEFAULT_IMAGE_EXTENSIONS,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> tuple[ScannedFile, ...]:
         if self._error is not None:
             raise self._error
@@ -60,6 +62,7 @@ class _FakeCatalog:
         scanned: tuple[ScannedFile, ...],
         *,
         progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> int:
         self.items = tuple(
             PictureItem(

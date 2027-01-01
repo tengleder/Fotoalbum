@@ -77,11 +77,15 @@ explicitly opt into deletion in **Settings**.
 - Live **German (`de`, default)** / **English (`en`)** language switching,
   accessible **font size (10–16 pt)**, and the opt-in **Allow deleting
   pictures in Viewer** safety checkbox persisted across restarts.
-- Readable bottom **status line and progress bar**, version number in the
-  window title (`Fotoalbum 2.2.0`), top-right **About**, **Help**, and **Quit**
-  buttons, spacious `AboutDialog` with clickable license and GitHub links,
-  embedded offline HTML help viewer (`QWebEngineView` with `QTextBrowser`
-  offscreen fallback), and fast cooperative exit.
+- Readable bottom **status line and progress bar** (with **`Cancel` /
+  `Abbrechen`** button during sync), version number in the window title
+  (`Fotoalbum 2.3.0`), top-right **About**, **Help**, and **Quit** buttons,
+  spacious `AboutDialog` with clickable license and GitHub links, embedded
+  offline HTML help viewer (`QWebEngineView` with `QTextBrowser` offscreen
+  fallback), and fast non-blocking cooperative exit.
+- Automatic **OneDrive / cloud-only placeholder protection**: skips cloud-only
+  Files On-Demand files and unhydrated cloud directories without opening or
+  downloading them.
 
 ### Performance & Architecture
 

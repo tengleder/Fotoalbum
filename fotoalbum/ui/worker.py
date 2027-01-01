@@ -1,54 +1,49 @@
-"""Background worker thread keeping the Qt event loop responsive."""
+"""Background worker threads with cooperative cancellation and throttling."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from typing import Any
 
 from PySide6.QtCore import QThread, Signal
 
+from fotoalbum.domain.errors import SyncCancelledError
 from fotoalbum.domain.protocols import ProgressCallback, StatusCallback
 
-BackgroundTask = Callable[[StatusCallback, ProgressCallback], Any]
-"""Callable executed inside :class:`TaskWorker` with status/progress callbacks."""
+BackgroundTask = Callable[
+    [StatusCallback, ProgressCallback, threading.Event],
+    Any,
+]
+"""Callable executed inside :class:`TaskWorker` with status/progress/cancel."""
 
 
 class TaskWorker(QThread):
-    r"""Execute one callable outside the Qt main thread and emit results.
-
-    Progress emissions are throttled to at most roughly 100 updates per run
-    (always including the first and final item) so scanning large archives such
-    as ``E:\RENATE_BILDER`` never floods the Qt event loop.
-
-    Attributes:
-        status_changed: Signal emitting structured
-            :class:`~fotoalbum.domain.models.ScanStatus` updates.
-        progress_changed: Signal emitting throttled ``(completed, total)`` counts.
-        succeeded: Signal emitting the callable's return value upon completion.
-        failed: Signal emitting the raised ``Exception`` instance on failure.
-    """
+    """Execute one cancellable callable outside the Qt main thread."""
 
     status_changed = Signal(object)
     progress_changed = Signal(int, int)
     succeeded = Signal(object)
+    cancelled = Signal()
     failed = Signal(object)
 
     def __init__(self, task: BackgroundTask) -> None:
-        """Configure the worker thread with the task to run.
-
-        Args:
-            task: Callable accepting ``(status_callback, progress_callback)``.
-        """
+        """Configure the worker thread with the task to run."""
         super().__init__()
         self._task = task
+        self._cancel_event = threading.Event()
+
+    @property
+    def cancel_event(self) -> threading.Event:
+        """Return the cooperative cancellation flag for this worker."""
+        return self._cancel_event
+
+    def request_cancel(self) -> None:
+        """Signal the running task to stop at its next safe checkpoint."""
+        self._cancel_event.set()
 
     def _report_progress(self, completed: int, total: int) -> None:
-        """Emit throttled progress updates including the first and final item.
-
-        Args:
-            completed: Number of completed items (1-indexed).
-            total: Total number of items to process.
-        """
+        """Emit throttled progress updates including the first and final item."""
         if total <= 0:
             self.progress_changed.emit(completed, total)
             return
@@ -62,7 +57,11 @@ class TaskWorker(QThread):
             result = self._task(
                 self.status_changed.emit,
                 self._report_progress,
+                self._cancel_event,
             )
+        except SyncCancelledError:
+            self.cancelled.emit()
+            return
         except Exception as error:
             self.failed.emit(error)
             return
@@ -71,7 +70,7 @@ class TaskWorker(QThread):
 
 
 class SimpleWorker(QThread):
-    """Execute a zero-argument callable off the Qt main thread."""
+    """Execute a zero-argument cancellable callable off the Qt main thread."""
 
     succeeded = Signal(object)
     failed = Signal(object)
@@ -80,6 +79,16 @@ class SimpleWorker(QThread):
         """Configure the worker thread with a zero-argument callable."""
         super().__init__()
         self._task = task
+        self._cancel_event = threading.Event()
+
+    @property
+    def cancel_event(self) -> threading.Event:
+        """Return the cooperative cancellation flag for this worker."""
+        return self._cancel_event
+
+    def request_cancel(self) -> None:
+        """Signal the running task to stop cooperatively."""
+        self._cancel_event.set()
 
     def run(self) -> None:
         """Execute ``task`` and emit either ``succeeded`` or ``failed``."""

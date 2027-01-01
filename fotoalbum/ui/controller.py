@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import date
 from pathlib import Path
 
@@ -61,6 +62,7 @@ class LibraryController(QObject):
     progress_changed = Signal(int, int)
     library_updated = Signal(object)
     sync_succeeded = Signal()
+    sync_cancelled = Signal()
     operation_failed = Signal(str)
 
     def __init__(
@@ -123,12 +125,14 @@ class LibraryController(QObject):
         def run_task(
             status_callback: StatusCallback,
             progress_callback: ProgressCallback,
+            cancel_event: threading.Event,
         ) -> OrganizationSummary:
             return self._service.sync_library(
                 config,
                 date_range=date_range,
                 status_callback=status_callback,
                 progress_callback=progress_callback,
+                cancel_event=cancel_event,
             )
 
         worker = TaskWorker(run_task)
@@ -136,12 +140,21 @@ class LibraryController(QObject):
         worker.status_changed.connect(self._handle_status)
         worker.progress_changed.connect(self.progress_changed.emit)
         worker.succeeded.connect(self._handle_succeeded)
+        worker.cancelled.connect(self._handle_cancelled)
         worker.failed.connect(self._handle_failed)
         worker.finished.connect(self._handle_finished)
 
         self.busy_changed.emit(True)
         worker.start()
         return True
+
+    def cancel_sync(self) -> bool:
+        """Request cooperative cancellation of an active background sync."""
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.request_cancel()
+            self.status_changed.emit("status.cancelling", {})
+            return True
+        return False
 
     def apply_date_filter(self, bounds: tuple[date, date] | None) -> bool:
         """Query the SQLite catalog instantly for the selected date range."""
@@ -172,6 +185,10 @@ class LibraryController(QObject):
     def _handle_succeeded(self, result: object) -> None:
         self.library_updated.emit(result)
         self.sync_succeeded.emit()
+
+    def _handle_cancelled(self) -> None:
+        self.status_changed.emit("status.sync_cancelled", {})
+        self.sync_cancelled.emit()
 
     def _handle_failed(self, error: object) -> None:
         self.operation_failed.emit(_map_error_to_key(error))

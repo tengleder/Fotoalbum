@@ -90,7 +90,11 @@ mehreren Alben gleichzeitig vorkommen.
   Windows-Ordner **Bilder** automatisch ein. Falls Sie ihn später wieder
   hinzufügen möchten, klicken Sie einfach auf **Windows-Ordner „Bilder“**. Über
   **Ordner hinzufügen...** wählen Sie weitere Ordner (z. B. eine externe
-  Festplatte). Klicken Sie anschließend auf **Bilder laden**.
+  Festplatte). Klicken Sie anschließend auf **Bilder laden**. Bilder, die in
+  **OneDrive nur in der Wolke** liegen, werden automatisch übersprungen, damit
+  das Programm nicht hängen bleibt und nichts ungefragt heruntergeladen wird.
+  Während des Ladens können Sie jederzeit auf **Abbrechen** oder **Beenden**
+  klicken.
 - **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
   digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell
   lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt.

@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 from fotoalbum.domain.models import DateSource
 from fotoalbum.domain.protocols import ScannedFile
@@ -76,6 +77,20 @@ class ExifReaderTests(unittest.TestCase):
             self.assertEqual(len(resolved), 4)
             self.assertEqual(progress[-1], (4, 4))
             self.assertTrue(all(src is DateSource.EXIF for _, _, src in resolved))
+
+    def test_read_exif_skips_cloud_only_file_without_opening(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cloud.jpg"
+            path.write_bytes(_build_jpeg_with_exif("2024:05:01 10:00:00"))
+            with (
+                patch(
+                    "fotoalbum.infrastructure.exif_reader.is_cloud_only_file",
+                    return_value=True,
+                ),
+                patch.object(Path, "open") as mock_open,
+            ):
+                self.assertIsNone(read_exif_datetime(path))
+                mock_open.assert_not_called()
 
 
 if __name__ == "__main__":

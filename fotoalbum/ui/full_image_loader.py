@@ -7,12 +7,15 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, Signal
 from PySide6.QtGui import QImage, QImageReader, QPixmap
 
+from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.concurrency import compute_background_worker_count
 
 
 def load_original_qimage(path: Path, target_size: QSize) -> QImage | None:
-    """Decode ``path`` fitted inside ``target_size`` with EXIF auto-rotation."""
+    """Decode local ``path`` fitted inside ``target_size`` with EXIF rotation."""
     if target_size.width() <= 0 or target_size.height() <= 0:
+        return None
+    if is_cloud_only_file(path):
         return None
     reader = QImageReader(str(path))
     reader.setAutoTransform(True)

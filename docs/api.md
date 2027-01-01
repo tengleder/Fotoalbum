@@ -19,6 +19,8 @@ docstrings.
 
 ::: fotoalbum.domain.concurrency
 
+::: fotoalbum.domain.cloud_files
+
 ::: fotoalbum.domain.reference_check
 
 ## Application layer

@@ -9,6 +9,7 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QWidget
 
 from fotoalbum.application.config import build_config
+from fotoalbum.domain.errors import SyncCancelledError
 from fotoalbum.domain.reference_check import ReferenceCheckResult, normalize_path_key
 
 from .controller import LibraryController
@@ -74,10 +75,14 @@ class ReferenceCheckCoordinator(QObject):
         service = self._controller.service
 
         def run_check() -> ReferenceCheckResult:
-            return service.check_references(
-                expected_folders=expected_folders,
-                recursive=recursive,
-            )
+            try:
+                return service.check_references(
+                    expected_folders=expected_folders,
+                    recursive=recursive,
+                    cancel_event=worker.cancel_event,
+                )
+            except SyncCancelledError:
+                return ReferenceCheckResult()
 
         worker = SimpleWorker(run_check)
         self._worker = worker
@@ -113,8 +118,10 @@ class ReferenceCheckCoordinator(QObject):
         show_originals_unavailable_warning(parent, translator)
 
     def cancel_pending(self) -> None:
-        """Invalidate any in-flight check so its result is ignored."""
+        """Invalidate and cooperatively cancel any in-flight check."""
         self._generation += 1
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.request_cancel()
 
     def wait_for_idle(self, timeout_ms: int = 5000) -> bool:
         """Wait for any running reference check thread to finish."""
