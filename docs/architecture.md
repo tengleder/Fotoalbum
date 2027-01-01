@@ -114,12 +114,14 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     click-to-open original viewing and optional opt-in red-cross deletion
     (off by default in Settings, explicit no-undo confirmation).
   - **Albums** is the dedicated workspace for creating, renaming, deleting,
-    subfolder-generating, red-cross batch removal (`Del`/`Entf`) with Undo, and
-    the 80%-size `AlbumAddPicturesDialog` with staged **Cancel / Apply**
-    (`Abbrechen` / `Übernehmen`).
+    subfolder-generating, exporting to a chosen folder (`album_export.py`,
+    `AlbumExportDialog`, `AlbumExportController`), red-cross batch removal
+    (`Del`/`Entf`) with Undo, and the 80%-size `AlbumAddPicturesDialog` with
+    staged **Cancel / Apply** (`Abbrechen` / `Übernehmen`).
 
-- `FileSystemPictureScanner`, `exif_reader`, `SqliteThumbnailCache`, and
-  `full_image_loader` check Windows cloud placeholder attributes
+- `FileSystemPictureScanner`, `exif_reader`, `SqliteThumbnailCache`,
+  `full_image_loader`, and `album_export` check Windows cloud placeholder
+  attributes
   (`fotoalbum.domain.cloud_files`: `FILE_ATTRIBUTE_OFFLINE`,
   `FILE_ATTRIBUTE_RECALL_ON_OPEN`, `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`) and
   skip OneDrive Files On-Demand cloud-only files without opening or downloading

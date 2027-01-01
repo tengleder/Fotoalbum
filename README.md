@@ -62,6 +62,11 @@ explicitly opt into deletion in **Settings**.
   (`Rückgängig`).
 - Rename and cascade-safe delete (removes album references only, never image
   files).
+- **Export album** (`Album exportieren...`): prompts for a target folder
+  (defaulting the new subfolder name to the sanitized album name) and copies
+  all album photos in the background with progress and cooperative
+  cancellation, skipping OneDrive cloud-only placeholders and preserving
+  original files untouched.
 
 ### Settings, Safety & Accessibility (`Settings` / `Einstellungen` tab — slate)
 
@@ -81,7 +86,7 @@ explicitly opt into deletion in **Settings**.
   pictures in Viewer** safety checkbox persisted across restarts.
 - Readable bottom **status line and progress bar** (with **`Cancel` /
   `Abbrechen`** button during sync), version number in the window title
-  (`Fotoalbum 2.4.1`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.5.0`), top-right **About**, **Help**, and **Quit** buttons,
   spacious `AboutDialog` with clickable license and GitHub links, embedded
   offline HTML help viewer (`QWebEngineView` with `QTextBrowser` offscreen
   fallback), and fast non-blocking cooperative exit.

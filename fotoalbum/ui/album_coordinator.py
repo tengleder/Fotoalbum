@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QProgressBar, QPushButton, QWidget
 
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.domain.errors import FotoalbumError
@@ -26,6 +26,7 @@ from .album_add_dialog import (
     run_add_pictures_dialog,
     subfolder_result_status,
 )
+from .album_export_controller import AlbumExportController
 from .album_viewer_layout import connect_album_signals
 from .album_viewer_tab import AlbumViewerTab
 from .controller import LibraryController
@@ -51,6 +52,8 @@ class AlbumCoordinator(QObject):
         on_status: Callable[[str, dict[str, object]], None],
         on_error: Callable[[str], None],
         on_viewer_source_changed: Callable[[], None],
+        progress_bar: QProgressBar | None = None,
+        cancel_button: QPushButton | None = None,
     ) -> None:
         """Initialize the coordinator and connect Viewer + Albums signals."""
         super().__init__(parent_widget)
@@ -64,8 +67,19 @@ class AlbumCoordinator(QObject):
         self._viewer_album_id: int | None = None
         self._selected_album_id: int | None = None
         self._last_removed: tuple[int, tuple[PictureItem, ...]] | None = None
+        self._exporter = AlbumExportController(
+            parent_widget=parent_widget, loader=loader, translator=translator,
+            album_tab=album_tab, get_font_size=get_font_size,
+            is_sync_busy=lambda: controller.is_busy, on_status=on_status,
+            on_error=on_error, progress_bar=progress_bar, cancel_button=cancel_button,
+        )  # fmt: skip
         connect_album_signals(self, viewer_bar, album_tab)
         self.refresh()
+
+    @property
+    def is_export_busy(self) -> bool:
+        """Return ``True`` while an album export is running in background."""
+        return self._exporter.is_busy
 
     @property
     def viewer_album_id(self) -> int | None:
@@ -194,6 +208,24 @@ class AlbumCoordinator(QObject):
         self.refresh()
         self._on_status("status.album_renamed", {"name": updated.name})
 
+    def export_album(self, album_id: int) -> None:
+        """Prompt for a destination folder and copy album pictures to disk."""
+        if (album := self._require_album(album_id)) is None:
+            return
+        self._exporter.start_export(album, self._service.get_album_pictures(album_id))
+
+    def cancel_export(self) -> bool:
+        """Request cooperative cancellation of an active album export."""
+        return self._exporter.cancel_export()
+
+    def wait_for_export_idle(self, timeout_ms: int = 2000) -> bool:
+        """Wait for any running album export thread to stop."""
+        return self._exporter.wait_for_idle(timeout_ms)
+
+    def shutdown(self, timeout_ms: int = 2000) -> None:
+        """Stop active album export workers cleanly during window close."""
+        self._exporter.shutdown(timeout_ms)
+
     def delete_album(self, album_id: int) -> None:
         """Confirm and delete an album without deleting original image files."""
         album = self._require_album(album_id)
@@ -218,11 +250,9 @@ class AlbumCoordinator(QObject):
             album_name=album.name,
             query_pictures=self._controller.service.query_library,
             member_ids=self._service.get_album_picture_ids(album_id),
-            loader=self._loader,
-            translator=self._translator,
-            font_point_size=self._get_font_size(),
-            parent=self._parent_widget,
-        )
+            loader=self._loader, translator=self._translator,
+            font_point_size=self._get_font_size(), parent=self._parent_widget,
+        )  # fmt: skip
         if selected_ids is None:
             return
         self._service.set_album_picture_ids(album_id, selected_ids)
@@ -230,8 +260,7 @@ class AlbumCoordinator(QObject):
         if self._viewer_album_id == album_id:
             self._on_viewer_source_changed()
         self._on_status(
-            "status.album_updated",
-            {"name": album.name, "count": len(selected_ids)},
+            "status.album_updated", {"name": album.name, "count": len(selected_ids)}
         )
 
     def remove_pictures_from_album(self, album_id: int, pictures: object) -> None:

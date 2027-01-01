@@ -31,6 +31,8 @@ docstrings.
 
 ::: fotoalbum.application.album_service
 
+::: fotoalbum.application.album_export
+
 ## Infrastructure layer
 
 ::: fotoalbum.infrastructure.concurrency
@@ -90,6 +92,10 @@ docstrings.
 ::: fotoalbum.ui.viewer_deletion
 
 ::: fotoalbum.ui.album_add_dialog
+
+::: fotoalbum.ui.album_export_dialog
+
+::: fotoalbum.ui.album_export_controller
 
 ::: fotoalbum.ui.album_viewer_layout
 

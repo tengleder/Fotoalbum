@@ -191,7 +191,17 @@ def connect_main_window_signals(
     win.quit_button.clicked.connect(win.close)
     s.folder_panel.load_requested.connect(win._start_sync)
     s.folder_panel.cancel_requested.connect(c.cancel_sync)
-    widgets.cancel_sync_button.clicked.connect(c.cancel_sync)
+    widgets.cancel_sync_button.clicked.connect(
+        lambda: (
+            c.cancel_sync()
+            if c.is_busy
+            else (
+                win.album_coordinator.cancel_export()
+                if win.album_coordinator is not None
+                else False
+            )
+        )
+    )
     widgets.warning_banner.update_requested.connect(win._start_sync)
     widgets.tabs.currentChanged.connect(win._on_tab_changed)
     widgets.date_filter_bar.filter_changed.connect(win._on_date_filter_changed)

@@ -57,3 +57,16 @@ class AlbumNotFoundError(FotoalbumError):
 
 class SyncCancelledError(FotoalbumError):
     """Raised when a running scan or indexing sync is cancelled."""
+
+
+class AlbumExportTargetError(FotoalbumError):
+    """Raised when the chosen album export folder cannot be created or written."""
+
+    def __init__(self, path: Path) -> None:
+        """Store the unwritable target folder path.
+
+        Args:
+            path: Destination folder path that could not be created or written.
+        """
+        super().__init__(str(path))
+        self.path = path

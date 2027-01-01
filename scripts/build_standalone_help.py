@@ -356,6 +356,12 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
           <span class="ui">Entf (Entfernen)</span>. Mit
           <span class="ui">Rückgängig</span> holen Sie das letzte Entfernen
           sofort zurück.</li>
+      <li><strong>Album exportieren:</strong> Mit
+          <span class="ui">Album exportieren...</span> wählen Sie einen
+          Zielordner (als Ordnername wird automatisch der Albumname
+          vorgeschlagen). Fotoalbum kopiert alle Bilder des Albums in diesen
+          Ordner; Ihre Originalfotos bleiben unverändert. Anschließend können
+          Sie mit <span class="ui">Ordner öffnen</span> direkt hineinschauen.</li>
       <li><strong>Umbenennen / Löschen:</strong> Links können Sie Alben
           <span class="ui">Umbenennen...</span> oder mit
           <span class="ui">Album löschen</span> entfernen. Ihre echten Fotos

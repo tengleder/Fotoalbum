@@ -78,6 +78,13 @@ mehreren Alben gleichzeitig vorkommen.
   entfernen** (oder der Taste **Entf / Entfernen**). Falls Sie sich verklickt
   haben, bringt der Knopf **Rückgängig** die gerade entfernten Bilder sofort
   zurück ins Album.
+- **Album exportieren (Kopieren):** Möchten Sie die Fotos eines Albums weitergeben
+  oder auf einem USB-Stick speichern? Klicken Sie links auf **Album
+  exportieren...**. Wählen Sie einen Zielordner aus – als Name für den neuen
+  Ordner wird automatisch der Albumname vorgeschlagen. Fotoalbum kopiert alle
+  Bilder in Ruhe in diesen Ordner; Ihre **Originalfotos bleiben dabei völlig
+  unverändert**. Nach dem Export können Sie mit **Ordner öffnen** direkt in den
+  neuen Ordner schauen.
 - **Album umbenennen oder löschen:** Links können Sie ein Album
   **Umbenennen...** oder mit **Album löschen** entfernen. **Ihre echten Fotos
   auf der Festplatte bleiben dabei immer erhalten.**

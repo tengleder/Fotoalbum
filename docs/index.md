@@ -7,8 +7,8 @@ background reference-drift checking, incremental SQLite WAL indexing,
 multi-core EXIF parsing and thumbnail generation, a sizable 4:3 preview grid,
 a Year/Month timeline scrollbar, and inclusive start/end date filtering.
 Step 2 adds reference-only albums, one-click album assignment, an Albums
-viewer with batch removal and Undo, subfolder-based album creation, and an
-embedded offline German HTML user guide.
+viewer with batch removal and Undo, subfolder-based album creation, album
+export to a chosen folder, and an embedded offline German HTML user guide.
 
 ## Language policy
 

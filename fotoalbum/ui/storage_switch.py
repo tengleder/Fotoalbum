@@ -91,6 +91,8 @@ def switch_storage_folder(
     """Validate, open, and apply a new database directory with safe rollback."""
     if not isinstance(target_dir, Path) or controller.is_busy:
         return None
+    if album_coordinator is not None and album_coordinator.is_export_busy:
+        return None
     if target_dir.resolve() == current_dir.resolve():
         return None
     if storage_switcher is None:

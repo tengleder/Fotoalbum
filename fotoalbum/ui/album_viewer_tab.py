@@ -12,6 +12,7 @@ from .album_viewer_layout import (
     apply_album_widgets_retranslate,
     build_album_viewer_ui,
     populate_album_list,
+    update_album_viewer_texts,
 )
 from .gallery_delegate import DEFAULT_TILE_WIDTH, PictureTileDelegate, compute_card_size
 from .gallery_model import PictureGalleryModel
@@ -27,6 +28,7 @@ class AlbumViewerTab(QWidget):
     create_album_requested = Signal()
     generate_from_folders_requested = Signal()
     rename_album_requested = Signal(int)
+    export_album_requested = Signal(int)
     delete_album_requested = Signal(int)
     add_pictures_requested = Signal(int)
     remove_pictures_requested = Signal(int, object)
@@ -53,6 +55,7 @@ class AlbumViewerTab(QWidget):
         self._pictures: tuple[PictureItem, ...] = ()
         self._marked_ids: set[int] = set()
         self._undo_available = False
+        self._export_busy = False
         self._updating_list = False
 
         self._model = PictureGalleryModel(loader, language=translator.language)
@@ -66,6 +69,7 @@ class AlbumViewerTab(QWidget):
         self.new_album_button = w.new_album_button
         self.generate_from_folders_button = w.generate_from_folders_button
         self.rename_button, self.delete_button = w.rename_button, w.delete_button
+        self.export_button = w.export_button
         self.album_header_label = w.album_header_label
         self.selection_hint_label = w.selection_hint_label
         self.add_pictures_button = w.add_pictures_button
@@ -90,6 +94,7 @@ class AlbumViewerTab(QWidget):
         )
         for btn, sig in (
             (self.rename_button, self.rename_album_requested.emit),
+            (self.export_button, self.export_album_requested.emit),
             (self.delete_button, self.delete_album_requested.emit),
             (self.add_pictures_button, self.add_pictures_requested.emit),
         ):
@@ -119,6 +124,11 @@ class AlbumViewerTab(QWidget):
         """Enable or disable the single-step Undo removal button."""
         self._undo_available = available
         self.undo_remove_button.setEnabled(available)
+
+    def set_export_busy(self, busy: bool) -> None:
+        """Disable the Export button while an album export is running."""
+        self._export_busy = busy
+        self._sync_buttons()
 
     def set_albums(
         self,
@@ -182,27 +192,18 @@ class AlbumViewerTab(QWidget):
         self.list_view.doItemsLayout()
 
     def _update_texts(self) -> None:
-        t = self._translator.t
-        if self._current_album is None:
-            self.album_header_label.setText(t("tab.albums"))
-            self.empty_label.setText(t("album.empty_no_albums"))
-        else:
-            self.album_header_label.setText(
-                t(
-                    "album.header_count",
-                    name=self._current_album.name,
-                    count=len(self._pictures),
-                )
-            )
-            self.empty_label.setText(t("album.empty_no_pictures"))
-        self.selection_hint_label.setText(t("album.remove_hint"))
-        self.toolbar.set_count_text(t("preview.count", count=len(self._pictures)))
+        update_album_viewer_texts(
+            self._widgets, self._translator, self._current_album, len(self._pictures)
+        )
 
     def _sync_buttons(self) -> None:
         album_id = self.selected_album_id()
         has_album = album_id is not None
         marked = len(self._marked_ids)
         self.rename_button.setEnabled(has_album)
+        self.export_button.setEnabled(
+            has_album and bool(self._pictures) and not self._export_busy
+        )
         self.delete_button.setEnabled(has_album)
         self.add_pictures_button.setEnabled(has_album)
         self.remove_picture_button.setEnabled(has_album and marked > 0)

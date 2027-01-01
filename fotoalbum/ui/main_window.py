@@ -30,6 +30,7 @@ from .thumbnail_loader import AsyncThumbnailLoader
 from .view_state import MainWindowState
 from .viewer_deletion import (
     ViewerDeletionController,
+    apply_busy_state,
     apply_progress_update,
     apply_viewer_date_filter,
 )
@@ -79,8 +80,9 @@ class MainWindow(QMainWindow):
         self.album_tab, self.settings_tab = w.album_tab, w.settings_tab
         s = w.settings_tab
         self.folder_panel, self.database_panel = s.folder_panel, s.database_panel
-        self.language_selector = s.language_selector
-        self.font_size_spinbox = s.font_size_spinbox
+        self.language_selector, self.font_size_spinbox = (
+            s.language_selector, s.font_size_spinbox
+        )  # fmt: skip
         self.status_label, self.progress_bar = w.status_label, w.progress_bar
         self.cancel_sync_button = w.cancel_sync_button
         self._deletion = ViewerDeletionController(
@@ -99,6 +101,7 @@ class MainWindow(QMainWindow):
                 get_font_size=lambda: self._font_point_size,
                 on_status=self._set_status, on_error=self._show_error,
                 on_viewer_source_changed=self._reload_viewer,
+                progress_bar=self.progress_bar, cancel_button=self.cancel_sync_button,
             )  # fmt: skip
         connect_main_window_signals(
             self, w, self._deletion, controller, self._ref_checker
@@ -210,21 +213,20 @@ class MainWindow(QMainWindow):
 
     def _on_data_dir_changed(self, target_dir: object) -> None:
         outcome = switch_storage_folder(
-            target_dir,
-            current_dir=self._data_dir,
+            target_dir, current_dir=self._data_dir,
             storage_switcher=self._storage_switcher,
-            font_point_size=self._font_point_size,
-            language=self._translator.language,
-            date_filter_bar=self.date_filter_bar,
-            loader=self._loader,
-            controller=self._controller,
-            folder_panel=self.folder_panel,
+            font_point_size=self._font_point_size, language=self._translator.language,
+            date_filter_bar=self.date_filter_bar, loader=self._loader,
+            controller=self._controller, folder_panel=self.folder_panel,
             database_panel=self.database_panel,
             album_coordinator=self.album_coordinator,
-        )
+        )  # fmt: skip
         apply_storage_switch_to_window(self, outcome)
 
     def _start_sync(self) -> None:
+        if self.album_coordinator is not None and self.album_coordinator.is_export_busy:
+            self._set_status("status.export_busy", {})
+            return
         cfg = build_config(
             self.folder_panel.selected_folders(),
             recursive=self.folder_panel.recursive_checkbox.isChecked(),
@@ -243,11 +245,10 @@ class MainWindow(QMainWindow):
         self.progress_bar.setVisible(busy)
         self.cancel_sync_button.setVisible(busy)
         if busy:
-            fmt = self._translator.t("progress.scanning")
-            status = self._state.render_status(self._translator)
-            self.progress_bar.setRange(0, 0)
-            self.progress_bar.setFormat(fmt)
-            self.folder_panel.set_progress(0, 0, status, fmt)
+            apply_busy_state(
+                self.progress_bar, self.folder_panel, self._translator,
+                self._state.render_status(self._translator),
+            )  # fmt: skip
 
     def _set_status(self, key: str, params: object) -> None:
         mapping = dict(params) if isinstance(params, dict) else None
@@ -289,6 +290,8 @@ class MainWindow(QMainWindow):
         if self._controller.is_busy:
             self._controller.cancel_sync()
             self._controller.wait_for_idle(2000)
+        if self.album_coordinator is not None:
+            self.album_coordinator.shutdown(2000)
         self._ref_checker.cancel_pending()
         self._ref_checker.wait_for_idle(1000)
         self.album_tab.shutdown()

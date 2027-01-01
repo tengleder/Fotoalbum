@@ -3,6 +3,49 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.5.0] - 2027-01-01
+
+### Added
+
+- **Album export** (`Album exportieren...` / `Export album...`) in the **Albums**
+  (`Alben`) tab sidebar between **Rename** and **Delete album**: copies all
+  pictures from the selected album into a user-chosen destination folder while
+  leaving original photos strictly read-only and untouched.
+- Warm-amber `AlbumExportDialog` (`fotoalbum/ui/album_export_dialog.py`) prompting
+  for a parent directory and editable subfolder name (defaulting to the
+  sanitized album name via `sanitize_folder_name()`), with live destination
+  preview, clear guidance before a parent folder is chosen, inline validation,
+  existing-folder notice, Enter-key default ergonomics, responsive minimum width,
+  and a post-export summary dialog with an **`Ordner öffnen` / `Open folder`**
+  action.
+- Application export service (`fotoalbum/application/album_export.py`) with
+  Windows-safe folder validation, path-separator stripping on `file_name` to
+  prevent escaping the target directory, collision-free naming (`name (2).jpg`),
+  OneDrive cloud-only placeholder skipping (`is_cloud_only_file`), missing/failed
+  file reporting (`AlbumExportResult`), unwritable target error handling
+  (`AlbumExportTargetError`), progress callbacks, and cooperative cancellation.
+- Background `AlbumExportController` (`fotoalbum/ui/album_export_controller.py`)
+  running exports via `TaskWorker` with bottom progress bar, **`Cancel` /
+  `Abbrechen`** button, paused background thumbnail pre-warming, conflict guards
+  against concurrent sync or database folder switching, session-remembered last
+  export folder, and cooperative shutdown on window close.
+- Comprehensive unit and offscreen Qt tests in `tests/test_album_export.py`
+  covering sanitization, validation, collision handling, missing/cloud skips,
+  path-escape protection, cancellation, unwritable targets, dialog ergonomics,
+  Open folder action, end-to-end `MainWindow` export, and live DE/EN switching.
+- Updated bilingual localization (`de.json`, `en.json`, including `help.body`),
+  English technical docs (`README.md`, `docs/index.md`, `docs/architecture.md`,
+  `docs/api.md`), and plain-German offline user help (`docs/guide.md`,
+  `scripts/build_standalone_help.py`, `Fotoalbum-Hilfe.html`).
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`94 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 61 source files.
+- All 85 tests pass under `unittest` (`4.560 s`) and `pytest` (`5.00 s`).
+- `mkdocs build --strict` (`4.96 s`) and `Fotoalbum-Hilfe.html` (`323080 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.5.0`.
+
 ## [2.4.1] - 2027-01-01
 
 ### Fixed

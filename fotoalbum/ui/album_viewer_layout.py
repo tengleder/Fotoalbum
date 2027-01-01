@@ -58,6 +58,7 @@ class AlbumViewerWidgets:
     new_album_button: QPushButton
     generate_from_folders_button: QPushButton
     rename_button: QPushButton
+    export_button: QPushButton
     delete_button: QPushButton
     album_header_label: QLabel
     selection_hint_label: QLabel
@@ -91,6 +92,8 @@ def build_album_viewer_ui(
     generate_from_folders_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     rename_button = QPushButton()
     rename_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+    export_button = QPushButton()
+    export_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     delete_button = QPushButton()
     delete_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
 
@@ -133,6 +136,7 @@ def build_album_viewer_ui(
     side_layout.addWidget(new_album_button)
     side_layout.addWidget(generate_from_folders_button)
     side_layout.addWidget(rename_button)
+    side_layout.addWidget(export_button)
     side_layout.addWidget(delete_button)
 
     header = QFrame()
@@ -175,6 +179,7 @@ def build_album_viewer_ui(
         new_album_button=new_album_button,
         generate_from_folders_button=generate_from_folders_button,
         rename_button=rename_button,
+        export_button=export_button,
         delete_button=delete_button,
         album_header_label=album_header_label,
         selection_hint_label=selection_hint_label,
@@ -223,11 +228,32 @@ def apply_album_widgets_retranslate(
     widgets.new_album_button.setText(t("button.new_album"))
     widgets.generate_from_folders_button.setText(t("button.albums_from_subfolders"))
     widgets.rename_button.setText(t("button.rename_album"))
+    widgets.export_button.setText(t("button.export_album"))
     widgets.delete_button.setText(t("button.delete_album"))
     widgets.add_pictures_button.setText(t("button.add_to_album"))
     widgets.undo_remove_button.setText(t("button.undo_remove"))
     widgets.toolbar.retranslate_ui(translator)
     widgets.single_view.retranslate_ui(translator)
+
+
+def update_album_viewer_texts(
+    widgets: AlbumViewerWidgets,
+    translator: Translator,
+    current_album: Album | None,
+    picture_count: int,
+) -> None:
+    """Refresh album header, empty state, hint, and toolbar count labels."""
+    t = translator.t
+    if current_album is None:
+        widgets.album_header_label.setText(t("tab.albums"))
+        widgets.empty_label.setText(t("album.empty_no_albums"))
+    else:
+        widgets.album_header_label.setText(
+            t("album.header_count", name=current_album.name, count=picture_count)
+        )
+        widgets.empty_label.setText(t("album.empty_no_pictures"))
+    widgets.selection_hint_label.setText(t("album.remove_hint"))
+    widgets.toolbar.set_count_text(t("preview.count", count=picture_count))
 
 
 def connect_album_signals(
@@ -247,6 +273,7 @@ def connect_album_signals(
         (t.create_album_requested, c.create_album),
         (t.generate_from_folders_requested, c.generate_albums_from_subfolders),
         (t.rename_album_requested, c.rename_album),
+        (t.export_album_requested, c.export_album),
         (t.delete_album_requested, c.delete_album),
         (t.add_pictures_requested, c.open_add_pictures_dialog),
         (t.remove_pictures_requested, c.remove_pictures_from_album),

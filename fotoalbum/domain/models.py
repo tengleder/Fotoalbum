@@ -187,3 +187,25 @@ class DeletePicturesResult:
 
     deleted_count: int = 0
     failed_paths: tuple[Path, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class AlbumExportResult:
+    """Outcome returned after copying an album's pictures into an export folder."""
+
+    target_dir: Path
+    total_count: int = 0
+    copied_count: int = 0
+    missing_paths: tuple[Path, ...] = ()
+    cloud_skipped_paths: tuple[Path, ...] = ()
+    failed_paths: tuple[Path, ...] = ()
+    cancelled: bool = False
+
+    @property
+    def skipped_count(self) -> int:
+        """Return total number of pictures that were not copied."""
+        return (
+            len(self.missing_paths)
+            + len(self.cloud_skipped_paths)
+            + len(self.failed_paths)
+        )

@@ -18,6 +18,19 @@ from .thumbnail_loader import AsyncThumbnailLoader
 from .viewer_bar import ViewerSourceBar, confirm_delete_pictures
 
 
+def apply_busy_state(
+    progress_bar: QProgressBar,
+    folder_panel: FolderSelectionPanel,
+    translator: Translator,
+    status_text: str,
+) -> None:
+    """Switch bottom and inline folder-card progress bars into scanning state."""
+    fmt = translator.t("progress.scanning")
+    progress_bar.setRange(0, 0)
+    progress_bar.setFormat(fmt)
+    folder_panel.set_progress(0, 0, status_text, fmt)
+
+
 def apply_progress_update(
     progress_bar: QProgressBar,
     folder_panel: FolderSelectionPanel,
