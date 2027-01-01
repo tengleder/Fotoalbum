@@ -3,6 +3,16 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.11.1] - 2027-01-01
+
+### Fixed
+
+- Added the missing module `fotoalbum/infrastructure/error_logging.py`. The
+  source code of 2.11.0 could not start from a fresh clone or source download
+  (`ModuleNotFoundError`) because the `.gitignore` rule `*_log*` also excluded
+  this file. Please use 2.11.1 instead of 2.11.0.
+- Narrowed the `.gitignore` rule to log files (`*.log`, `*_log.txt`).
+
 ## [2.11.0] - 2027-01-01
 
 ### Added
