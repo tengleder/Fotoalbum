@@ -295,4 +295,4 @@ Setup 6 installer (`packaging/fotoalbum.iss`).
 Released under the [GNU General Public License v3.0](LICENSE)
 (`GPL-3.0-or-later`) — free, open-source software with strong copyleft.
 
-Copyright © 2026 Thomas Engleder (<https://github.com/tengleder/Fotoalbum>)
+Copyright © 2026–2027 Thomas Engleder (<https://github.com/tengleder/Fotoalbum>)
