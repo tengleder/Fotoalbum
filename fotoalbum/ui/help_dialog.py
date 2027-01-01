@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from fotoalbum import __version__
+from fotoalbum.application.runtime_paths import resource_path
 
 from .i18n import Translator
 from .styles import (
@@ -34,7 +35,7 @@ GITHUB_URL: str = "https://github.com/tengleder/Fotoalbum"
 
 def default_help_html_path() -> Path:
     """Return the path to the bundled standalone offline HTML help file."""
-    return Path(__file__).resolve().parents[2] / "Fotoalbum-Hilfe.html"
+    return resource_path("Fotoalbum-Hilfe.html")
 
 
 def _create_html_view(help_path: Path) -> QWidget:

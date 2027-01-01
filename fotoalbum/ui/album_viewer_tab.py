@@ -287,3 +287,8 @@ class AlbumViewerTab(QWidget):
     def shutdown(self) -> None:
         """Wait for any running original-image decode tasks in the viewer."""
         self.single_view.shutdown()
+
+    def clear_image_cache(self) -> None:
+        """Clear in-memory thumbnail and full-resolution image caches."""
+        self._model.clear_cache()
+        self.single_view.clear_cache()

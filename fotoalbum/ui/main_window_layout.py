@@ -196,9 +196,13 @@ def connect_main_window_signals(
             c.cancel_sync()
             if c.is_busy
             else (
-                win.album_coordinator.cancel_export()
-                if win.album_coordinator is not None
-                else False
+                win.backup_controller.cancel()
+                if win.backup_controller.is_busy
+                else (
+                    win.album_coordinator.cancel_export()
+                    if win.album_coordinator is not None
+                    else False
+                )
             )
         )
     )
@@ -215,6 +219,9 @@ def connect_main_window_signals(
     s.font_size_changed.connect(win.set_font_point_size)
     s.data_dir_changed.connect(win._on_data_dir_changed)
     s.allow_deletion_changed.connect(d.set_allowed)
+    s.backup_requested.connect(win.backup_controller.start_backup)
+    s.restore_requested.connect(win.backup_controller.start_restore)
+    s.reset_databases_requested.connect(win._on_reset_databases)
     c.busy_changed.connect(win._set_busy)
     c.status_changed.connect(win._set_status)
     c.progress_changed.connect(win._update_progress)

@@ -93,10 +93,20 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.5.2`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.6.0`), top-right **About**, **Help**, and **Quit** buttons,
   embedded offline HTML help viewer, and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
   folders without opening or downloading them.
+- **Full backup & restore (`.tar`)**: back up all indexed photos plus your
+  catalog and albums (excluding the thumbnail cache) into uncompressed
+  `.tar` file(s) automatically split into **3.5 GB FAT32-safe parts** — with
+  disk-space checks, progress, cancel, OneDrive cloud-only protection, and a
+  safe **Restore backup...** flow that extracts photos into a new subfolder and
+  restores all albums cleanly.
+- **Danger Zone reset**: a clearly marked red section at the bottom of
+  **Settings** lets you reset all databases and clear the entire image cache
+  after **double confirmation** (explicitly **no undo**; original photos on
+  disk stay untouched).
 
 ## Getting started
 
@@ -110,8 +120,9 @@ py -3 -m venv .venv
 # Install runtime dependencies
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# Run Fotoalbum
+# Run Fotoalbum (with console, or windowless via pythonw.exe)
 .\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\pythonw.exe main.py
 .\.venv\Scripts\python.exe main.py --lang en
 .\.venv\Scripts\python.exe main.py --version
 ```
@@ -182,6 +193,13 @@ py -3 -m venv .venv
 
 Automated tests always run against isolated temporary directories and synthetic
 images — real photo archives are never modified.
+
+### Packaging Windows EXEs
+
+See [docs/packaging.md](docs/packaging.md) for preparing and building
+standalone Windows executables (`--onedir` / `--onefile`) with PyInstaller
+(`packaging/fotoalbum.spec`, `scripts/build_exe.py`) and the optional Inno
+Setup 6 installer (`packaging/fotoalbum.iss`).
 
 ## License & Author
 

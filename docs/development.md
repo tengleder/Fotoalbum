@@ -23,11 +23,14 @@ for **Fotoalbum**.
 | --- | --- |
 | `main.py` | Composition root and CLI entry point (`--version`, `--lang`) |
 | `fotoalbum/__init__.py` | Package metadata and canonical `__version__` string |
-| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `reference_check.py`, `timeline.py` |
-| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`) and default paths/config normalization (`config.py`) |
-| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_settings.py`, `thumbnail_cache.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
-| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
+| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `cloud_files.py`, `reference_check.py`, `timeline.py` |
+| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
+| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_settings.py`, `thumbnail_cache.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
+| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
 | `scripts/build_standalone_help.py` | Builds the single-file offline German guide `Fotoalbum-Hilfe.html` with Base64-embedded screenshots |
+| `scripts/generate_app_icon.py` | Generates `assets/fotoalbum.png` and multi-size `assets/fotoalbum.ico` via Pillow |
+| `scripts/build_exe.py` | Validates inputs, generates Windows `VSVersionInfo`, and runs PyInstaller (`--onedir` / `--onefile`) |
+| `packaging/` | PyInstaller spec (`fotoalbum.spec`) and Inno Setup 6 installer script (`fotoalbum.iss`) |
 | `docs/` | MkDocs documentation source, `docs/hooks/generate_gui_screenshots.py`, and generated screenshots under `docs/images/` |
 | `tests/` | `unittest`/`pytest` suite covering domain logic, SQLite, albums, reference drift, concurrency, i18n parity, offscreen Qt widgets, standalone help, and AST architecture rules |
 
@@ -73,7 +76,7 @@ pointer:
 - `data/database_location.json` — active database folder pointer.
 - `<data_dir>/catalog.sqlite3` — `source_folders`, `pictures`, `albums`,
   `album_pictures`, and `app_settings`.
-- `<data_dir>/thumbnails.sqlite3` — packed `320×240` JPEG preview BLOB cache.
+- `<data_dir>/thumbnails.sqlite3` — packed `480×360` JPEG preview BLOB cache.
 
 See the dedicated [Database reference](database.md) for the ER diagram, exact
 SQL DDL, PRAGMA settings, incremental sync semantics, live folder switching,
@@ -99,21 +102,24 @@ All background worker pools share a single policy in
 | `SqliteThumbnailCache.prewarm_thumbnails()` | `ThreadPoolExecutor` | `detect_worker_count(max_workers)` (GIL-releasing Pillow JPEG encode) |
 | `AsyncThumbnailLoader` | `QThreadPool` | `compute_background_worker_count()`; LIFO visible queue (cap 96) + throttled idle background pre-warm (`max(1, min(4, workers // 4))`, pausable via `set_background_paused()`) |
 | `AsyncOriginalLoader` | `QThreadPool` | `min(2, compute_background_worker_count())` for full-resolution viewing & neighbor prefetch |
-| `TaskWorker` (`worker.py`) | `QThread` | Syncs library off the UI thread; throttles progress updates to ~100 emissions |
+| `TaskWorker` (`worker.py`) | `QThread` | Runs library sync, album export, and `.tar` backup/restore off the UI thread with cooperative cancel and throttled progress (~100 emissions) |
 | `SimpleWorker` (`reference_checker.py`) | `QThread` | Runs non-blocking disk-vs-catalog reference drift checks with generation-based cancellation |
 
 ### Clean shutdown sequence
 
-`MainWindow.closeEvent()` blocks closing while a library sync is running
-(`status.wait_before_close`). Otherwise it executes:
+`MainWindow.closeEvent()` never blocks the UI while shutting down:
 
-1. `self.hide()` immediately so the UI disappears without lag.
-2. Cancel and wait (up to 1 s) for `ReferenceCheckCoordinator`.
-3. Shut down `album_tab` and `preview_panel` original-image loaders.
-4. `AsyncThumbnailLoader.shutdown(2000)`: clears queued tasks, calls
+1. `self.hide()` immediately so the window disappears without lag.
+2. Cancel and wait (up to 2 s) for any active library sync, album export
+   (`AlbumCoordinator.shutdown()`), and `.tar` backup/restore
+   (`BackupRestoreController.shutdown()`).
+3. Cancel and wait (up to 1 s) for `ReferenceCheckCoordinator`.
+4. Shut down `album_tab` and `preview_panel` original-image loaders.
+5. `AsyncThumbnailLoader.shutdown(2000)`: clears queued tasks, calls
    `SqliteThumbnailCache.request_stop()` (setting `_stop_event` so active
    encodes/writes abort immediately), waits up to 2 s, and closes all
    thread-local SQLite connections.
+6. Accept the close event immediately.
 
 Background thumbnail pre-warming is also paused via
 `set_background_paused(True)` around folder picker dialogs and active syncs

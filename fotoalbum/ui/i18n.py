@@ -5,13 +5,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from fotoalbum.application.runtime_paths import resource_path
+
 DEFAULT_LANGUAGE: str = "de"
 """Default user-interface language code (German)."""
 
 SUPPORTED_LANGUAGES: tuple[str, ...] = ("de", "en")
 """Language codes available as separate JSON dictionaries."""
 
-LOCALES_DIR: Path = Path(__file__).resolve().parent / "locales"
+LOCALES_DIR: Path = resource_path("fotoalbum", "ui", "locales")
 """Directory containing per-language UTF-8 JSON dictionaries."""
 
 

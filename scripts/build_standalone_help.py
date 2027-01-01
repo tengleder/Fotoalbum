@@ -247,10 +247,10 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
       </a></li>
       <li><a href="#kapitel-3">Ein Foto ganz groß ansehen</a></li>
       <li><a href="#kapitel-4">
-        Reiter „Alben“ (gelb/orange): Eigene Alben &amp; „Alben aus Unterordnern“
+        Reiter „Alben“ (gelb/orange): Eigene Alben erstellen &amp; exportieren
       </a></li>
       <li><a href="#kapitel-5">
-        Speicherort der Datenbank, Schriftgröße &amp; Löschen-Option
+        Datenbank, Schriftgröße, Datensicherung &amp; Gefahrenbereich
       </a></li>
       <li><a href="#kapitel-6">Keine Angst – häufige Fragen</a></li>
     </ol>
@@ -338,7 +338,7 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
 
   <section class="card card-album" id="kapitel-4">
     <h2><span class="badge badge-album">4</span>
-      Reiter „Alben“ (gelb/orange): Eigene Alben &amp; „Alben aus Unterordnern“
+      Reiter „Alben“ (gelb/orange): Eigene Alben erstellen &amp; exportieren
     </h2>
     <p>Ein Album funktioniert wie ein <strong>Lesezeichen</strong>: Kein Foto
        wird doppelt gespeichert, kopiert oder verändert.</p>
@@ -381,7 +381,7 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
 
   <section class="card" id="kapitel-5">
     <h2><span class="badge">5</span>
-      Speicherort der Datenbank, Schriftgröße &amp; Löschen-Option
+      Datenbank, Schriftgröße, Datensicherung &amp; Gefahrenbereich
     </h2>
     <ul>
       <li><strong>Speicherort der Datenbank:</strong> Hier merkt sich Fotoalbum
@@ -402,6 +402,18 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
           <span class="ui">Abbrechen</span> (hebt alle roten Kreuze sofort
           wieder auf). Erst nach ausdrücklicher Bestätigung mit
           <strong>Ja</strong> werden Fotos dauerhaft gelöscht.</li>
+      <li><strong>Vollständige Datensicherung (.tar):</strong> Mit
+          <span class="ui">Sicherung erstellen...</span> sichern Sie alle Bilder,
+          den Bild-Index und alle Alben (ohne Vorschaubild-Cache) automatisch
+          in handliche <strong>3,5-GB-Teile</strong>. Mit
+          <span class="ui">Sicherung wiederherstellen...</span> holen Sie Fotos
+          und Alben in einen neuen Ordner wieder zurück.</li>
+      <li><strong>Gefahrenbereich (Zurücksetzen):</strong> Ganz unten im rot
+          umrandeten <span class="ui">Gefahrenbereich</span> leert der Knopf
+          <span class="ui">Datenbanken &amp; Cache zurücksetzen...</span> alle
+          Datenbanken und den Bild-Cache nach <strong>zweifacher
+          Bestätigung</strong>. Es gibt <strong>kein Rückgängig</strong>; Ihre
+          Originalfotos auf der Festplatte bleiben unverändert.</li>
     </ul>
   </section>
 
@@ -415,6 +427,17 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
       <li><strong>„Wenn ich ein Album lösche, sind dann meine Fotos weg?“</strong>
           Nein! Es wird nur die Lesezeichen-Liste gelöscht; alle Originalfotos
           bleiben an ihrem Platz.</li>
+      <li><strong>„Wie sichere ich alle meine Fotos und Alben?“</strong>
+          Nutzen Sie in den <span class="ui">Einstellungen</span> den Knopf
+          <span class="ui">Sicherung erstellen...</span> (automatisch in
+          <strong>3,5-GB-Teilen</strong> ohne Vorschaubild-Cache). Mit
+          <span class="ui">Sicherung wiederherstellen...</span> holen Sie Fotos
+          und Alben in einen neuen Ordner zurück.</li>
+      <li><strong>„Wenn ich im Gefahrenbereich zurücksetze, sind dann meine
+          Fotos weg?“</strong>
+          Nein! Nach zweifacher Bestätigung werden nur Datenbanken und
+          Vorschaubild-Cache geleert (kein Rückgängig). Ihre Originalfotos auf
+          der Festplatte bleiben unverändert.</li>
       <li><strong>„Geänderte Ordner oder Bilder?“</strong>
           Fotoalbum erkennt Änderungen automatisch und fragt, ob das
           Inhaltsverzeichnis aktualisiert werden soll. Falls Sie ablehnen,

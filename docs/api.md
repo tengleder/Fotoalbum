@@ -25,6 +25,8 @@ docstrings.
 
 ## Application layer
 
+::: fotoalbum.application.runtime_paths
+
 ::: fotoalbum.application.config
 
 ::: fotoalbum.application.library_service
@@ -52,6 +54,12 @@ docstrings.
 ::: fotoalbum.infrastructure.sqlite_settings
 
 ::: fotoalbum.infrastructure.storage_location
+
+::: fotoalbum.infrastructure.backup_paths
+
+::: fotoalbum.infrastructure.full_backup
+
+::: fotoalbum.infrastructure.full_restore
 
 ::: fotoalbum.infrastructure.thumbnail_cache
 
@@ -106,6 +114,14 @@ docstrings.
 ::: fotoalbum.ui.folder_bar
 
 ::: fotoalbum.ui.database_folder_bar
+
+::: fotoalbum.ui.backup_panel
+
+::: fotoalbum.ui.backup_install
+
+::: fotoalbum.ui.backup_controller
+
+::: fotoalbum.ui.danger_zone_panel
 
 ::: fotoalbum.ui.date_filter_bar
 

@@ -253,3 +253,8 @@ class PicturePreviewPanel(QWidget):
         """Stop prefetch timer and wait for viewer worker threads."""
         self._prefetch_timer.stop()
         self.single_view.shutdown()
+
+    def clear_image_cache(self) -> None:
+        """Clear in-memory thumbnail and full-resolution image caches."""
+        self._model.clear_cache()
+        self.single_view.clear_cache()

@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from uuid import UUID
 
+from fotoalbum.application.runtime_paths import default_data_dir
 from fotoalbum.domain.models import DEFAULT_IMAGE_EXTENSIONS, AppConfig
 
 _WINDOWS_FOLDERID_PICTURES = "{33E28130-4E1E-4676-835A-98395C3BC3BB}"
@@ -56,7 +57,7 @@ DEFAULT_TEST_DATA_DIR: Path = Path(r"E:\RENATE_BILDER")
 DEFAULT_PICTURES_DIR: Path = default_pictures_dir()
 """Operating system default Pictures folder used for new empty catalogs."""
 
-DEFAULT_DATA_DIR: Path = Path(__file__).resolve().parents[2] / "data"
+DEFAULT_DATA_DIR: Path = default_data_dir()
 """Local directory storing the SQLite catalog and cached thumbnails."""
 
 DEFAULT_STORAGE_CONFIG_PATH: Path = DEFAULT_DATA_DIR / "database_location.json"

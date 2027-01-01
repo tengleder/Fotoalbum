@@ -28,4 +28,5 @@ nav:
   - Architecture: architecture.md
   - Database: database.md
   - Development: development.md
+  - Packaging (Windows EXE): packaging.md
   - API reference: api.md

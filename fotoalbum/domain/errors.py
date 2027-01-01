@@ -70,3 +70,25 @@ class AlbumExportTargetError(FotoalbumError):
         """
         super().__init__(str(path))
         self.path = path
+
+
+class BackupTargetError(FotoalbumError):
+    """Raised when a backup or restore destination cannot be created or written."""
+
+    def __init__(self, path: Path) -> None:
+        """Store the failing destination path."""
+        super().__init__(str(path))
+        self.path = path
+
+
+class InvalidBackupArchiveError(FotoalbumError):
+    """Raised when a backup ``.tar`` archive is corrupt, unsafe, or unrecognized."""
+
+
+class MissingBackupPartsError(InvalidBackupArchiveError):
+    """Raised when one or more parts of a multi-part backup are missing."""
+
+    def __init__(self, missing_names: tuple[str, ...]) -> None:
+        """Store the missing part filenames."""
+        super().__init__(", ".join(missing_names))
+        self.missing_names = missing_names

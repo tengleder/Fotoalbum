@@ -8,7 +8,9 @@ multi-core EXIF parsing and thumbnail generation, a sizable 4:3 preview grid,
 a Year/Month timeline scrollbar, and inclusive start/end date filtering.
 Step 2 adds reference-only albums, one-click album assignment, an Albums
 viewer with batch removal and Undo, subfolder-based album creation, album
-export to a chosen folder, and an embedded offline German HTML user guide.
+export to a chosen folder, 3.5 GB multi-part `.tar` full backup & restore
+(excluding the thumbnail cache), a double-confirmed Danger Zone database reset,
+and an embedded offline German HTML user guide.
 
 ## Language policy
 
@@ -31,6 +33,8 @@ export to a chosen folder, and an embedded offline German HTML user guide.
   cache, PRAGMA settings, live storage switching, and backup notes.
 - [Development](development.md) — module map, coding rules, CPU budget, i18n
   workflow, tests, screenshot/help builds, and release checklist.
+- [Packaging (Windows EXE)](packaging.md) — PyInstaller `--onedir`/`--onefile`
+  builds, frozen path handling, icon generation, and Inno Setup installer.
 - [API reference](api.md) — generated Python API documentation.
 
 ## Quick commands

@@ -11,30 +11,24 @@ from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, build_config
 from fotoalbum.domain.models import DateRange, OrganizationSummary
-from fotoalbum.domain.protocols import SettingsStore, StorageBackendFactory
+from fotoalbum.domain.protocols import (
+    BackupService,
+    CatalogInstaller,
+    SettingsStore,
+    StorageBackendFactory,
+)
 
+from . import styles, viewer_deletion
 from .album_coordinator import AlbumCoordinator
+from .backup_controller import create_backup_controller
 from .controller import LibraryController
 from .help_dialog import show_about_dialog, show_help_dialog
 from .i18n import Translator
 from .main_window_layout import build_main_window_ui, connect_main_window_signals
 from .reference_checker import ReferenceCheckCoordinator, folders_differ_from_saved
-from .storage_switch import apply_storage_switch_to_window, switch_storage_folder
-from .styles import (
-    DEFAULT_FONT_POINT_SIZE,
-    apply_readable_font,
-    clamp_font_size,
-    tab_widget_stylesheet,
-)
+from .storage_switch import reset_window_databases, switch_window_storage
 from .thumbnail_loader import AsyncThumbnailLoader
 from .view_state import MainWindowState
-from .viewer_deletion import (
-    ViewerDeletionController,
-    apply_busy_state,
-    apply_progress_update,
-    apply_viewer_date_filter,
-    start_window_sync,
-)
 
 
 class MainWindow(QMainWindow):
@@ -47,11 +41,14 @@ class MainWindow(QMainWindow):
         loader: AsyncThumbnailLoader,
         *,
         settings_store: SettingsStore | None = None,
-        initial_font_size: int = DEFAULT_FONT_POINT_SIZE,
+        initial_font_size: int = styles.DEFAULT_FONT_POINT_SIZE,
         initial_data_dir: Path = DEFAULT_DATA_DIR,
         default_data_dir: Path = DEFAULT_DATA_DIR,
         initial_allow_deletion: bool = False,
         storage_switcher: StorageBackendFactory | None = None,
+        storage_resetter: StorageBackendFactory | None = None,
+        backup_service: BackupService | None = None,
+        catalog_installer: CatalogInstaller | None = None,
         album_service: AlbumService | None = None,
     ) -> None:
         """Initialize widgets, persisted preferences, and signal bindings."""
@@ -59,8 +56,9 @@ class MainWindow(QMainWindow):
         self.resize(1160, 780)
         self._controller, self._translator = controller, translator
         self._loader, self._settings_store = loader, settings_store
-        self._font_point_size = clamp_font_size(initial_font_size)
+        self._font_point_size = styles.clamp_font_size(initial_font_size)
         self._data_dir, self._storage_switcher = initial_data_dir, storage_switcher
+        self._storage_resetter = storage_resetter
         self._state, self._has_catalog_pictures = MainWindowState(), False
         self._ref_checker = ReferenceCheckCoordinator(controller, self)
 
@@ -86,7 +84,7 @@ class MainWindow(QMainWindow):
         )  # fmt: skip
         self.status_label, self.progress_bar = w.status_label, w.progress_bar
         self.cancel_sync_button = w.cancel_sync_button
-        self._deletion = ViewerDeletionController(
+        self._deletion = viewer_deletion.ViewerDeletionController(
             parent=self, controller=controller, loader=loader, translator=translator,
             viewer_bar=self.viewer_bar, preview_panel=self.preview_panel,
             settings_store=settings_store, initial_allowed=initial_allow_deletion,
@@ -104,6 +102,9 @@ class MainWindow(QMainWindow):
                 on_viewer_source_changed=self._reload_viewer,
                 progress_bar=self.progress_bar, cancel_button=self.cancel_sync_button,
             )  # fmt: skip
+        self.backup_controller = create_backup_controller(
+            self, backup_service, catalog_installer
+        )
         connect_main_window_signals(
             self, w, self._deletion, controller, self._ref_checker
         )
@@ -128,8 +129,8 @@ class MainWindow(QMainWindow):
 
     def set_font_point_size(self, point_size: int) -> None:
         """Apply and persist accessible UI font size (10–16 pt)."""
-        self._font_point_size = clamp_font_size(point_size)
-        apply_readable_font(self._container, self._font_point_size)
+        self._font_point_size = styles.clamp_font_size(point_size)
+        styles.apply_readable_font(self._container, self._font_point_size)
         self.preview_panel.set_font_point_size(self._font_point_size)
         self.album_tab.set_font_point_size(self._font_point_size)
         if self._settings_store is not None:
@@ -178,7 +179,7 @@ class MainWindow(QMainWindow):
         self._apply_summary(self._current_viewer_summary())
 
     def _on_date_filter_changed(self, bounds: object) -> None:
-        apply_viewer_date_filter(
+        viewer_deletion.apply_viewer_date_filter(
             bounds,
             album_coordinator=self.album_coordinator,
             controller=self._controller,
@@ -188,7 +189,7 @@ class MainWindow(QMainWindow):
         )
 
     def _on_tab_changed(self, index: int) -> None:
-        self.tabs.setStyleSheet(tab_widget_stylesheet(index))
+        self.tabs.setStyleSheet(styles.tab_widget_stylesheet(index))
         if index == 1 and self.album_coordinator is not None:
             self.album_coordinator.refresh()
             return
@@ -213,23 +214,18 @@ class MainWindow(QMainWindow):
             self.album_coordinator.refresh()
 
     def _on_data_dir_changed(self, target_dir: object) -> None:
-        outcome = switch_storage_folder(
-            target_dir, current_dir=self._data_dir,
-            storage_switcher=self._storage_switcher,
-            font_point_size=self._font_point_size, language=self._translator.language,
-            date_filter_bar=self.date_filter_bar, loader=self._loader,
-            controller=self._controller, folder_panel=self.folder_panel,
-            database_panel=self.database_panel,
-            album_coordinator=self.album_coordinator,
-        )  # fmt: skip
-        apply_storage_switch_to_window(self, outcome)
+        switch_window_storage(self, target_dir)
+
+    def _on_reset_databases(self) -> None:
+        reset_window_databases(self)
 
     def _start_sync(self) -> None:
-        start_window_sync(
+        viewer_deletion.start_window_sync(
             parent=self, translator=self._translator, folder_panel=self.folder_panel,
             date_filter_bar=self.date_filter_bar, controller=self._controller,
             ref_checker=self._ref_checker, album_coordinator=self.album_coordinator,
             on_status=self._set_status, on_error=self._show_error,
+            is_backup_busy=self.backup_controller.is_busy,
         )  # fmt: skip
 
     def _set_busy(self, busy: bool) -> None:
@@ -238,7 +234,7 @@ class MainWindow(QMainWindow):
         self.progress_bar.setVisible(busy)
         self.cancel_sync_button.setVisible(busy)
         if busy:
-            apply_busy_state(
+            viewer_deletion.apply_busy_state(
                 self.progress_bar, self.folder_panel, self._translator,
                 self._state.render_status(self._translator),
             )  # fmt: skip
@@ -252,7 +248,7 @@ class MainWindow(QMainWindow):
             self.folder_panel.progress_label.setText(text)
 
     def _update_progress(self, completed: int, total: int) -> None:
-        apply_progress_update(
+        viewer_deletion.apply_progress_update(
             self.progress_bar, self.folder_panel, self._translator,
             self._state.render_status(self._translator), completed, total,
         )  # fmt: skip
@@ -285,6 +281,7 @@ class MainWindow(QMainWindow):
             self._controller.wait_for_idle(2000)
         if self.album_coordinator is not None:
             self.album_coordinator.shutdown(2000)
+        self.backup_controller.shutdown(2000)
         self._ref_checker.cancel_pending()
         self._ref_checker.wait_for_idle(1000)
         self.album_tab.shutdown()

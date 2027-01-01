@@ -209,3 +209,62 @@ class AlbumExportResult:
             + len(self.cloud_skipped_paths)
             + len(self.failed_paths)
         )
+
+
+@dataclass(frozen=True, slots=True)
+class BackupArchiveInfo:
+    """Metadata read from a validated Fotoalbum ``.tar`` backup archive."""
+
+    archive_path: Path
+    part_paths: tuple[Path, ...]
+    created_at: str
+    app_version: str
+    picture_count: int
+    album_count: int
+    estimated_bytes: int
+
+    @property
+    def part_count(self) -> int:
+        """Return number of ``.tar`` archive parts belonging to this backup."""
+        return len(self.part_paths)
+
+
+@dataclass(frozen=True, slots=True)
+class FullBackupResult:
+    """Outcome returned after creating a single- or multi-part ``.tar`` backup."""
+
+    archive_path: Path
+    part_paths: tuple[Path, ...] = ()
+    total_pictures: int = 0
+    backed_up_pictures: int = 0
+    missing_paths: tuple[Path, ...] = ()
+    cloud_skipped_paths: tuple[Path, ...] = ()
+    failed_paths: tuple[Path, ...] = ()
+    archive_size_bytes: int = 0
+    cancelled: bool = False
+
+    @property
+    def part_count(self) -> int:
+        """Return the number of created ``.tar`` parts."""
+        return len(self.part_paths)
+
+    @property
+    def skipped_count(self) -> int:
+        """Return total number of pictures skipped or failing during backup."""
+        return (
+            len(self.missing_paths)
+            + len(self.cloud_skipped_paths)
+            + len(self.failed_paths)
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class RestoreBackupResult:
+    """Outcome returned after extracting a backup and staging its catalog."""
+
+    restore_dir: Path
+    staged_catalog_path: Path | None = None
+    restored_pictures: int = 0
+    restored_albums: int = 0
+    skipped_entries: int = 0
+    cancelled: bool = False

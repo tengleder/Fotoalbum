@@ -3,8 +3,8 @@
 Fotoalbum persists all local state in two **SQLite WAL** databases plus one tiny
 JSON bootstrap file inside the active database folder (`data/` by default).
 Original user photo folders (for example `E:\RENATE_BILDER`) are strictly
-**read-only** — Fotoalbum never writes, renames, moves, or deletes any image
-file.
+**read-only by default** — Fotoalbum never writes, renames, moves, or deletes
+any image file unless permanent deletion is explicitly enabled in **Settings**.
 
 ## Storage overview
 
@@ -13,7 +13,7 @@ file.
 | Bootstrap pointer | `data/database_location.json` | `JsonStorageLocationStore` (`fotoalbum/infrastructure/storage_location.py`) | Records the user's chosen database directory across restarts |
 | Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, and UI preferences |
 | Startup backups | `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3` | `backup_catalog_database` (`fotoalbum/infrastructure/sqlite_backup.py`) | Automatic WAL-safe online backup copies of `catalog.sqlite3` created on startup (latest 10 retained) |
-| Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `320×240` JPEG preview BLOBs (regenerable cache) |
+| Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `480×360` JPEG preview BLOBs (regenerable cache) |
 | Error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `install_error_logging` (`main.py`) | Created lazily only on unhandled exceptions or fatal faults under `pythonw.exe` |
 
 While a SQLite database is open in **Write-Ahead Logging (WAL)** mode, SQLite
@@ -39,7 +39,9 @@ All files under `data/` are gitignored.
   |    recursive  INTEGER  |          |    value TEXT                    |
   +------------------------+          +----------------------------------+
                                       keys: "font_size", "language",
-                                            "active_album_id"
+                                            "active_album_id",
+                                            "allow_picture_deletion",
+                                            "default_pictures_seeded"
 
   +-------------------------------+     +-----------------------------------+
   | pictures                      |     | albums                            |
@@ -327,7 +329,7 @@ Default configuration: `max_width=480`, `max_height=360`, `jpeg_quality=80`,
 `optimize=False`.
 
 1. Open source image with Pillow and read EXIF orientation tag (`0x0112`).
-2. Call `image.draft("RGB", (320, 240))` when supported to skip decoding full
+2. Call `image.draft("RGB", (480, 360))` when supported to skip decoding full
    DCT detail for large JPEGs.
 3. Resize **before** rotating (`image.thumbnail(..., Image.Resampling.BILINEAR)`)
    so full 12+ MP bitmaps are never transposed.
@@ -422,6 +424,28 @@ Run read-only queries with the project virtual environment:
   chosen backup file from `<data_dir>/backups/` over
   `<data_dir>/catalog.sqlite3`. Deleting `thumbnails.sqlite3` is always safe;
   previews are rebuilt lazily on demand without losing any albums or metadata.
+- **Danger Zone reset**: Clicking **Reset databases & cache...** in the red
+  **Danger Zone** card on the **Settings** tab (requires **double confirmation**,
+  no undo) releases all active worker/SQLite handles, removes `catalog.sqlite3`,
+  `catalog.sqlite3-wal`, `catalog.sqlite3-shm`, `thumbnails.sqlite3`,
+  `thumbnails.sqlite3-wal`, and `thumbnails.sqlite3-shm`, recreates empty
+  databases, marks `default_pictures_seeded = "1"` so Windows Pictures is not
+  re-added on restart, and clears all in-memory image caches. Startup backups
+  under `<data_dir>/backups/` and original photos on disk are never touched.
+- **Full `.tar` backup & restore (`full_backup.py`, `full_restore.py`)**:
+  - Creates uncompressed POSIX PAX `.tar` archive(s), splitting automatically
+    into standalone **3.5 GB (`3,758,096,384` B) FAT32-safe parts**
+    (`<name>-part001.tar`, `part002.tar`, ...; single `<name>.tar` when smaller).
+  - Contains `manifest.json` (version, timestamps, part list, folder roots,
+    original→archive path map, skip counts), `database/catalog.sqlite3` (WAL-safe
+    online snapshot via `Connection.backup()`), and `pictures/<slug>/<rel_path>`.
+    `thumbnails.sqlite3` and `-wal`/`-shm` cache files are intentionally excluded.
+  - On restore, Fotoalbum validates archive safety (rejecting symlinks, absolute
+    paths, and `..` traversal), auto-discovers sibling parts, extracts photos
+    into a unique new subfolder, remaps `pictures.path` / `file_size_bytes` /
+    `mtime_ns` while **preserving `pictures.id`** and all `album_pictures` links,
+    removes stale `thumbnails.sqlite3`, and installs the restored catalog
+    atomically.
 
 ### Schema evolution guidelines
 

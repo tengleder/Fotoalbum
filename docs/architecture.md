@@ -59,8 +59,10 @@ heavy Windows open/close overhead. Instead:
   aspect-fitted `QRect` without per-frame `pixmap.scaled(...)` allocations.
 - Selecting any picture (or clicking **Full window** / **Vollbild**) opens
   `SinglePictureView`, decoding the crisp HiDPI **original picture**
-  asynchronously with adjacent-photo prefetching and a wide
-  **← Back to overview** (`← Zurück zur Übersicht`) button.
+  asynchronously with adjacent-photo prefetching, EXIF-rotated portrait sizing
+  (`TransformationRotate90`), `QSizePolicy.Ignored` canvas sizing to prevent
+  layout feedback loops, and a wide **← Back to overview**
+  (`← Zurück zur Übersicht`) button.
 
 ### 3. Multi-core CPU auto-detection (max 80% budget)
 
@@ -119,9 +121,16 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     (`Del`/`Entf`) with Undo, and the 80%-size `AlbumAddPicturesDialog` with
     staged **Cancel / Apply** (`Abbrechen` / `Übernehmen`).
 
+  - **Settings** hosts folder setup, database folder switching, display &
+    language preferences, opt-in deletion safety, **3.5 GB multi-part `.tar`
+    Full Backup & Restore** (`backup_paths.py`, `full_backup.py`,
+    `full_restore.py`, `BackupRestorePanel`, `BackupRestoreController`), and a
+    red-bordered **Danger Zone** reset (`DangerZonePanel`,
+    `reset_storage_databases`) requiring double confirmation (no undo).
+
 - `FileSystemPictureScanner`, `exif_reader`, `SqliteThumbnailCache`,
-  `full_image_loader`, and `album_export` check Windows cloud placeholder
-  attributes
+  `full_image_loader`, `album_export`, and `full_backup` check Windows cloud
+  placeholder attributes
   (`fotoalbum.domain.cloud_files`: `FILE_ATTRIBUTE_OFFLINE`,
   `FILE_ATTRIBUTE_RECALL_ON_OPEN`, `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`) and
   skip OneDrive Files On-Demand cloud-only files without opening or downloading

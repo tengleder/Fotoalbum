@@ -9,7 +9,16 @@ from datetime import date
 from pathlib import Path
 from typing import Protocol
 
-from .models import DEFAULT_IMAGE_EXTENSIONS, Album, DateRange, PictureItem, ScanStatus
+from .models import (
+    DEFAULT_IMAGE_EXTENSIONS,
+    Album,
+    BackupArchiveInfo,
+    DateRange,
+    FullBackupResult,
+    PictureItem,
+    RestoreBackupResult,
+    ScanStatus,
+)
 
 ProgressCallback = Callable[[int, int], None]
 """Callback receiving ``(completed, total)`` item counts during long operations."""
@@ -227,4 +236,51 @@ class StorageLocationStore(Protocol):
 
     def save_data_dir(self, data_dir: Path) -> None:
         """Persist ``data_dir`` as the active database folder."""
+        ...
+
+
+CatalogInstaller = Callable[[Path, Path], StorageBackend]
+"""Callable installing a staged restored catalog DB and returning its backend."""
+
+
+class BackupService(Protocol):
+    """Port for creating, inspecting, and restoring full ``.tar`` backups."""
+
+    def estimate_backup_bytes(
+        self,
+        data_dir: Path,
+        pictures: Sequence[PictureItem],
+    ) -> int:
+        """Estimate uncompressed backup archive size in bytes."""
+        ...
+
+    def create_backup(
+        self,
+        archive_path: Path,
+        data_dir: Path,
+        source_folders: tuple[Path, ...],
+        pictures: tuple[PictureItem, ...],
+        album_count: int,
+        *,
+        app_version: str,
+        progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> FullBackupResult:
+        """Write a single- or multi-part uncompressed ``.tar`` backup archive."""
+        ...
+
+    def inspect_backup(self, archive_path: Path) -> BackupArchiveInfo:
+        """Validate a backup archive and verify all referenced parts exist."""
+        ...
+
+    def restore_backup(
+        self,
+        archive_path: Path,
+        restore_parent_dir: Path,
+        data_dir: Path,
+        *,
+        progress_callback: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> RestoreBackupResult:
+        """Extract pictures into a new subfolder and stage a remapped catalog."""
         ...

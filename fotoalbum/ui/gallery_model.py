@@ -95,6 +95,10 @@ class PictureGalleryModel(QAbstractListModel):
         """Return an already-cached thumbnail pixmap for instant placeholder display."""
         return self._pixmaps.get(make_thumbnail_key(picture))
 
+    def clear_cache(self) -> None:
+        """Discard all cached in-memory thumbnail pixmaps."""
+        self._pixmaps.clear()
+
     def data(
         self,
         index: QModelIndex | QPersistentModelIndex,

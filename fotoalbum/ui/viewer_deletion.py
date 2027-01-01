@@ -33,6 +33,7 @@ def start_window_sync(
     album_coordinator: object,
     on_status: Callable[[str, dict[str, object]], None],
     on_error: Callable[[str], None],
+    is_backup_busy: bool = False,
 ) -> None:
     """Validate folder/date inputs, confirm clearing if empty, and start sync."""
     from .album_coordinator import AlbumCoordinator
@@ -40,6 +41,9 @@ def start_window_sync(
     ac = album_coordinator if isinstance(album_coordinator, AlbumCoordinator) else None
     if ac is not None and ac.is_export_busy:
         on_status("status.export_busy", {})
+        return
+    if is_backup_busy:
+        on_status("status.backup_busy", {})
         return
     cfg = build_config(
         folder_panel.selected_folders(),

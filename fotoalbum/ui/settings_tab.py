@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
 
 from fotoalbum.application.config import DEFAULT_DATA_DIR
 
+from .backup_panel import BackupRestorePanel
+from .danger_zone_panel import DangerZonePanel
 from .database_folder_bar import DatabaseFolderPanel
 from .folder_bar import FolderSelectionPanel
 from .i18n import SUPPORTED_LANGUAGES, Translator
@@ -45,6 +47,9 @@ class SettingsTab(QWidget):
     font_size_changed = Signal(int)
     data_dir_changed = Signal(object)
     allow_deletion_changed = Signal(bool)
+    backup_requested = Signal()
+    restore_requested = Signal()
+    reset_databases_requested = Signal()
 
     def __init__(
         self,
@@ -120,6 +125,8 @@ class SettingsTab(QWidget):
         self.allow_deletion_hint_label: QLabel = QLabel()
         self.allow_deletion_hint_label.setWordWrap(True)
         self.allow_deletion_hint_label.setStyleSheet("color: #9b2c2c;")
+        self.backup_panel: BackupRestorePanel = BackupRestorePanel(translator)
+        self.danger_zone_panel: DangerZonePanel = DangerZonePanel(translator)
 
         self._build_layout()
         self._connect_signals()
@@ -161,6 +168,8 @@ class SettingsTab(QWidget):
         content_layout.addWidget(self.database_panel)
         content_layout.addWidget(self.display_frame)
         content_layout.addWidget(self.deletion_frame)
+        content_layout.addWidget(self.backup_panel)
+        content_layout.addWidget(self.danger_zone_panel)
         content_layout.addStretch()
 
         wrapper = QWidget()
@@ -184,6 +193,11 @@ class SettingsTab(QWidget):
         self.font_size_slider.valueChanged.connect(self._on_font_slider_changed)
         self.font_size_spinbox.valueChanged.connect(self._on_font_spinbox_changed)
         self.allow_deletion_checkbox.toggled.connect(self.allow_deletion_changed.emit)
+        self.backup_panel.backup_requested.connect(self.backup_requested.emit)
+        self.backup_panel.restore_requested.connect(self.restore_requested.emit)
+        self.danger_zone_panel.reset_requested.connect(
+            self.reset_databases_requested.emit
+        )
 
     def set_allow_deletion(self, allowed: bool) -> None:
         """Sync the deletion checkbox from persisted settings without signals."""
@@ -210,11 +224,15 @@ class SettingsTab(QWidget):
         """Disable editable folder and database controls during a library sync."""
         self.folder_panel.set_busy(busy)
         self.database_panel.set_busy(busy)
+        self.backup_panel.set_busy(busy)
+        self.danger_zone_panel.set_busy(busy)
 
     def retranslate_ui(self, translator: Translator) -> None:
         """Refresh all settings labels in the active language."""
         self.folder_panel.retranslate_ui(translator)
         self.database_panel.retranslate_ui(translator)
+        self.backup_panel.retranslate_ui(translator)
+        self.danger_zone_panel.retranslate_ui(translator)
         self.display_title_label.setText(translator.t("label.display_section"))
         self.language_label.setText(translator.t("label.language"))
         self.font_size_label.setText(translator.t("label.font_size"))

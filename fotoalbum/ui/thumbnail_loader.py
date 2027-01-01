@@ -69,6 +69,7 @@ class AsyncThumbnailLoader(QObject):
         self._active_bg_workers = 0
         self._bg_paused = False
         self._shutting_down = False
+        self._provider_closed = False
 
     @property
     def worker_count(self) -> int:
@@ -199,24 +200,8 @@ class AsyncThumbnailLoader(QObject):
         if pictures:
             self._provider.delete_thumbnails(pictures)
 
-    def replace_provider(
-        self, provider: ThumbnailProvider, timeout_ms: int = 5000
-    ) -> None:
-        """Swap the thumbnail backend after draining active worker threads."""
-        with self._lock:
-            self._shutting_down = True
-            self._high_queue.clear()
-            self._bg_queue.clear()
-            self._queued_keys.clear()
-        self._pool.waitForDone(timeout_ms)
-        self._provider.close()
-        with self._lock:
-            self._provider = provider
-            self._failed_keys.clear()
-            self._shutting_down = False
-
-    def shutdown(self, timeout_ms: int = 2000) -> None:
-        """Stop accepting work, abort in-flight encodes, and close provider."""
+    def release_provider(self, timeout_ms: int = 5000) -> None:
+        """Drain workers and close the active provider to release file locks."""
         with self._lock:
             self._shutting_down = True
             self._high_queue.clear()
@@ -227,4 +212,21 @@ class AsyncThumbnailLoader(QObject):
         if callable(request_stop):
             request_stop()
         self._pool.waitForDone(timeout_ms)
-        self._provider.close()
+        if not self._provider_closed:
+            self._provider.close()
+            self._provider_closed = True
+
+    def replace_provider(
+        self, provider: ThumbnailProvider, timeout_ms: int = 5000
+    ) -> None:
+        """Swap the thumbnail backend after draining active worker threads."""
+        self.release_provider(timeout_ms)
+        with self._lock:
+            self._provider = provider
+            self._failed_keys.clear()
+            self._provider_closed = False
+            self._shutting_down = False
+
+    def shutdown(self, timeout_ms: int = 2000) -> None:
+        """Stop accepting work, abort in-flight encodes, and close provider."""
+        self.release_provider(timeout_ms)

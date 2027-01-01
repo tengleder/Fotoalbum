@@ -79,6 +79,11 @@ PANEL_STYLE: str = (
     "border-radius: 6px; }"
 )
 
+DANGER_PANEL_STYLE: str = (
+    "QFrame#dangerPanel { background-color: #fef2f2; border: 2px solid #dc2626; "
+    "border-radius: 6px; }"
+)
+
 VIEWER_TAB_STYLE: str = "QWidget#viewerTab { background-color: #eef5fc; }"
 VIEWER_PANEL_STYLE: str = (
     "QFrame#panel { background-color: #f7fbff; border: 1px solid #bfdbfe; "

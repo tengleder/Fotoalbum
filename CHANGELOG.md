@@ -3,6 +3,58 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.6.0] - 2027-01-01
+
+### Added
+
+- **Settings Danger Zone database & cache reset**
+  (`fotoalbum/ui/danger_zone_panel.py`, `fotoalbum/ui/storage_switch.py`,
+  `fotoalbum/ui/settings_tab.py`, `fotoalbum/ui/gallery_model.py`,
+  `fotoalbum/ui/preview_panel.py`, `fotoalbum/ui/album_viewer_tab.py`,
+  `fotoalbum/ui/thumbnail_loader.py`, `main.py`,
+  `tests/test_danger_zone_reset.py`): clearly marked red section requiring
+  double confirmation with explicit no-undo wording; removes and recreates empty
+  SQLite databases and clears in-memory thumbnail/preview caches while leaving
+  original photos on disk untouched.
+- **3.5 GB multi-part uncompressed `.tar` full backup & restore**
+  (`fotoalbum/infrastructure/backup_paths.py`, `full_backup.py`,
+  `full_restore.py`, `fotoalbum/ui/backup_panel.py`, `backup_install.py`,
+  `backup_controller.py`, `fotoalbum/domain/errors.py`, `models.py`,
+  `protocols.py`, `tests/test_full_backup_restore.py`): archives all indexed
+  photos plus `catalog.sqlite3` and albums (excluding `thumbnails.sqlite3`)
+  split automatically into FAT32-safe 3.5 GB parts, with disk-space checks,
+  OneDrive cloud-only skipping, progress/cancel, Tar-Slip/symlink validation,
+  auto-discovery of multi-part sets, and SQLite path remapping preserving
+  `pictures.id` and album links.
+- **Windows `.exe` packaging & installer support**
+  (`fotoalbum/application/runtime_paths.py`, `scripts/generate_app_icon.py`,
+  `assets/fotoalbum.png`, `assets/fotoalbum.ico`, `requirements-build.txt`,
+  `packaging/fotoalbum.spec`, `scripts/build_exe.py`, `packaging/fotoalbum.iss`,
+  `docs/packaging.md`, `tests/test_runtime_paths.py`): frozen-safe resource
+  (`sys._MEIPASS`) and writable data directory (`%LOCALAPPDATA%\Fotoalbum\data`)
+  resolution, `multiprocessing.freeze_support()`, Windows AppUserModelID and
+  custom multi-size icon wiring in `main.py`, lean `--onedir`/`--onefile`
+  PyInstaller spec excluding `QtWebEngine*` and unused Qt modules, dynamic
+  Windows `VSVersionInfo`, and an Inno Setup 6 installer script.
+
+### Changed
+
+- Updated English technical documentation (`README.md`, `docs/index.md`,
+  `docs/architecture.md`, `docs/database.md`, `docs/development.md`,
+  `docs/api.md`, `docs/packaging.md`, `mkdocs.yml`) and plain-German offline
+  user help (`docs/guide.md`, `scripts/build_standalone_help.py`,
+  `Fotoalbum-Hilfe.html`, `fotoalbum/ui/locales/de.json`,
+  `fotoalbum/ui/locales/en.json`).
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`108 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 69 source files.
+- All 104 tests pass under `unittest` (`7.045 s`) and `pytest` (`7.72 s`).
+- `mkdocs build --strict` (`5.29 s`) and `Fotoalbum-Hilfe.html` (`325888 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.6.0`.
+- PyInstaller `6.22.3` built and smoke-tested both `dist/Fotoalbum/Fotoalbum.exe` (`--onedir`, 128.7 MiB bundle total) and `dist/onefile/Fotoalbum.exe` (`--onefile`, 53.4 MiB) with verified Windows version metadata (`2.6.0`, `Fotoalbum`, `Thomas Engleder`), required `_internal/` resources (zero `Qt6WebEngine*` DLLs), isolated `%LOCALAPPDATA%\Fotoalbum\data\catalog.sqlite3` initialization (`53248 B`), and zero error/crash log output.
+
 ## [2.5.2] - 2027-01-01
 
 ### Fixed

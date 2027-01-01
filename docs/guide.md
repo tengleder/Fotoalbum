@@ -89,7 +89,7 @@ mehreren Alben gleichzeitig vorkommen.
   **Umbenennen...** oder mit **Album löschen** entfernen. **Ihre echten Fotos
   auf der Festplatte bleiben dabei immer erhalten.**
 
-## 4. Reiter „Einstellungen“ (grau) – Ordner, Schrift & Sicherheit
+## 4. Reiter „Einstellungen“ (grau) – Ordner, Sicherung & Sicherheit
 
 ![Hauptfenster von Fotoalbum – Reiter Einstellungen](images/gui-settings-de.png)
 
@@ -125,6 +125,20 @@ mehreren Alben gleichzeitig vorkommen.
   4. Erst wenn Sie auf **Ausgewählte löschen** klicken *und* die
      Sicherheitsabfrage ausdrücklich mit **Ja** bestätigen, werden die Fotos
      dauerhaft von der Festplatte und aus allen Alben entfernt.
+- **Vollständige Datensicherung (.tar):** Mit **Sicherung erstellen...**
+  speichert Fotoalbum alle Ihre Bilder sowie Ihren Bild-Index und Ihre Alben
+  (ohne den großen Vorschaubild-Cache) in unkomprimierten `.tar`-Dateien. Große
+  Sammlungen werden automatisch in **3,5-GB-Teile** aufgeteilt, damit sie auch
+  auf normale USB-Sticks passen. Mit **Sicherung wiederherstellen...** wählen
+  Sie einfach den ersten Teil aus – Fotoalbum entpackt Ihre Fotos in einen neuen
+  Ordner und stellt alle Alben automatisch wieder her.
+- **Gefahrenbereich (alles zurücksetzen):** Ganz unten finden Sie den rot
+  umrandeten Bereich **Gefahrenbereich** mit dem Knopf **Datenbanken & Cache
+  zurücksetzen...**. Damit können Sie alle gespeicherten Bilder-Ordner, den
+  Bild-Index, alle Alben und den gesamten Vorschaubild-Cache vollständig leeren.
+  Fotoalbum fragt dabei **zweimal hintereinander** ausdrücklich nach – dies
+  kann **nicht rückgängig** gemacht werden! Ihre **Originalfotos auf der
+  Festplatte bleiben dabei immer völlig unverändert**.
 
 ## 5. Keine Angst – häufige Fragen
 
@@ -136,6 +150,16 @@ mehreren Alben gleichzeitig vorkommen.
 - **„Wenn ich ein Album lösche, sind dann meine Fotos weg?“**
   Nein! Es wird nur die Liste der Lesezeichen gelöscht. Alle Originalfotos
   bleiben unberührt an ihrem Platz.
+- **„Wie sichere ich alle meine Fotos und Alben (z. B. für einen neuen Computer)?“**
+  Klicken Sie in den **Einstellungen** auf **Sicherung erstellen...**.
+  Fotoalbum legt alle Bilder, den Bild-Index und alle Alben (ohne den
+  Vorschaubild-Cache) in unkomprimierten `.tar`-Dateien ab – große Sammlungen
+  automatisch in handlichen **3,5-GB-Teilen**. Mit **Sicherung
+  wiederherstellen...** holen Sie alles in einen neuen Ordner zurück.
+- **„Wenn ich im Gefahrenbereich zurücksetze, sind dann meine Fotos weg?“**
+  Nein! Es werden nach zweifacher Bestätigung nur das Inhaltsverzeichnis, die
+  Albenlisten und der Vorschaubild-Cache geleert (kein Rückgängig). Ihre
+  Originalfotos auf der Festplatte bleiben völlig unverändert.
 - **„Woran sehe ich, was das Programm gerade macht?“**
   Ganz unten am Fensterrand steht in der **Statuszeile** jederzeit in klarem
   Deutsch, was gerade passiert.

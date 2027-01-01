@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import faulthandler
+import multiprocessing
 import sqlite3
 import sys
 import threading
@@ -18,8 +19,13 @@ from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, DEFAULT_STORAGE_CONFIG_PATH
 from fotoalbum.application.library_service import PictureLibraryService
+from fotoalbum.application.runtime_paths import (
+    default_app_icon_path,
+    set_windows_app_id,
+)
 from fotoalbum.domain.protocols import StorageBackend
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
+from fotoalbum.infrastructure.full_backup import TarBackupService
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_backup import backup_catalog_database
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
@@ -53,6 +59,37 @@ def _open_storage_backend(
         thumbnails=thumbnails,
         settings_store=settings_store,
     )
+
+
+_RESET_DB_FILES: tuple[str, ...] = (
+    "catalog.sqlite3",
+    "catalog.sqlite3-wal",
+    "catalog.sqlite3-shm",
+    "thumbnails.sqlite3",
+    "thumbnails.sqlite3-wal",
+    "thumbnails.sqlite3-shm",
+)
+
+
+def _reset_storage_backend(target_dir: Path) -> StorageBackend:
+    """Remove all SQLite database files in ``target_dir`` and recreate empty DBs."""
+    for name in _RESET_DB_FILES:
+        (target_dir / name).unlink(missing_ok=True)
+    return _open_storage_backend(target_dir, location_store=None)
+
+
+def _install_restored_catalog(target_dir: Path, staged_catalog: Path) -> StorageBackend:
+    """Atomically install a restored catalog DB and clear old thumbnail cache."""
+    for name in (
+        "catalog.sqlite3-wal",
+        "catalog.sqlite3-shm",
+        "thumbnails.sqlite3",
+        "thumbnails.sqlite3-wal",
+        "thumbnails.sqlite3-shm",
+    ):
+        (target_dir / name).unlink(missing_ok=True)
+    staged_catalog.replace(target_dir / "catalog.sqlite3")
+    return _open_storage_backend(target_dir, location_store=None)
 
 
 def create_main_window(
@@ -127,6 +164,9 @@ def create_main_window(
         default_data_dir=DEFAULT_DATA_DIR,
         initial_allow_deletion=initial_allow_deletion,
         storage_switcher=switch_storage,
+        storage_resetter=_reset_storage_backend,
+        backup_service=TarBackupService(),
+        catalog_installer=_install_restored_catalog,
         album_service=album_service,
     )
     if load_cached:
@@ -215,12 +255,18 @@ def install_error_logging(log_dir: Path) -> IO[str] | None:
 
 def main(argv: list[str] | None = None) -> int:
     """Parse arguments and launch the Qt desktop application."""
+    multiprocessing.freeze_support()
+    set_windows_app_id()
     arguments = build_argument_parser().parse_args(argv)
     crash_handle = install_error_logging(DEFAULT_DATA_DIR)
     try:
+        from PySide6.QtGui import QIcon
         from PySide6.QtWidgets import QApplication
 
         application = QApplication(sys.argv[:1])
+        icon_path = default_app_icon_path()
+        if icon_path.is_file():
+            application.setWindowIcon(QIcon(str(icon_path)))
         window = create_main_window(language=arguments.lang)
         window.show()
         return application.exec()
