@@ -9,6 +9,12 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 
 from .styles import BACK_BUTTON_STYLE, DANGER_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
 
+CANVAS_STYLE: str = "background-color: #eef2f7; border-radius: 6px;"
+MISSING_NOTICE_STYLE: str = (
+    "background-color: #fffbeb; border: 2px solid #d97706; border-radius: 6px; "
+    "color: #78350f; padding: 24px; font-weight: bold;"
+)
+
 
 @dataclass(frozen=True, slots=True)
 class SingleViewerWidgets:
@@ -39,7 +45,8 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
 
     image_label = QLabel()
     image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    image_label.setStyleSheet("background-color: #eef2f7; border-radius: 6px;")
+    image_label.setWordWrap(True)
+    image_label.setStyleSheet(CANVAS_STYLE)
     image_label.setMinimumSize(320, 220)
 
     top = QHBoxLayout()

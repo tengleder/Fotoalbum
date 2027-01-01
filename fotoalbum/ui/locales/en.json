@@ -71,6 +71,8 @@
   "button.next_picture": "Next →",
   "viewer.position": "Picture {current} of {total}",
   "viewer.loading": "Loading original picture...",
+  "viewer.original_missing": "Original file not found.\n\nThis photo may have been moved, renamed, or deleted.\n\nPath: {path}",
+  "viewer.original_unreadable": "The original picture could not be opened.\n\nPath: {path}",
   "preview.empty": "No pictures loaded yet. Choose a folder in the \"Settings\" tab and click \"Load pictures\".",
   "preview.no_matches": "No pictures found in this date range.",
   "preview.count": "{count} pictures",

@@ -71,6 +71,8 @@
   "button.next_picture": "Nächstes →",
   "viewer.position": "Bild {current} von {total}",
   "viewer.loading": "Originalbild wird geladen...",
+  "viewer.original_missing": "Originaldatei wurde nicht gefunden.\n\nDieses Foto wurde möglicherweise verschoben, umbenannt oder gelöscht.\n\nPfad: {path}",
+  "viewer.original_unreadable": "Das Originalbild konnte leider nicht geöffnet werden.\n\nPfad: {path}",
   "preview.empty": "Noch keine Bilder geladen. Wählen Sie im Reiter „Einstellungen“ einen Ordner aus und klicken Sie auf „Bilder laden“.",
   "preview.no_matches": "In diesem Zeitraum wurden keine Bilder gefunden.",
   "preview.count": "{count} Bilder",

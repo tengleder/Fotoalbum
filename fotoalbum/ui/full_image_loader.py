@@ -34,8 +34,16 @@ def load_fitted_pixmap(path: Path, target_size: QSize) -> QPixmap | None:
     return None if image is None else QPixmap.fromImage(image)
 
 
+def classify_missing_original_error(path: Path) -> str:
+    """Return the localization key describing why ``path`` failed to load."""
+    if not is_cloud_only_file(path) and not path.is_file():
+        return "viewer.original_missing"
+    return "viewer.original_unreadable"
+
+
 class _OriginalSignals(QObject):
     ready = Signal(int, str, object)
+    failed = Signal(int, str, str)
 
 
 class _OriginalTask(QRunnable):
@@ -54,13 +62,18 @@ class _OriginalTask(QRunnable):
 
     def run(self) -> None:
         image = load_original_qimage(self._path, self._target_size)
-        self._signals.ready.emit(self._request_id, str(self._path), image)
+        if image is not None:
+            self._signals.ready.emit(self._request_id, str(self._path), image)
+        else:
+            error_key = classify_missing_original_error(self._path)
+            self._signals.failed.emit(self._request_id, str(self._path), error_key)
 
 
 class AsyncOriginalLoader(QObject):
     """Decode selected and adjacent original photos off the Qt UI thread."""
 
     image_ready = Signal(int, str, object)
+    image_failed = Signal(int, str, str)
 
     def __init__(self, parent: QObject | None = None) -> None:
         """Create a small dedicated thread pool for full-resolution decodes."""
@@ -69,6 +82,7 @@ class AsyncOriginalLoader(QObject):
         self._pool.setMaxThreadCount(min(2, compute_background_worker_count()))
         self._signals = _OriginalSignals()
         self._signals.ready.connect(self.image_ready.emit)
+        self._signals.failed.connect(self.image_failed.emit)
         self._next_id = 0
 
     def request(self, path: Path, target_size: QSize) -> int:

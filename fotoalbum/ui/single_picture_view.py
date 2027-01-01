@@ -13,7 +13,11 @@ from fotoalbum.domain.models import PictureItem
 from .full_image_loader import AsyncOriginalLoader
 from .gallery_model import format_picture_date
 from .i18n import Translator
-from .single_picture_layout import build_single_viewer_ui
+from .single_picture_layout import (
+    CANVAS_STYLE,
+    MISSING_NOTICE_STYLE,
+    build_single_viewer_ui,
+)
 
 _MAX_ORIGINAL_CACHE = 5
 
@@ -36,8 +40,10 @@ class SinglePictureView(QWidget):
         self._pictures: tuple[PictureItem, ...] = ()
         self._index: int = -1
         self._active_request_id: int = 0
+        self._missing_error_key: str | None = None
         self._loader = AsyncOriginalLoader(self)
         self._loader.image_ready.connect(self._on_original_ready)
+        self._loader.image_failed.connect(self._on_original_failed)
         self._cache: OrderedDict[str, QImage] = OrderedDict()
 
         widgets = build_single_viewer_ui(self)
@@ -89,9 +95,11 @@ class SinglePictureView(QWidget):
     ) -> None:
         """Display ``pictures[index]`` at full viewport resolution."""
         self._pictures = pictures
+        self._missing_error_key = None
+        self.image_label.clear()
+        self.image_label.setStyleSheet(CANVAS_STYLE)
         if not pictures:
             self._index = -1
-            self.image_label.clear()
             self._update_controls()
             return
         self._index = max(0, min(len(pictures) - 1, index))
@@ -161,9 +169,28 @@ class SinglePictureView(QWidget):
         if current is not None and (
             req_id == self._active_request_id or str(current.path) == path_str
         ):
+            self._missing_error_key = None
             self._display_qimage(image)
 
+    def _on_original_failed(
+        self,
+        _req_id: int,
+        path_str: str,
+        error_key: str,
+    ) -> None:
+        current = self.current_picture
+        if current is None or str(current.path) != path_str:
+            return
+        self._missing_error_key = error_key
+        self._show_missing_notice(error_key, current)
+
+    def _show_missing_notice(self, error_key: str, picture: PictureItem) -> None:
+        self.image_label.clear()
+        self.image_label.setStyleSheet(MISSING_NOTICE_STYLE)
+        self.image_label.setText(self._translator.t(error_key, path=str(picture.path)))
+
     def _display_qimage(self, image: QImage) -> None:
+        self.image_label.setStyleSheet(CANVAS_STYLE)
         pixmap = QPixmap.fromImage(image)
         pixmap.setDevicePixelRatio(max(1.0, self.devicePixelRatioF()))
         self.image_label.setPixmap(pixmap)
@@ -190,11 +217,17 @@ class SinglePictureView(QWidget):
         self.prev_button.setText(translator.t("button.prev_picture"))
         self.next_button.setText(translator.t("button.next_picture"))
         self._update_controls()
+        if self._missing_error_key is not None and self.current_picture is not None:
+            self._show_missing_notice(self._missing_error_key, self.current_picture)
 
     def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
         """Reload the original photo sized to the new viewport."""
         super().resizeEvent(event)
-        if self.isVisible() and self.current_picture is not None:
+        if (
+            self.isVisible()
+            and self.current_picture is not None
+            and self._missing_error_key is None
+        ):
             self._load_current_and_prefetch()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
