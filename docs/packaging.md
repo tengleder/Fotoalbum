@@ -105,10 +105,10 @@ After building `--mode onedir`, you can compile `packaging/fotoalbum.iss` with
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`ISCC.exe`):
 
 ```powershell
-iscc /DAppVersion=2.9.0 packaging\fotoalbum.iss
+iscc /DAppVersion=2.10.0 packaging\fotoalbum.iss
 ```
 
-Output: `dist\installer\Fotoalbum-2.9.0-Setup.exe`
+Output: `dist\installer\Fotoalbum-2.10.0-Setup.exe`
 
 The installer:
 

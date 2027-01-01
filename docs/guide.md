@@ -4,7 +4,7 @@ Willkommen bei **Fotoalbum**! Dieses Programm hilft Ihnen dabei, alle Ihre
 Fotos in Ruhe anzuschauen, schnell nach dem Datum zu suchen und schöne
 Fotoalben zusammenzustellen – ganz ohne Computer-Fachwissen.
 
-Damit Sie sich sofort zurechtfinden, hat jeder der vier Bereiche oben eine
+Damit Sie sich sofort zurechtfinden, hat jeder der fünf Bereiche oben eine
 eigene Farbe:
 
 - **Blau – „Bildbetrachter“:** Hier schauen Sie Ihre Fotos und Alben in Ruhe an.
@@ -13,6 +13,8 @@ eigene Farbe:
 - **Türkis – „Personen“:** Hier sucht Fotoalbum auf Wunsch komplett lokal auf
   Ihrem Computer nach Fotos mit Gesichtern – mit Schiebereglern für
   Mindestgröße, maximale Anzahl und Genauigkeit.
+- **Lila – „Diashow“:** Hier spielen Sie jedes Album entspannt mit sanfter
+  Überblendung und großen Bedienknöpfen ab (Musik-Auswahl bereits vorbereitet).
 - **Grau – „Einstellungen“:** Hier legen Sie einmalig fest, wo Ihre Fotos
   liegen, wie groß die Schrift sein soll und welche Sprache Sie möchten.
 
@@ -205,7 +207,27 @@ ein normales Lesezeichen-Album (Standardname **Personen**). Falls das Album
 schon existiert, können Sie die Bilder **Hinzufügen** oder den Inhalt
 **Ersetzen**. Ihre Originalfotos bleiben völlig unverändert.
 
-## 5. Reiter „Einstellungen“ (grau) – Ordner, Sicherung & Sicherheit
+## 5. Reiter „Diashow“ (lila) – Alben mit sanfter Überblendung ansehen
+
+![Reiter Diashow mit Abspielknöpfen und Musik-Vorbereitung](images/gui-slideshow-de.png)
+
+Im lila Reiter **Diashow** lehnen Sie sich einfach zurück und lassen Ihre
+Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen:
+
+- **Album wählen:** Wählen Sie oben links ein beliebiges Album (z.&nbsp;B.
+  **Meine Favoriten** oder **Familienhighlights**).
+- **Bequem steuern:** Nutzen Sie **← Zurück**, **► Abspielen / Pause** und
+  **Weiter →** (oder auf der Tastatur die **Leertaste** sowie die
+  **Pfeiltasten ← / →**). Beim Wechsel auf einen anderen Reiter pausiert die
+  Diashow automatisch.
+- **Tempo:** Stellen Sie **Langsam (8 Sek.)**, **Normal (5 Sek.)** oder
+  **Schnell (3 Sek.)** ein.
+- **Musik vorbereiten:** Über **Musik hinzufügen...** können Sie bereits
+  Musikdateien (`.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`) vormerken
+  oder mit **Musik leeren** wieder entfernen. Die eigentliche Audio-Wiedergabe
+  ist technisch vorbereitet und folgt in einer späteren Version.
+
+## 6. Reiter „Einstellungen“ (grau) – Ordner, Sicherung & Sicherheit
 
 ![Hauptfenster von Fotoalbum – Reiter Einstellungen](images/gui-settings-de.png)
 
@@ -256,7 +278,7 @@ schon existiert, können Sie die Bilder **Hinzufügen** oder den Inhalt
   kann **nicht rückgängig** gemacht werden! Ihre **Originalfotos auf der
   Festplatte bleiben dabei immer völlig unverändert**.
 
-## 6. Keine Angst – häufige Fragen
+## 7. Keine Angst – häufige Fragen
 
 - **„Ich habe mich verklickt – ist ein Foto jetzt weg?“**
   Nein! Solange das Löschen in den Einstellungen ausgeschaltet ist, kann

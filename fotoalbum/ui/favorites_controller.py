@@ -64,6 +64,7 @@ class FavoritesController(QObject):
             viewing_fav = fav is not None and ac.viewer_album_id == fav.album_id
             ac.refresh()
         w.people_controller.refresh_albums()
+        w.slideshow_controller.refresh()
         if viewing_fav:
             if w.preview_panel.is_single_view:
                 self._pending_viewer_reload = True

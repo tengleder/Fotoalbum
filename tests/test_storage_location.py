@@ -124,7 +124,7 @@ class StorageLocationTests(unittest.TestCase):
             try:
                 self.assertEqual(restarted.database_panel.current_data_dir(), dir_c)
                 self.assertEqual(restarted.font_size_spinbox.value(), 15)
-                self.assertEqual(restarted.tabs.tabText(3), "Settings")
+                self.assertEqual(restarted.tabs.tabText(4), "Settings")
                 self.assertEqual(
                     restarted.date_filter_bar.from_edit.date().toPython(),
                     date(2000, 1, 1),

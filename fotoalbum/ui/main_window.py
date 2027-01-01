@@ -24,6 +24,7 @@ from .i18n import Translator
 from .main_window_layout import build_main_window_ui, connect_main_window_signals
 from .people_controller import create_people_controller
 from .reference_checker import ReferenceCheckCoordinator, folders_differ_from_saved
+from .slideshow_controller import create_slideshow_controller
 from .storage_switch import reset_window_databases, switch_window_storage
 from .thumbnail_loader import AsyncThumbnailLoader
 from .view_state import MainWindowState
@@ -75,8 +76,8 @@ class MainWindow(QMainWindow):
         self.help_button, self.quit_button = w.help_button, w.quit_button
         self.warning_banner, self.date_filter_bar = w.warning_banner, w.date_filter_bar
         self.viewer_bar, self.preview_panel = w.viewer_bar, w.preview_panel
-        self.album_tab, self.people_tab, self.settings_tab = (
-            w.album_tab, w.people_tab, w.settings_tab
+        self.album_tab, self.people_tab, self.slideshow_tab, self.settings_tab = (
+            w.album_tab, w.people_tab, w.slideshow_tab, w.settings_tab
         )  # fmt: skip
         s = w.settings_tab
         self.folder_panel, self.database_panel = s.folder_panel, s.database_panel
@@ -106,6 +107,7 @@ class MainWindow(QMainWindow):
             self, backup_service, catalog_installer
         )
         self.people_controller = create_people_controller(self, face_service)
+        self.slideshow_controller = create_slideshow_controller(self, album_service)
         self.favorites_controller = create_favorites_controller(self, album_service)
         connect_main_window_signals(
             self, w, self._deletion, controller, self._ref_checker
@@ -115,7 +117,9 @@ class MainWindow(QMainWindow):
     def retranslate_ui(self) -> None:
         """Refresh every visible widget, tab title, banner, and message."""
         t, tr = self._translator.t, self._translator
-        keys = ("tab.pictures", "tab.albums", "tab.people", "tab.settings")
+        keys = (
+            "tab.pictures", "tab.albums", "tab.people", "tab.slideshow", "tab.settings"
+        )  # fmt: skip
         self.setWindowTitle(f"{t('window.title')} {__version__}")
         for idx, k in enumerate(keys):
             self.tabs.setTabText(idx, t(k))
@@ -125,7 +129,8 @@ class MainWindow(QMainWindow):
         self.cancel_sync_button.setText(t("button.cancel"))
         for w in (
             self.warning_banner, self.date_filter_bar, self.viewer_bar,
-            self.preview_panel, self.album_tab, self.people_tab, self.settings_tab,
+            self.preview_panel, self.album_tab, self.people_tab,
+            self.slideshow_tab, self.settings_tab,
         ):  # fmt: skip
             w.retranslate_ui(tr)
         self.status_label.setText(self._state.render_status(tr))
@@ -137,6 +142,7 @@ class MainWindow(QMainWindow):
         self.preview_panel.set_font_point_size(self._font_point_size)
         self.album_tab.set_font_point_size(self._font_point_size)
         self.people_tab.set_font_point_size(self._font_point_size)
+        self.slideshow_tab.set_font_point_size(self._font_point_size)
         self.progress_bar.setMinimumWidth(
             styles.progress_bar_min_width(self._font_point_size)
         )
@@ -169,10 +175,7 @@ class MainWindow(QMainWindow):
         self.retranslate_ui()
 
     def _after_pictures_deleted(self) -> None:
-        if self.album_coordinator is not None:
-            self.album_coordinator.refresh()
-        self.people_controller.refresh()
-        self.favorites_controller.sync_favorites()
+        self.slideshow_controller.refresh_all_dependent_tabs()
         self._reload_viewer()
 
     def _current_viewer_summary(self) -> OrganizationSummary:
@@ -199,6 +202,7 @@ class MainWindow(QMainWindow):
 
     def _on_tab_changed(self, index: int) -> None:
         self.tabs.setStyleSheet(styles.tab_widget_stylesheet(index))
+        self.slideshow_controller.handle_tab_changed(index)
         if index == 1 and self.album_coordinator is not None:
             if not self.album_coordinator.is_subfolder_busy:
                 self.album_coordinator.refresh()
@@ -224,10 +228,7 @@ class MainWindow(QMainWindow):
     def _on_sync_succeeded(self) -> None:
         self._ref_checker.reset_dismissed()
         self.warning_banner.setVisible(False)
-        if self.album_coordinator is not None:
-            self.album_coordinator.refresh()
-        self.people_controller.refresh()
-        self.favorites_controller.sync_favorites()
+        self.slideshow_controller.refresh_all_dependent_tabs()
 
     def _on_data_dir_changed(self, target_dir: object) -> None:
         switch_window_storage(self, target_dir)

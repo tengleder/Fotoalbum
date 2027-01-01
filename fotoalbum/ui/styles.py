@@ -127,11 +127,27 @@ PEOPLE_PANEL_STYLE: str = (
 
 SETTINGS_TAB_STYLE: str = "QWidget#settingsTab { background-color: #f4f6f9; }"
 
+SLIDESHOW_PRIMARY_BUTTON_STYLE: str = (
+    "QPushButton { background-color: #6d28d9; color: white; "
+    "border: 1px solid #5b21b6; border-radius: 4px; padding: 8px 22px; "
+    "min-width: 142px; font-weight: bold; }"
+    "QPushButton:hover { background-color: #7c3aed; }"
+    "QPushButton:pressed { background-color: #5b21b6; }"
+    "QPushButton:disabled { background-color: #cbd5e1; border-color: #cbd5e1; }"
+)
+
+SLIDESHOW_TAB_STYLE: str = "QWidget#slideshowTab { background-color: #f5f3ff; }"
+SLIDESHOW_PANEL_STYLE: str = (
+    "QFrame#panel { background-color: #faf8ff; border: 1px solid #ddd6fe; "
+    "border-radius: 6px; }"
+)
+
 _TAB_THEMES: dict[int, tuple[str, str]] = {
     0: ("#1d5fa7", "#eef5fc"),  # Viewer (Bildbetrachter): cool ocean blue
     1: ("#b45309", "#fdf6eb"),  # Albums (Alben): warm amber / sand
     2: ("#0f766e", "#eefcf9"),  # People (Personen): calm teal
-    3: ("#475569", "#f4f6f9"),  # Settings (Einstellungen): clean neutral slate
+    3: ("#6d28d9", "#f5f3ff"),  # Slideshow (Diashow): royal purple
+    4: ("#475569", "#f4f6f9"),  # Settings (Einstellungen): clean neutral slate
 }
 
 

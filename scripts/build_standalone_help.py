@@ -27,6 +27,8 @@ _CSS = """
   --album-border: #b45309;
   --people-bg: #f4fdfb;
   --people-border: #0f766e;
+  --slideshow-bg: #faf8ff;
+  --slideshow-border: #6d28d9;
   --safe-bg: #f0fff4;
   --safe-border: #2f855a;
   --safe-ink: #22543d;
@@ -91,6 +93,10 @@ main { max-width: 980px; margin: 24px auto 48px; padding: 0 20px; }
   border-left: 6px solid var(--people-border);
   background: var(--people-bg);
 }
+.card-slideshow {
+  border-left: 6px solid var(--slideshow-border);
+  background: var(--slideshow-bg);
+}
 .card-viewer { border-left: 6px solid var(--accent); }
 h1 { margin: 0 0 8px; font-size: 1.85em; color: var(--accent-dark); }
 h2 {
@@ -140,6 +146,7 @@ h3 {
 }
 .badge-album { background: var(--album-border); }
 .badge-people { background: var(--people-border); }
+.badge-slideshow { background: var(--slideshow-border); }
 .safe-box {
   background: var(--safe-bg);
   border-left: 6px solid var(--safe-border);
@@ -261,6 +268,7 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     img_viewer = _embed_png(images_dir, "gui-viewer-de.png")
     img_albums = _embed_png(images_dir, "gui-albums-de.png")
     img_people = _embed_png(images_dir, "gui-people-de.png")
+    img_slideshow = _embed_png(images_dir, "gui-slideshow-de.png")
     img_settings = _embed_png(images_dir, "gui-settings-de.png")
 
     body = f"""  <section class="card">
@@ -275,6 +283,8 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           zusammenstellen.</li>
       <li><strong>Türkis – „Personen“:</strong> Fotos mit Gesichtern lokal
           finden und mit Reglern filtern.</li>
+      <li><strong>Lila – „Diashow“:</strong> Alben mit sanfter Überblendung
+          abspielen (Musik-Auswahl vorbereitet).</li>
       <li><strong>Grau – „Einstellungen“:</strong> Ordner, Schriftgröße,
           Sprache und Sicherheit.</li>
     </ul>
@@ -306,9 +316,12 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
         Reiter „Personen“ (türkis): Fotos mit Gesichtern finden
       </a></li>
       <li><a href="#kapitel-6">
+        Reiter „Diashow“ (lila): Alben mit sanfter Überblendung ansehen
+      </a></li>
+      <li><a href="#kapitel-7">
         Datenbank, Schriftgröße, Datensicherung &amp; Gefahrenbereich
       </a></li>
-      <li><a href="#kapitel-7">Keine Angst – häufige Fragen</a></li>
+      <li><a href="#kapitel-8">Keine Angst – häufige Fragen</a></li>
     </ol>
   </section>
 
@@ -627,8 +640,43 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     </figure>
   </section>
 
-  <section class="card" id="kapitel-6">
-    <h2><span class="badge">6</span>
+  <section class="card card-slideshow" id="kapitel-6">
+    <h2><span class="badge badge-slideshow">6</span>
+      Reiter „Diashow“ (lila): Alben mit sanfter Überblendung ansehen
+    </h2>
+    <p>Im lila Reiter <span class="ui">Diashow</span> laufen Ihre Fotoalben
+       wie in einem digitalen Bilderrahmen mit sanfter Überblendung ab.</p>
+    <ul>
+      <li><strong>Album wählen:</strong> Oben links wählen Sie jedes beliebige
+          Album (z.&nbsp;B. <strong>Meine Favoriten</strong>).</li>
+      <li><strong>Steuerung:</strong> Nutzen Sie
+          <span class="ui">← Zurück</span>,
+          <span class="ui">► Abspielen / Pause</span> und
+          <span class="ui">Weiter →</span> (oder
+          <span class="ui">Leertaste</span> und
+          <span class="ui">← / →</span>). Beim Verlassen des Reiters pausiert
+          die Diashow automatisch.</li>
+      <li><strong>Tempo:</strong> Wählen Sie
+          <strong>Langsam (8&nbsp;Sek.)</strong>,
+          <strong>Normal (5&nbsp;Sek.)</strong> oder
+          <strong>Schnell (3&nbsp;Sek.)</strong>.</li>
+      <li><strong>Musik vorbereiten:</strong> Über
+          <span class="ui">Musik hinzufügen...</span> können Sie Musikdateien
+          (<code>.mp3</code>, <code>.wav</code>, <code>.ogg</code>,
+          <code>.flac</code>, <code>.m4a</code>, <code>.aac</code>) vormerken.
+          Die eigentliche Audio-Wiedergabe ist vorbereitet und folgt später.</li>
+    </ul>
+    <figure>
+      <img src="{img_slideshow}" alt="Reiter Diashow mit Abspielknöpfen">
+      <figcaption>
+        Der lila Reiter „Diashow“ mit sanfter Überblendung, großen
+        Steuerknöpfen und vorbereiteter Musik-Auswahl.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="kapitel-7">
+    <h2><span class="badge">7</span>
       Datenbank, Schriftgröße, Datensicherung &amp; Gefahrenbereich
     </h2>
     <ul>
@@ -665,8 +713,8 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     </ul>
   </section>
 
-  <section class="card" id="kapitel-7">
-    <h2><span class="badge">7</span>Keine Angst – häufige Fragen</h2>
+  <section class="card" id="kapitel-8">
+    <h2><span class="badge">8</span>Keine Angst – häufige Fragen</h2>
     <ul>
       <li><strong>„Ich habe mich verklickt – ist ein Foto jetzt weg?“</strong>
           Nein! Solange das Löschen ausgeschaltet ist, kann Fotoalbum kein Bild
@@ -723,6 +771,7 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     img_viewer = _embed_png(images_dir, "gui-viewer-en.png")
     img_albums = _embed_png(images_dir, "gui-albums-en.png")
     img_people = _embed_png(images_dir, "gui-people-en.png")
+    img_slideshow = _embed_png(images_dir, "gui-slideshow-en.png")
     img_settings = _embed_png(images_dir, "gui-settings-en.png")
 
     body = f"""  <section class="card">
@@ -736,6 +785,8 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           albums.</li>
       <li><strong>Teal — “People”:</strong> Find photos with faces locally and
           filter them live with sliders.</li>
+      <li><strong>Purple — “Slideshow”:</strong> Play albums with smooth
+          crossfade transitions (music queue prepared).</li>
       <li><strong>Slate — “Settings”:</strong> Folders, text size, language,
           and safety options.</li>
     </ul>
@@ -766,9 +817,12 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
         “People” tab (teal): Find photos with faces locally
       </a></li>
       <li><a href="#chapter-6">
+        “Slideshow” tab (purple): Play albums with smooth blending
+      </a></li>
+      <li><a href="#chapter-7">
         Database, text size, full backup &amp; Danger Zone
       </a></li>
-      <li><a href="#chapter-7">Don’t worry — frequently asked questions</a></li>
+      <li><a href="#chapter-8">Don’t worry — frequently asked questions</a></li>
     </ol>
   </section>
 
@@ -1067,8 +1121,40 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     </figure>
   </section>
 
-  <section class="card" id="chapter-6">
-    <h2><span class="badge">6</span>
+  <section class="card card-slideshow" id="chapter-6">
+    <h2><span class="badge badge-slideshow">6</span>
+      “Slideshow” tab (purple): Play albums with smooth blending
+    </h2>
+    <p>In the purple <span class="ui">Slideshow</span> tab, enjoy any album
+       with smooth crossfade transitions like a digital photo frame.</p>
+    <ul>
+      <li><strong>Choose an album:</strong> Pick any album on the top left
+          (such as <strong>Meine Favoriten</strong>).</li>
+      <li><strong>Controls:</strong> Use <span class="ui">← Previous</span>,
+          <span class="ui">► Play / Pause</span>, and
+          <span class="ui">Next →</span> (or <span class="ui">Space</span> and
+          <span class="ui">← / →</span>). Leaving the tab pauses playback
+          automatically.</li>
+      <li><strong>Speed:</strong> Choose <strong>Slow (8&nbsp;s)</strong>,
+          <strong>Normal (5&nbsp;s)</strong>, or
+          <strong>Fast (3&nbsp;s)</strong>.</li>
+      <li><strong>Prepare music:</strong> Click
+          <span class="ui">Add music...</span> to queue audio files
+          (<code>.mp3</code>, <code>.wav</code>, <code>.ogg</code>,
+          <code>.flac</code>, <code>.m4a</code>, <code>.aac</code>). Actual
+          audio playback is prepared for a future update.</li>
+    </ul>
+    <figure>
+      <img src="{img_slideshow}" alt="Slideshow tab with playback controls">
+      <figcaption>
+        The purple Slideshow tab with smooth crossfading, clear playback
+        buttons, and prepared music selection.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="chapter-7">
+    <h2><span class="badge">7</span>
       Database, text size, full backup &amp; Danger Zone
     </h2>
     <ul>
@@ -1102,8 +1188,8 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     </ul>
   </section>
 
-  <section class="card" id="chapter-7">
-    <h2><span class="badge">7</span>Don’t worry — frequently asked questions</h2>
+  <section class="card" id="chapter-8">
+    <h2><span class="badge">8</span>Don’t worry — frequently asked questions</h2>
     <ul>
       <li><strong>“I misclicked — did I lose a photo?”</strong>
           No! While deletion is disabled in Settings, Fotoalbum cannot delete a

@@ -8,10 +8,11 @@ with no IT background.
 - **Your originals stay safe:** Photo folders are strictly **read-only by
   default** — Fotoalbum never edits, copies, renames, moves, or deletes your
   photos unless you explicitly turn on deletion in **Settings**.
-- **Clear, color-coded design:** Four calm, easy-to-tell-apart tabs guide you
+- **Clear, color-coded design:** Five calm, easy-to-tell-apart tabs guide you
   through the app — **Viewer** (blue), **Albums** (warm amber), **People**
-  (teal), and **Settings** (slate) — with live **German (default)** and
-  **English** switching and comfortable text sizes (**10–16 pt**).
+  (teal), **Slideshow** (purple), and **Settings** (slate) — with live
+  **German (default)** and **English** switching and comfortable text sizes
+  (**10–16 pt**).
 - **Fast browsing across decades:** Scroll smoothly through newest-first
   photos, jump to any year or month with the red timeline bar, filter by date
   range, and open sharp full-resolution photos in a single click.
@@ -108,6 +109,19 @@ with no IT background.
   filtered photos into a normal reference-only album (new or add/replace an
   existing album).
 
+### Slideshow (`Slideshow` / `Diashow` tab — purple)
+
+- Play any album (including **`Meine Favoriten`**) with smooth **650 ms
+  crossfade** blending on a dark cinema stage.
+- Large **← Previous**, **► Play / Pause**, and **Next →** controls
+  (plus **`Space`** and **`Left` / `Right`** arrow keys), **Slow (8 s) /
+  Normal (5 s) / Fast (3 s)** speed selector, wrap-around playback, and
+  automatic pause when switching tabs.
+- **Prepared music queue:** Select local audio files (`.mp3`, `.wav`, `.ogg`,
+  `.flac`, `.m4a`, `.aac`) via an injectable `AudioPlaybackBackend` port
+  (OneDrive cloud-only files skipped automatically; real audio playback ready
+  for a future update).
+
 ### Settings, Safety & Accessibility (`Settings` / `Einstellungen` tab — slate)
 
 - Multi-folder setup (**Add folder...**, one-click **Windows Pictures
@@ -125,7 +139,7 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.9.0`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.10.0`), top-right **About**, **Help**, and **Quit** buttons,
   embedded offline HTML help viewer (automatically matching German or English),
   and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and

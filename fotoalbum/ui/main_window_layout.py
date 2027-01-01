@@ -27,6 +27,7 @@ from .people_tab import PeopleTab
 from .preview_panel import PicturePreviewPanel
 from .reference_check_dialog import ReferenceWarningBanner
 from .settings_tab import SettingsTab
+from .slideshow_tab import SlideshowTab
 from .styles import (
     DEFAULT_FONT_POINT_SIZE,
     PROGRESS_BAR_STYLE,
@@ -56,6 +57,7 @@ class MainWindowWidgets:
     preview_panel: PicturePreviewPanel
     album_tab: AlbumViewerTab
     people_tab: PeopleTab
+    slideshow_tab: SlideshowTab
     settings_tab: SettingsTab
     status_label: QLabel
     progress_bar: QProgressBar
@@ -121,6 +123,7 @@ def build_main_window_ui(
 
     album_tab = AlbumViewerTab(loader, translator, font_point_size=initial_font_size)
     people_tab = PeopleTab(loader, translator, font_point_size=initial_font_size)
+    slideshow_tab = SlideshowTab(translator, font_point_size=initial_font_size)
 
     settings_tab = SettingsTab(
         translator,
@@ -136,6 +139,7 @@ def build_main_window_ui(
     tabs.addTab(viewer_tab, "")
     tabs.addTab(album_tab, "")
     tabs.addTab(people_tab, "")
+    tabs.addTab(slideshow_tab, "")
     tabs.addTab(settings_tab, "")
     tabs.setStyleSheet(tab_widget_stylesheet(0))
 
@@ -174,6 +178,7 @@ def build_main_window_ui(
         preview_panel=preview_panel,
         album_tab=album_tab,
         people_tab=people_tab,
+        slideshow_tab=slideshow_tab,
         settings_tab=settings_tab,
         status_label=status_label,
         progress_bar=progress_bar,
@@ -264,6 +269,7 @@ def shutdown_main_window(window: object, event: object) -> None:
     w._ref_checker.wait_for_idle(1000)
     w.album_tab.shutdown()
     w.people_tab.shutdown()
+    w.slideshow_tab.shutdown()
     w.preview_panel.shutdown()
     w._loader.shutdown(2000)
     ev.accept()

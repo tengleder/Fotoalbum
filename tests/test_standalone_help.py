@@ -34,7 +34,7 @@ class StandaloneHelpTests(unittest.TestCase):
         self.assertIn('lang="de"', html_doc)
         self.assertNotIn("http://", html_doc)
         self.assertNotIn("https://", html_doc)
-        self.assertEqual(html_doc.count("data:image/png;base64,"), 5)
+        self.assertEqual(html_doc.count("data:image/png;base64,"), 6)
         for heading in (
             "Willkommen bei Fotoalbum",
             "100 % privat",
@@ -43,6 +43,7 @@ class StandaloneHelpTests(unittest.TestCase):
             "Ein Foto ganz groß ansehen",
             "Reiter „Alben“",
             "Reiter „Personen“",
+            "Reiter „Diashow“",
             "Alle Bilder anzeigen",
             "Mindest-Gesichtsgröße",
             "Nach links",
@@ -65,7 +66,7 @@ class StandaloneHelpTests(unittest.TestCase):
         self.assertIn('lang="en"', html_doc)
         self.assertNotIn("http://", html_doc)
         self.assertNotIn("https://", html_doc)
-        self.assertEqual(html_doc.count("data:image/png;base64,"), 5)
+        self.assertEqual(html_doc.count("data:image/png;base64,"), 6)
         for heading in (
             "Welcome to Fotoalbum",
             "100% private",
@@ -74,6 +75,7 @@ class StandaloneHelpTests(unittest.TestCase):
             "View a photo full-size",
             "“Albums” tab (warm amber)",
             "“People” tab (teal)",
+            "“Slideshow” tab (purple)",
             "existing album",
             "Min. face size",
             "Left / looser",

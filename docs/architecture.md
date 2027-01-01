@@ -140,6 +140,12 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     size**, **Max faces**, **Loose / Normal / Strict**), and **Save to
     album...**.
 
+  - **Slideshow** (`Diashow`) plays any album on a dark `CrossfadeCanvas`
+    (`650 ms` `InOutCubic` opacity crossfade) with `Play`/`Pause`/`Prev`/`Next`,
+    speed presets (`8 / 5 / 3 s`), auto-pause on tab change, and a clean
+    `AudioPlaybackBackend` port (`PreparedAudioBackend`) prepared for future
+    music playback.
+
   - **Settings** hosts folder setup, database folder switching, display &
     language preferences, opt-in deletion safety, **3.5 GB multi-part `.tar`
     Full Backup & Restore** (`backup_paths.py`, `full_backup.py`,

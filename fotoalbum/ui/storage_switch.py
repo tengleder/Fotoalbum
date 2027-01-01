@@ -287,6 +287,7 @@ def apply_storage_switch_to_window(
     win._deletion.set_allowed(outcome.allow_deletion)
     b = outcome.backend
     win.people_controller.replace_backend(b.faces, b.thumbnails)
+    win.slideshow_controller.refresh()
     win.favorites_controller.sync_favorites()
     if outcome.status_key is not None:
         win._set_status(outcome.status_key, outcome.status_params)

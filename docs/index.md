@@ -16,7 +16,9 @@ automatically with the active GUI language). It also includes a dedicated
 OpenCV YuNet with an **Album** filter, instant live sliders (min. face size,
 max faces, and Loose/Normal/Strict), and **Save to album...**. One-click
 **Favorites** (`♥` button or key `F`) automatically populate the
-**`Meine Favoriten`** bookmark album.
+**`Meine Favoriten`** bookmark album, and the royal-purple **Slideshow
+(`Diashow`)** tab plays any album with smooth crossfade transitions,
+Play/Pause/Prev/Next controls, speed presets, and prepared music selection.
 
 ## 100% private — your photos stay yours
 

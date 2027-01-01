@@ -3,6 +3,38 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.10.0] - 2027-01-01
+
+### Added
+
+- **Dedicated royal-purple Slideshow (`Diashow`) tab** (Tab 3; **Settings**
+  moved to Tab 4) for playing any album with smooth crossfade transitions:
+  - Added `fotoalbum/domain/slideshow_models.py`
+    (`SUPPORTED_AUDIO_EXTENSIONS`, `SLIDESHOW_SPEED_SECONDS`, `MusicTrack`,
+    `AudioPlaybackBackend`, `PreparedAudioBackend`).
+  - Added `CrossfadeCanvas` (`fotoalbum/ui/slideshow_canvas.py`) with `650 ms`
+    `QVariantAnimation` (`InOutCubic`) opacity blending on a dark cinema stage.
+  - Added `slideshow_tab_layout.py`, `slideshow_tab.py`, and
+    `slideshow_controller.py` with album selector, **◀ Previous**,
+    **▶ Play / ⏸ Pause**, **Next ▶** controls (plus `Space` and `←` / `→`
+    shortcuts), wrap-around playback, **Slow (8 s) / Normal (5 s) / Fast (3 s)**
+    speed presets, auto-pause when leaving Tab 3, and prepared music-file
+    queuing (filtering supported audio extensions, deduplicating, and skipping
+    OneDrive cloud-only files).
+  - Added `tests/test_slideshow.py`, updated tab indexes in existing tests,
+    generated `gui-slideshow-de.png` & `gui-slideshow-en.png` (12 screenshots
+    total), and updated DE/EN guides (`docs/guide.md`, `docs/guide-en.md`,
+    `scripts/build_standalone_help.py`, `Fotoalbum-Hilfe.html`,
+    `Fotoalbum-Help.html`) and technical docs.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`127 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 84 source files.
+- All 121 tests pass under `unittest` and `pytest` (`11.95 s`).
+- `mkdocs build --strict` (`10.56 s`, 12 screenshots), `Fotoalbum-Hilfe.html` (`506714 B`), and `Fotoalbum-Help.html` (`470250 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.10.0` (no EXE built for this release).
+
 ## [2.9.0] - 2027-01-01
 
 ### Added

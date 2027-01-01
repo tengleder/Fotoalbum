@@ -142,6 +142,7 @@ def _capture(
     data_dir: Path,
     albums_tab: bool = False,
     people_tab: bool = False,
+    slideshow_tab: bool = False,
     settings_tab: bool = False,
     filter_2023_2024: bool = False,
     open_viewer: bool = False,
@@ -157,8 +158,10 @@ def _capture(
         window.tabs.setCurrentIndex(1)
     elif people_tab:
         window.tabs.setCurrentIndex(2)
-    elif settings_tab:
+    elif slideshow_tab:
         window.tabs.setCurrentIndex(3)
+    elif settings_tab:
+        window.tabs.setCurrentIndex(4)
     if filter_2023_2024:
         window.date_filter_bar.from_edit.setDate(QDate(2023, 1, 1))
         window.date_filter_bar.to_edit.setDate(QDate(2024, 12, 31))
@@ -180,7 +183,7 @@ def _capture(
 
 
 def on_pre_build(config: Config) -> None:
-    """Regenerate all 10 bilingual GUI screenshots (5 DE + 5 EN)."""
+    """Regenerate all 12 bilingual GUI screenshots (6 DE + 6 EN)."""
     global _application
     instance = QApplication.instance()
     application = (
@@ -223,6 +226,13 @@ def on_pre_build(config: Config) -> None:
             people_tab=True,
         )
         _capture(
+            image_dir / "gui-slideshow-de.png",
+            application,
+            language="de",
+            data_dir=data_dir,
+            slideshow_tab=True,
+        )
+        _capture(
             image_dir / "gui-settings-de.png",
             application,
             language="de",
@@ -256,6 +266,13 @@ def on_pre_build(config: Config) -> None:
             language="en",
             data_dir=data_dir,
             people_tab=True,
+        )
+        _capture(
+            image_dir / "gui-slideshow-en.png",
+            application,
+            language="en",
+            data_dir=data_dir,
+            slideshow_tab=True,
         )
         _capture(
             image_dir / "gui-settings-en.png",

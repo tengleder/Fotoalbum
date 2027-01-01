@@ -4,13 +4,15 @@ Welcome to **Fotoalbum**! This program helps you browse all your photos at a
 relaxed pace, quickly find pictures by date, and organize beautiful photo
 albums — with no technical knowledge required.
 
-To make finding your way around effortless, each of the four tabs at the top
+To make finding your way around effortless, each of the five tabs at the top
 has its own calm color:
 
 - **Blue — "Viewer":** Browse your photos and albums calmly.
 - **Warm amber — "Albums":** Create and organize photo albums.
 - **Teal — "People":** Optionally scan photos 100% locally for faces and filter
   them live with sliders (min. face size, max faces, and strictness).
+- **Purple — "Slideshow":** Play any album with smooth crossfade transitions
+  and large playback buttons (music file selection prepared).
 - **Slate — "Settings":** Choose your photo folders, comfortable text size,
   language, and safety options.
 
@@ -178,7 +180,24 @@ bookmark album (default name **People**). If the album already exists, you can
 choose **Add** or **Replace** its contents. Original photos on disk stay
 completely untouched.
 
-## 5. "Settings" tab (slate) — Folders, backup & safety
+## 5. "Slideshow" tab (purple) — Play albums with smooth blending
+
+![Fotoalbum Slideshow tab in English](images/gui-slideshow-en.png)
+
+In the purple **Slideshow** tab, sit back and enjoy any album with smooth
+crossfade transitions:
+
+- **Choose an album:** Pick any album in the top left (for example
+  **Meine Favoriten** or **Familienhighlights**).
+- **Simple playback controls:** Use **← Previous**, **► Play / Pause**, and
+  **Next →** (or **Space** and the **Left / Right** arrow keys). Switching to
+  another tab pauses the slideshow automatically.
+- **Speed:** Choose **Slow (8 s)**, **Normal (5 s)**, or **Fast (3 s)**.
+- **Prepare music:** Click **Add music...** to queue local audio files
+  (`.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`), or **Clear music** to
+  remove them. Actual audio playback is prepared cleanly for a future update.
+
+## 6. "Settings" tab (slate) — Folders, backup & safety
 
 ![Fotoalbum Settings tab in English](images/gui-settings-en.png)
 
@@ -218,7 +237,7 @@ completely untouched.
   **double confirmation** — there is **no undo**! Your **original photos on
   disk always stay untouched**.
 
-## 6. Don't worry — frequently asked questions
+## 7. Don't worry — frequently asked questions
 
 - **"I misclicked — did I lose a photo?"**
   No! While deletion is turned off in Settings, Fotoalbum cannot delete a

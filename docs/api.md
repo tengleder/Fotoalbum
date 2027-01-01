@@ -21,6 +21,8 @@ docstrings.
 
 ::: fotoalbum.domain.face_models
 
+::: fotoalbum.domain.slideshow_models
+
 ::: fotoalbum.domain.cloud_files
 
 ::: fotoalbum.domain.reference_check
@@ -102,6 +104,14 @@ docstrings.
 ::: fotoalbum.ui.single_picture_view
 
 ::: fotoalbum.ui.preview_panel
+
+::: fotoalbum.ui.slideshow_canvas
+
+::: fotoalbum.ui.slideshow_tab_layout
+
+::: fotoalbum.ui.slideshow_tab
+
+::: fotoalbum.ui.slideshow_controller
 
 ::: fotoalbum.ui.favorites_controller
 
