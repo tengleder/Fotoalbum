@@ -63,8 +63,10 @@ with no IT background.
   cropped heads or edges.
 - Sharp **full-resolution single-photo view** with smooth navigation using
   **`← Back to overview`**, **`← Previous` / `Next →`**, or the **`Left` /
-  `Right` / `Esc`** keys, plus a clear notice with the expected file path if a
-  photo has been moved, deleted, or cannot be opened.
+  `Right` / `Esc`** keys, non-destructive **`Rotate 90°`** (**`R`** /
+  **`Shift+R`**, persisted in SQLite across all grids, viewers, and Slideshow
+  without modifying original files), plus a clear notice with the expected file
+  path if a photo has been moved, deleted, or cannot be opened.
 - Interactive vertical **Year & Month timeline** along the right edge with a
   **thick red horizontal line and date label** showing exactly where you are.
 - Inclusive **start/end date filter** displaying the matching count

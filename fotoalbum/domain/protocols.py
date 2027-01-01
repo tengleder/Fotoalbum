@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .face_models import FaceRepository
+from .metadata_models import PictureMetadataRepository
 from .models import (
     DEFAULT_IMAGE_EXTENSIONS,
     Album,
@@ -219,6 +220,7 @@ class StorageBackend:
     thumbnails: ThumbnailProvider
     settings_store: SettingsStore
     faces: FaceRepository | None = None
+    metadata: PictureMetadataRepository | None = None
 
 
 StorageBackendFactory = Callable[[Path], StorageBackend]

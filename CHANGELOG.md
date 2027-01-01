@@ -3,6 +3,41 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.11.0] - 2027-01-01
+
+### Added
+
+- **Non-destructive picture rotation** (`90° drehen` / `Rotate 90°`, keys
+  **`R`** and **`Shift+R`**) in every full-size view (Viewer, Albums, People):
+  - New `picture_metadata` table in `catalog.sqlite3` (`picture_id` FK with
+    `ON DELETE CASCADE`, `rotation_deg`, reserved `note`) — original photo files
+    are never modified.
+  - Added `fotoalbum/domain/metadata_models.py`,
+    `fotoalbum/infrastructure/sqlite_metadata.py`,
+    `fotoalbum/application/metadata_service.py`, and
+    `fotoalbum/ui/metadata_controller.py`.
+  - Rotation is applied to grid tiles (`ROTATION_ROLE`), full-resolution
+    originals (`load_original_qimage(..., extra_rotation_deg=...)`), and the
+    Slideshow; it survives restarts, storage switches, and `.tar` backups.
+  - Added `tests/test_rotation.py` and updated DE/EN guides, offline HTML help,
+    `docs/database.md`, and technical docs.
+
+### Changed
+
+- Extracted `install_error_logging` into
+  `fotoalbum/infrastructure/error_logging.py`, controller wiring into
+  `fotoalbum/ui/window_lifecycle.py`, and Slideshow helpers into
+  `fotoalbum/ui/slideshow_helpers.py` to keep all modules `<= 300` lines.
+- Fixed duplicated step numbering in the in-app help text (DE/EN).
+
+### Validation
+
+- `ruff format --check .` (134 files), `ruff check .`, `compileall`, and `mypy`
+  (`strict = true`, 91 source files) pass with 0 issues.
+- All 125 tests pass under `unittest` and `pytest`.
+- `mkdocs build --strict`, `Fotoalbum-Hilfe.html`, and `Fotoalbum-Help.html`
+  rebuilt cleanly; `main.py --version` prints `fotoalbum 2.11.0` (no EXE built).
+
 ## [2.10.0] - 2027-01-01
 
 ### Added

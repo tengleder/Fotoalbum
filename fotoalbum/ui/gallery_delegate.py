@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QRect, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QTransform
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
 from .gallery_model import (
@@ -12,6 +12,7 @@ from .gallery_model import (
     FAVORITE_ROLE,
     IN_ALBUM_ROLE,
     PIXMAP_ROLE,
+    ROTATION_ROLE,
 )
 from .styles import DEFAULT_FONT_POINT_SIZE, clamp_font_size
 
@@ -138,6 +139,12 @@ class PictureTileDelegate(QStyledItemDelegate):
 
         pixmap = index.data(PIXMAP_ROLE)
         if isinstance(pixmap, QPixmap) and not pixmap.isNull():
+            rot = int(index.data(ROTATION_ROLE) or 0) % 360
+            if rot != 0:
+                pixmap = pixmap.transformed(
+                    QTransform().rotate(rot),
+                    Qt.TransformationMode.SmoothTransformation,
+                )
             # Draw directly into the fitted rect without allocating scaled copies.
             painter.drawPixmap(fit_rect(pixmap.size(), frame_rect), pixmap)
         else:

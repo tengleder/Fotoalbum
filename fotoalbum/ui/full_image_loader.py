@@ -5,26 +5,34 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, Signal
-from PySide6.QtGui import QImage, QImageIOHandler, QImageReader, QPixmap
+from PySide6.QtGui import QImage, QImageIOHandler, QImageReader, QPixmap, QTransform
 
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.concurrency import compute_background_worker_count
+from fotoalbum.domain.metadata_models import normalize_rotation_deg
 
 
-def load_original_qimage(path: Path, target_size: QSize) -> QImage | None:
-    """Decode local ``path`` fitted inside ``target_size`` with EXIF rotation."""
+def load_original_qimage(
+    path: Path,
+    target_size: QSize,
+    *,
+    extra_rotation_deg: int = 0,
+) -> QImage | None:
+    """Decode local ``path`` fitted inside ``target_size`` with EXIF/user rotation."""
     if target_size.width() <= 0 or target_size.height() <= 0:
         return None
     if is_cloud_only_file(path):
         return None
+    rot = normalize_rotation_deg(extra_rotation_deg)
     reader = QImageReader(str(path))
     reader.setAutoTransform(True)
     orig_size = reader.size()
     if orig_size.isValid() and not orig_size.isEmpty():
-        swaps_axes = bool(
+        exif_swaps = bool(
             reader.transformation()
             & QImageIOHandler.Transformation.TransformationRotate90
         )
+        swaps_axes = exif_swaps ^ (rot in (90, 270))
         fit_target = (
             QSize(target_size.height(), target_size.width())
             if swaps_axes
@@ -34,6 +42,13 @@ def load_original_qimage(path: Path, target_size: QSize) -> QImage | None:
             orig_size.scaled(fit_target, Qt.AspectRatioMode.KeepAspectRatio)
         )
     image = reader.read()
+    if image.isNull():
+        return None
+    if rot != 0:
+        image = image.transformed(
+            QTransform().rotate(rot),
+            Qt.TransformationMode.SmoothTransformation,
+        )
     return None if image.isNull() else image
 
 
@@ -62,16 +77,22 @@ class _OriginalTask(QRunnable):
         path: Path,
         target_size: QSize,
         signals: _OriginalSignals,
+        extra_rotation_deg: int = 0,
     ) -> None:
         super().__init__()
         self._request_id = request_id
         self._path = path
         self._target_size = target_size
         self._signals = signals
+        self._extra_rotation_deg = extra_rotation_deg
 
     def run(self) -> None:
         try:
-            image = load_original_qimage(self._path, self._target_size)
+            image = load_original_qimage(
+                self._path,
+                self._target_size,
+                extra_rotation_deg=self._extra_rotation_deg,
+            )
             if image is not None:
                 self._signals.ready.emit(self._request_id, str(self._path), image)
                 return
@@ -108,13 +129,27 @@ class AsyncOriginalLoader(QObject):
         if not self._shutting_down:
             self.image_failed.emit(req_id, path_str, error_key)
 
-    def request(self, path: Path, target_size: QSize) -> int:
+    def request(
+        self,
+        path: Path,
+        target_size: QSize,
+        *,
+        extra_rotation_deg: int = 0,
+    ) -> int:
         """Queue decoding ``path`` at ``target_size`` and return its request ID."""
         if self._shutting_down:
             return 0
         self._next_id += 1
         req_id = self._next_id
-        self._pool.start(_OriginalTask(req_id, path, target_size, self._signals))
+        self._pool.start(
+            _OriginalTask(
+                req_id,
+                path,
+                target_size,
+                self._signals,
+                extra_rotation_deg=extra_rotation_deg,
+            )
+        )
         return req_id
 
     def wait_for_done(self, timeout_ms: int = 5000) -> bool:

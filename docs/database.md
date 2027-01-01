@@ -11,10 +11,10 @@ any image file unless permanent deletion is explicitly enabled in **Settings**.
 | Artifact | Default path | Adapter / owner | Purpose |
 | --- | --- | --- | --- |
 | Bootstrap pointer | `data/database_location.json` | `JsonStorageLocationStore` (`fotoalbum/infrastructure/storage_location.py`) | Records the user's chosen database directory across restarts |
-| Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteFaceRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, face bounding-box counts (no identity embeddings), and UI preferences |
+| Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteFaceRepository`, `SqlitePictureMetadataRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, non-destructive display rotations & notes, face bounding-box counts (no identity embeddings), and UI preferences |
 | Startup backups | `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3` | `backup_catalog_database` (`fotoalbum/infrastructure/sqlite_backup.py`) | Automatic WAL-safe online backup copies of `catalog.sqlite3` created on startup (latest 10 retained) |
 | Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `480×360` JPEG preview BLOBs (regenerable cache) |
-| Error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `install_error_logging` (`main.py`) | Created lazily only on unhandled exceptions or fatal faults under `pythonw.exe` |
+| Error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `install_error_logging` (`fotoalbum/infrastructure/error_logging.py`) | Created lazily only on unhandled exceptions or fatal faults under `pythonw.exe` |
 
 While a SQLite database is open in **Write-Ahead Logging (WAL)** mode, SQLite
 may also create sibling `<name>.sqlite3-wal` and `<name>.sqlite3-shm` sidecar
@@ -68,6 +68,15 @@ All files under `data/` are gitignored.
                   |                     +-----------------------------------+
                   |                     | PK,FK picture_id  INTEGER         |
                   |                     |       mtime_ns    INTEGER         |
+                  |                     +-----------------------------------+
+                  |
+                  | 1 (ON DELETE CASCADE)
+                  +---------------------+-----------------------------------+
+                  |                     | picture_metadata                  |
+                  |                     +-----------------------------------+
+                  |                     | PK,FK picture_id   INTEGER        |
+                  |                     |       rotation_deg INTEGER        |
+                  |                     |       note         TEXT           |
                   |                     +-----------------------------------+
                   |
                   | 1 (ON DELETE CASCADE)
@@ -357,6 +366,23 @@ zero re-scanning.
 | `rel_area` | `REAL NOT NULL` | Face bounding-box area relative to image area (`0.0`–`1.0`) |
 
 **Index:** `idx_picture_faces_picture ON picture_faces (picture_id)`.
+
+### Table: `picture_metadata`
+
+Stores non-destructive display rotation angles and reserved per-picture notes
+(`fotoalbum/infrastructure/sqlite_metadata.py`) without ever modifying original
+photo files on disk.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `picture_id` | `INTEGER PRIMARY KEY` | FK → `pictures(id) ON DELETE CASCADE` |
+| `rotation_deg` | `INTEGER NOT NULL DEFAULT 0` | Normalized clockwise display rotation (`0`, `90`, `180`, or `270`) |
+| `note` | `TEXT NOT NULL DEFAULT ''` | Reserved per-picture free-text note (edited via full-size Info & Note panel in an upcoming release) |
+
+- Rows where `rotation_deg = 0` and `note = ''` are deleted automatically to
+  keep the database compact.
+- Existing `note` text is preserved when rotating, and existing `rotation_deg`
+  is preserved when updating `note`.
 
 - **Instant slider SQL query:** Optionally joins `album_pictures` when an
   existing album is selected in the **Album** filter dropdown, filters

@@ -8,6 +8,7 @@ from typing import Any
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QPersistentModelIndex, Qt
 from PySide6.QtGui import QImage, QPixmap
 
+from fotoalbum.domain.metadata_models import normalize_rotation_deg
 from fotoalbum.domain.models import PictureItem
 
 from .thumbnail_loader import AsyncThumbnailLoader, make_thumbnail_key
@@ -18,6 +19,7 @@ CAPTION_NAME_ROLE = int(Qt.ItemDataRole.UserRole) + 3
 CAPTION_DATE_ROLE = int(Qt.ItemDataRole.UserRole) + 4
 IN_ALBUM_ROLE = int(Qt.ItemDataRole.UserRole) + 5
 FAVORITE_ROLE = int(Qt.ItemDataRole.UserRole) + 6
+ROTATION_ROLE = int(Qt.ItemDataRole.UserRole) + 7
 
 _MAX_MEMORY_PIXMAPS = 1000
 
@@ -47,6 +49,7 @@ class PictureGalleryModel(QAbstractListModel):
         self._pictures: tuple[PictureItem, ...] = ()
         self._album_member_ids: frozenset[int] = frozenset()
         self._favorite_ids: frozenset[int] = frozenset()
+        self._rotations: dict[int, int] = {}
         self._rows_by_key: dict[str, list[int]] = {}
         self._pixmaps: OrderedDict[str, QPixmap] = OrderedDict()
         self._loader.thumbnail_ready.connect(self._on_thumbnail_ready)
@@ -99,6 +102,33 @@ class PictureGalleryModel(QAbstractListModel):
             bottom = self.index(len(self._pictures) - 1, 0)
             self.dataChanged.emit(top, bottom, [FAVORITE_ROLE])
 
+    def set_rotations(self, rotations: dict[int, int]) -> None:
+        """Replace non-destructive display rotation angles and repaint tiles."""
+        cleaned = {
+            pic_id: normalize_rotation_deg(deg)
+            for pic_id, deg in rotations.items()
+            if normalize_rotation_deg(deg) != 0
+        }
+        if self._rotations == cleaned:
+            return
+        self._rotations = cleaned
+        if self._pictures:
+            top = self.index(0, 0)
+            bottom = self.index(len(self._pictures) - 1, 0)
+            self.dataChanged.emit(top, bottom, [ROTATION_ROLE])
+
+    def set_picture_rotation(self, picture_id: int, rotation_deg: int) -> None:
+        """Update display rotation for a single ``picture_id`` and repaint it."""
+        deg = normalize_rotation_deg(rotation_deg)
+        if deg == 0:
+            self._rotations.pop(picture_id, None)
+        else:
+            self._rotations[picture_id] = deg
+        for row, picture in enumerate(self._pictures):
+            if picture.picture_id == picture_id:
+                idx = self.index(row, 0)
+                self.dataChanged.emit(idx, idx, [ROTATION_ROLE])
+
     def picture_at(self, row: int) -> PictureItem | None:
         """Return the :class:`PictureItem` at ``row``, or ``None`` if invalid."""
         return self._pictures[row] if 0 <= row < len(self._pictures) else None
@@ -140,6 +170,10 @@ class PictureGalleryModel(QAbstractListModel):
                 picture.picture_id is not None
                 and picture.picture_id in self._favorite_ids
             )
+        if role == ROTATION_ROLE:
+            if picture.picture_id is None:
+                return 0
+            return self._rotations.get(picture.picture_id, 0)
         return None
 
     def _get_or_request_pixmap(self, picture: PictureItem) -> QPixmap | None:

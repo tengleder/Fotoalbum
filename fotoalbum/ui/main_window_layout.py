@@ -249,27 +249,3 @@ def connect_main_window_signals(
     c.sync_succeeded.connect(win._on_sync_succeeded)
     c.operation_failed.connect(win._show_error)
     r.changes_detected.connect(win._on_references_changed)
-
-
-def shutdown_main_window(window: object, event: object) -> None:
-    """Cancel running workers and close ``window`` immediately without blocking."""
-    from typing import Any
-
-    w: Any = window
-    ev: Any = event
-    w.hide()
-    if w._controller.is_busy:
-        w._controller.cancel_sync()
-        w._controller.wait_for_idle(2000)
-    if w.album_coordinator is not None:
-        w.album_coordinator.shutdown(2000)
-    w.backup_controller.shutdown(2000)
-    w.people_controller.shutdown(2000)
-    w._ref_checker.cancel_pending()
-    w._ref_checker.wait_for_idle(1000)
-    w.album_tab.shutdown()
-    w.people_tab.shutdown()
-    w.slideshow_tab.shutdown()
-    w.preview_panel.shutdown()
-    w._loader.shutdown(2000)
-    ev.accept()

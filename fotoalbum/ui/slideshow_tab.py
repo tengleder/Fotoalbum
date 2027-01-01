@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QImage, QKeyEvent, QResizeEvent
 from PySide6.QtWidgets import QWidget
 
@@ -21,12 +21,18 @@ from fotoalbum.domain.slideshow_models import (
 from .full_image_loader import AsyncOriginalLoader
 from .gallery_model import format_picture_date
 from .i18n import Translator
+from .slideshow_helpers import (
+    choose_music_files,
+    clean_slideshow_rotations,
+    format_music_status,
+    merge_music_tracks,
+    populate_album_combo,
+    request_slide_and_next,
+)
 from .slideshow_tab_layout import (
     apply_slideshow_retranslate,
     build_slideshow_tab_ui,
-    choose_music_files,
-    format_music_status,
-    merge_music_tracks,
+    connect_slideshow_signals,
     sync_slideshow_controls,
 )
 from .styles import DEFAULT_FONT_POINT_SIZE, SLIDESHOW_TAB_STYLE, clamp_font_size
@@ -66,6 +72,7 @@ class SlideshowTab(QWidget):
         self._active_request_id = 0
         self._speed_key = DEFAULT_SLIDESHOW_SPEED
         self._tracks: list[MusicTrack] = []
+        self._rotations: dict[int, int] = {}
         self._loader = AsyncOriginalLoader(self)
         self._loader.image_ready.connect(self._on_image_ready)
         self._timer = QTimer(self)
@@ -78,20 +85,11 @@ class SlideshowTab(QWidget):
         self.play_pause_button, self.next_button = w.play_pause_button, w.next_button
         self.speed_label, self.speed_combo = w.speed_label, w.speed_combo
         self.position_label = w.position_label
-        self.add_music_button, self.clear_music_button = (
-            w.add_music_button,
-            w.clear_music_button,
-        )
+        self.add_music_button = w.add_music_button
+        self.clear_music_button = w.clear_music_button
         self.music_status_label, self.canvas = w.music_status_label, w.canvas
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-
-        self.album_combo.currentIndexChanged.connect(self._on_album_combo_changed)
-        self.prev_button.clicked.connect(lambda: self.step(-1))
-        self.play_pause_button.clicked.connect(self.toggle_play_pause)
-        self.next_button.clicked.connect(lambda: self.step(1))
-        self.speed_combo.currentIndexChanged.connect(self._on_speed_combo_changed)
-        self.add_music_button.clicked.connect(self._choose_music_files)
-        self.clear_music_button.clicked.connect(self.clear_music_files)
+        connect_slideshow_signals(self)
         self.retranslate_ui(translator)
 
     @property
@@ -116,18 +114,10 @@ class SlideshowTab(QWidget):
 
     def set_albums(self, albums: tuple[Album, ...]) -> None:
         """Populate the album selector while preserving the current choice."""
-        self._albums, target = albums, self._selected_album_id
+        self._albums = albums
         self._updating_albums = True
         try:
-            self.album_combo.clear()
-            selected_idx = 0
-            for idx, album in enumerate(albums):
-                label = f"{album.name} ({album.picture_count})"
-                self.album_combo.addItem(label, album.album_id)
-                if target is not None and album.album_id == target:
-                    selected_idx = idx
-            if albums:
-                self.album_combo.setCurrentIndex(selected_idx)
+            populate_album_combo(self.album_combo, albums, self._selected_album_id)
         finally:
             self._updating_albums = False
         self._selected_album_id = self.selected_album_id()
@@ -213,6 +203,23 @@ class SlideshowTab(QWidget):
         """Store accessible font point size for future layout updates."""
         self._font_point_size = clamp_font_size(point_size)
 
+    def set_rotations(self, rotations: dict[int, int]) -> None:
+        """Apply non-destructive display rotation angles to slideshow frames."""
+        cleaned = clean_slideshow_rotations(rotations)
+        if self._rotations == cleaned:
+            return
+        self._rotations = cleaned
+        if self.isVisible() and 0 <= self._index < len(self._pictures):
+            self._animate_next = False
+            self._request_current_and_prefetch()
+
+    def _rotation_for(self, picture: PictureItem) -> int:
+        return (
+            0
+            if picture.picture_id is None
+            else self._rotations.get(picture.picture_id, 0)
+        )
+
     def retranslate_ui(self, translator: Translator) -> None:
         """Refresh all buttons, presets, music status, and slide position."""
         self._translator = translator
@@ -222,20 +229,7 @@ class SlideshowTab(QWidget):
         self._sync_controls()
 
     def _request_current_and_prefetch(self) -> None:
-        if not (0 <= self._index < len(self._pictures)):
-            return
-        dpr = max(1.0, self.devicePixelRatioF())
-        sz = self.canvas.size()
-        target = QSize(
-            round(max(400, sz.width() - 20) * dpr),
-            round(max(300, sz.height() - 20) * dpr),
-        )
-        self._active_request_id = self._loader.request(
-            self._pictures[self._index].path, target
-        )
-        if len(self._pictures) > 1:
-            nxt = self._pictures[(self._index + 1) % len(self._pictures)]
-            self._loader.request(nxt.path, target)
+        self._active_request_id = request_slide_and_next(self)
 
     def _on_image_ready(self, req_id: int, _path: str, image: object) -> None:
         if req_id == self._active_request_id and isinstance(image, QImage):
@@ -246,10 +240,10 @@ class SlideshowTab(QWidget):
         has_pics, pos = bool(self._pictures), ""
         if has_pics and 0 <= self._index < len(self._pictures):
             pic = self._pictures[self._index]
-            date_str = format_picture_date(pic, self._translator.language)
+            dt = format_picture_date(pic, self._translator.language)
             pos = self._translator.t(
                 "slideshow.position", current=self._index + 1,
-                total=len(self._pictures), name=pic.file_name, date=date_str,
+                total=len(self._pictures), name=pic.file_name, date=dt,
             )  # fmt: skip
         sync_slideshow_controls(
             self, self._translator, has_pics=has_pics,

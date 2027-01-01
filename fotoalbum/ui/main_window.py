@@ -11,23 +11,21 @@ from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, build_config
 from fotoalbum.application.face_service import FaceLibraryService
+from fotoalbum.application.metadata_service import PictureMetadataService
 from fotoalbum.domain import protocols as proto
 from fotoalbum.domain.models import DateRange, OrganizationSummary
 
 from . import styles, viewer_deletion
 from .album_coordinator import AlbumCoordinator
-from .backup_controller import create_backup_controller
 from .controller import LibraryController
-from .favorites_controller import create_favorites_controller
 from .help_dialog import show_about_dialog, show_help_dialog
 from .i18n import Translator
 from .main_window_layout import build_main_window_ui, connect_main_window_signals
-from .people_controller import create_people_controller
 from .reference_checker import ReferenceCheckCoordinator, folders_differ_from_saved
-from .slideshow_controller import create_slideshow_controller
 from .storage_switch import reset_window_databases, switch_window_storage
 from .thumbnail_loader import AsyncThumbnailLoader
 from .view_state import MainWindowState
+from .window_lifecycle import attach_feature_controllers, shutdown_main_window
 
 
 class MainWindow(QMainWindow):
@@ -50,6 +48,7 @@ class MainWindow(QMainWindow):
         catalog_installer: proto.CatalogInstaller | None = None,
         album_service: AlbumService | None = None,
         face_service: FaceLibraryService | None = None,
+        metadata_service: PictureMetadataService | None = None,
     ) -> None:
         """Initialize widgets, persisted preferences, and signal bindings."""
         super().__init__()
@@ -103,12 +102,15 @@ class MainWindow(QMainWindow):
                 on_viewer_source_changed=self._reload_viewer,
                 progress_bar=self.progress_bar, cancel_button=self.cancel_sync_button,
             )  # fmt: skip
-        self.backup_controller = create_backup_controller(
-            self, backup_service, catalog_installer
-        )
-        self.people_controller = create_people_controller(self, face_service)
-        self.slideshow_controller = create_slideshow_controller(self, album_service)
-        self.favorites_controller = create_favorites_controller(self, album_service)
+        (
+            self.backup_controller, self.people_controller,
+            self.slideshow_controller, self.favorites_controller,
+            self.metadata_controller,
+        ) = attach_feature_controllers(
+            self, backup_service=backup_service, catalog_installer=catalog_installer,
+            album_service=album_service, face_service=face_service,
+            metadata_service=metadata_service,
+        )  # fmt: skip
         connect_main_window_signals(
             self, w, self._deletion, controller, self._ref_checker
         )
@@ -293,6 +295,4 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         """Cancel running workers and close immediately without blocking."""
-        from .main_window_layout import shutdown_main_window
-
         shutdown_main_window(self, event)

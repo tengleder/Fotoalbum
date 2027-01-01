@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import dataclass
-from pathlib import Path
 
 from PySide6.QtWidgets import (
     QComboBox,
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -16,9 +13,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
-from fotoalbum.domain.cloud_files import is_cloud_only_file
-from fotoalbum.domain.slideshow_models import SUPPORTED_AUDIO_EXTENSIONS, MusicTrack
 
 from .i18n import Translator
 from .slideshow_canvas import CrossfadeCanvas
@@ -147,53 +141,6 @@ def build_slideshow_tab_ui(parent: QWidget) -> SlideshowTabWidgets:
     )
 
 
-def merge_music_tracks(
-    existing_tracks: list[MusicTrack],
-    paths: Sequence[Path],
-) -> int:
-    """Append supported local, non-cloud, unique audio files to ``existing_tracks``."""
-    seen = {str(track.path).casefold() for track in existing_tracks}
-    added = 0
-    for path in paths:
-        if path.suffix.lower() not in SUPPORTED_AUDIO_EXTENSIONS:
-            continue
-        if is_cloud_only_file(path):
-            continue
-        key = str(path).casefold()
-        if key in seen:
-            continue
-        seen.add(key)
-        existing_tracks.append(MusicTrack(path=path, title=path.stem or path.name))
-        added += 1
-    return added
-
-
-def format_music_status(
-    tracks: Sequence[MusicTrack],
-    translator: Translator,
-) -> str:
-    """Format a concise localized summary of queued slideshow music tracks."""
-    t = translator.t
-    if not tracks:
-        return t("slideshow.music_none")
-    names = ", ".join(track.title for track in tracks[:2])
-    if len(tracks) > 2:
-        names += f" (+{len(tracks) - 2})"
-    return t("slideshow.music_selected", count=len(tracks), names=names)
-
-
-def choose_music_files(parent: QWidget, translator: Translator) -> list[Path]:
-    """Open an OS file dialog filtered to supported slideshow audio formats."""
-    patterns = " ".join(f"*{ext}" for ext in sorted(SUPPORTED_AUDIO_EXTENSIONS))
-    selected, _ = QFileDialog.getOpenFileNames(
-        parent,
-        translator.t("dialog.slideshow_choose_music_title"),
-        "",
-        f"Audio ({patterns})",
-    )
-    return [Path(p) for p in selected]
-
-
 def apply_slideshow_retranslate(
     tab: object,
     translator: Translator,
@@ -241,3 +188,17 @@ def sync_slideshow_controls(
     key = "button.slideshow_pause" if playing else "button.slideshow_play"
     w.play_pause_button.setText(translator.t(key))
     w.position_label.setText(position_text)
+
+
+def connect_slideshow_signals(tab: object) -> None:
+    """Wire Slideshow combo boxes and playback/music buttons."""
+    from typing import Any
+
+    w: Any = tab
+    w.album_combo.currentIndexChanged.connect(w._on_album_combo_changed)
+    w.prev_button.clicked.connect(lambda: w.step(-1))
+    w.play_pause_button.clicked.connect(w.toggle_play_pause)
+    w.next_button.clicked.connect(lambda: w.step(1))
+    w.speed_combo.currentIndexChanged.connect(w._on_speed_combo_changed)
+    w.add_music_button.clicked.connect(w._choose_music_files)
+    w.clear_music_button.clicked.connect(w.clear_music_files)

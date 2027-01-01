@@ -64,6 +64,11 @@ Die **neuesten Fotos stehen immer ganz oben**.
   Knopf **Vollbild**). Das Foto öffnet sich sofort groß und scharf.
 - Mit **← Vorheriges** und **Nächstes →** (oder den Pfeiltasten rechts/links
   auf Ihrer Tastatur) blättern Sie bequem weiter.
+- **Verdrehtes Foto aufrichten (90° drehen):** Liegt ein Bild quer oder steht
+  es auf dem Kopf? Klicken Sie oben auf **90° drehen** (oder drücken Sie die
+  Taste **R**; mit **Umschalt + R** drehen Sie nach links). Die neue Ausrichtung
+  wird sofort in allen Ansichten und in der Diashow gespeichert – **Ihre
+  Originaldatei auf der Festplatte bleibt dabei völlig unverändert**.
 - **Lieblingsbilder (♥ Favoriten):** Klicken Sie in der Großansicht oben auf
   **♡ Favorit** (oder drücken Sie die Taste **F**), um ein Foto mit einem
   kleinen roten **♥-Symbol** zu markieren. Fotoalbum legt automatisch das Album

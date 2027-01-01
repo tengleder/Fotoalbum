@@ -126,7 +126,7 @@ class SlideshowWidgetAndWindowTests(unittest.TestCase):
                 song2.write_bytes(b"wav")
                 bad.write_bytes(b"txt")
                 with patch(
-                    "fotoalbum.ui.slideshow_tab_layout.is_cloud_only_file",
+                    "fotoalbum.ui.slideshow_helpers.is_cloud_only_file",
                     side_effect=lambda p: p.name == "b.wav",
                 ):
                     added = tab.add_music_files([song1, song1, song2, bad])

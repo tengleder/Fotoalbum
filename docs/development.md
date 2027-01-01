@@ -23,10 +23,10 @@ for **Fotoalbum**.
 | --- | --- |
 | `main.py` | Composition root and CLI entry point (`--version`, `--lang`) |
 | `fotoalbum/__init__.py` | Package metadata and canonical `__version__` string |
-| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`, `face_models.py`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `slideshow_models.py`, `cloud_files.py`, `reference_check.py`, `timeline.py` |
-| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`, `face_service.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
-| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_faces.py`, `sqlite_settings.py`, `thumbnail_cache.py`), local OpenCV YuNet detector (`face_detector.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
-| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), `favorites_controller.py`, Slideshow (`slideshow_canvas.py`, `slideshow_tab_layout.py`, `slideshow_tab.py`, `slideshow_controller.py`), People face detection (`people_tab_layout.py`, `people_tab.py`, `people_album_save.py`, `people_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
+| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`, `face_models.py`, `metadata_models.py`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `slideshow_models.py`, `cloud_files.py`, `reference_check.py`, `timeline.py` |
+| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`, `face_service.py`, `metadata_service.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
+| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_faces.py`, `sqlite_metadata.py`, `sqlite_settings.py`, `thumbnail_cache.py`), `error_logging.py`, local OpenCV YuNet detector (`face_detector.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
+| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), `favorites_controller.py`, `metadata_controller.py`, `window_lifecycle.py`, Slideshow (`slideshow_canvas.py`, `slideshow_tab_layout.py`, `slideshow_tab.py`, `slideshow_controller.py`), People face detection (`people_tab_layout.py`, `people_tab.py`, `people_album_save.py`, `people_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
 | `scripts/build_standalone_help.py` | Builds the single-file offline guides `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) with Base64-embedded screenshots |
 | `scripts/generate_app_icon.py` | Generates `assets/fotoalbum.png` and multi-size `assets/fotoalbum.ico` via Pillow |
 | `scripts/build_exe.py` | Validates inputs, generates Windows `VSVersionInfo`, and runs PyInstaller (`--onedir` / `--onefile`) |
@@ -75,8 +75,9 @@ pointer:
 
 - `data/database_location.json` — active database folder pointer.
 - `<data_dir>/catalog.sqlite3` — `source_folders`, `pictures`, `albums`,
-  `album_pictures`, `app_settings`, `picture_face_scans`, and `picture_faces`
-  (box sizes & confidence only — never identity embeddings).
+  `album_pictures`, `app_settings`, `picture_face_scans`, `picture_faces`
+  (box sizes & confidence only — never identity embeddings), and
+  `picture_metadata` (non-destructive display rotations & notes).
 - `<data_dir>/thumbnails.sqlite3` — packed `480×360` JPEG preview BLOB cache.
 
 See the dedicated [Database reference](database.md) for the ER diagram, exact

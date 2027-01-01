@@ -289,6 +289,7 @@ def apply_storage_switch_to_window(
     win.people_controller.replace_backend(b.faces, b.thumbnails)
     win.slideshow_controller.refresh()
     win.favorites_controller.sync_favorites()
+    win.metadata_controller.replace_backend(b.metadata)
     if outcome.status_key is not None:
         win._set_status(outcome.status_key, outcome.status_params)
     if outcome.summary is not None and outcome.summary.picture_count > 0:

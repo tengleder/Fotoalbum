@@ -57,6 +57,11 @@ The **newest photos always appear at the top**.
   it large and sharp.
 - Step through photos using **← Previous** and **Next →** (or the left/right
   arrow keys on your keyboard).
+- **Straighten sideways photos (Rotate 90°):** Is a picture sideways or upside
+  down? Click **Rotate 90°** in the top bar (or press **R**; **Shift + R**
+  rotates left). Your chosen orientation is saved immediately across every grid,
+  full-size view, and Slideshow — **your original file on disk is never
+  modified**.
 - **Favorites (♥):** Click **♡ Favorite** in the top bar (or press **F**) to
   mark a picture with a crisp red **♥** badge. Fotoalbum automatically creates
   the **Meine Favoriten** album, ready to open from the Viewer, **Albums**

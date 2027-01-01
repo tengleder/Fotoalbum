@@ -52,6 +52,7 @@ class SlideshowController(QObject):
         w.people_controller.refresh()
         self.refresh()
         w.favorites_controller.sync_favorites()
+        w.metadata_controller.sync_rotations()
 
     def _on_album_selected(self, album_id: object) -> None:
         target = album_id if isinstance(album_id, int) else None

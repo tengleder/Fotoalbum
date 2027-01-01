@@ -21,6 +21,8 @@ docstrings.
 
 ::: fotoalbum.domain.face_models
 
+::: fotoalbum.domain.metadata_models
+
 ::: fotoalbum.domain.slideshow_models
 
 ::: fotoalbum.domain.cloud_files
@@ -40,6 +42,8 @@ docstrings.
 ::: fotoalbum.application.album_export
 
 ::: fotoalbum.application.face_service
+
+::: fotoalbum.application.metadata_service
 
 ## Infrastructure layer
 
@@ -70,6 +74,10 @@ docstrings.
 ::: fotoalbum.infrastructure.thumbnail_cache
 
 ::: fotoalbum.infrastructure.sqlite_faces
+
+::: fotoalbum.infrastructure.sqlite_metadata
+
+::: fotoalbum.infrastructure.error_logging
 
 ::: fotoalbum.infrastructure.face_detector
 
@@ -107,6 +115,8 @@ docstrings.
 
 ::: fotoalbum.ui.slideshow_canvas
 
+::: fotoalbum.ui.slideshow_helpers
+
 ::: fotoalbum.ui.slideshow_tab_layout
 
 ::: fotoalbum.ui.slideshow_tab
@@ -114,6 +124,10 @@ docstrings.
 ::: fotoalbum.ui.slideshow_controller
 
 ::: fotoalbum.ui.favorites_controller
+
+::: fotoalbum.ui.metadata_controller
+
+::: fotoalbum.ui.window_lifecycle
 
 ::: fotoalbum.ui.viewer_bar
 

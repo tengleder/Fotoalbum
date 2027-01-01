@@ -395,6 +395,12 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li>Mit <span class="ui">← Vorheriges</span> und
           <span class="ui">Nächstes →</span> (oder den Pfeiltasten rechts/links
           auf der Tastatur) blättern Sie bequem weiter.</li>
+      <li><strong>Bild drehen (90°):</strong> Liegt ein Foto quer oder steht es
+          auf dem Kopf? Klicken Sie auf <span class="ui">90° drehen</span> (oder
+          drücken Sie <span class="ui">R</span>; <span class="ui">Umschalt + R</span>
+          dreht nach links). Die Drehung gilt sofort in allen Ansichten und in
+          der Diashow – <strong>Ihre Originaldatei bleibt völlig
+          unverändert</strong>.</li>
       <li><strong>Favoriten (♥):</strong> Mit
           <span class="ui">♡ Favorit</span> / <span class="ui">♥ Favorit</span>
           (oder der Taste <span class="ui">F</span>) markieren Sie
@@ -890,6 +896,11 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           to view the sharp original image.</li>
       <li>Step through with <span class="ui">← Previous</span> and
           <span class="ui">Next →</span> (or the left/right arrow keys).</li>
+      <li><strong>Rotate sideways photos:</strong> Click
+          <span class="ui">Rotate 90°</span> (or press <span class="ui">R</span>;
+          <span class="ui">Shift + R</span> rotates left) to straighten a photo
+          across all grids, full-size views, and Slideshow — <strong>your
+          original file is never modified</strong>.</li>
       <li><strong>Favorites (♥):</strong> Click
           <span class="ui">♡ Favorite</span> / <span class="ui">♥ Favorite</span>
           (or press <span class="ui">F</span>) to mark favorites with a red

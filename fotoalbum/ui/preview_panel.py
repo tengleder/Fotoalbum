@@ -33,6 +33,7 @@ class PicturePreviewPanel(QWidget):
     picture_clicked = Signal(object)
     delete_pictures_requested = Signal(object)
     favorite_toggle_requested = Signal(object)
+    rotate_requested = Signal(object, int)
 
     def __init__(
         self,
@@ -85,6 +86,7 @@ class PicturePreviewPanel(QWidget):
         self.single_view.back_requested.connect(self.show_overview)
         self.single_view.delete_requested.connect(self._on_single_delete_requested)
         self.single_view.favorite_toggled.connect(self.favorite_toggle_requested.emit)
+        self.single_view.rotate_requested.connect(self.rotate_requested.emit)
         self._delete_shortcut.activated.connect(self._on_delete_shortcut)
         self._prefetch_timer.timeout.connect(self._prefetch_around_viewport)
 
@@ -177,6 +179,16 @@ class PicturePreviewPanel(QWidget):
         """Synchronize favorite heart badges in the grid and single view."""
         self._model.set_favorite_ids(favorite_ids)
         self.single_view.set_favorite_ids(favorite_ids)
+
+    def set_rotations(self, rotations: dict[int, int]) -> None:
+        """Synchronize non-destructive display rotations in grid and viewer."""
+        self._model.set_rotations(rotations)
+        self.single_view.set_rotations(rotations)
+
+    def set_picture_rotation(self, picture_id: int, rotation_deg: int) -> None:
+        """Update display rotation for one picture in both grid and viewer."""
+        self._model.set_picture_rotation(picture_id, rotation_deg)
+        self.single_view.set_picture_rotation(picture_id, rotation_deg)
 
     def set_tile_width(self, width: int) -> None:
         """Set 4:3 thumbnail card width."""

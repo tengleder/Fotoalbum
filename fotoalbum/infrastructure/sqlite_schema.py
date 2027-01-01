@@ -47,5 +47,10 @@ CREATE TABLE IF NOT EXISTS picture_faces (
 );
 CREATE INDEX IF NOT EXISTS idx_picture_faces_picture
     ON picture_faces (picture_id);
+CREATE TABLE IF NOT EXISTS picture_metadata (
+    picture_id INTEGER PRIMARY KEY REFERENCES pictures(id) ON DELETE CASCADE,
+    rotation_deg INTEGER NOT NULL DEFAULT 0,
+    note TEXT NOT NULL DEFAULT ''
+);
 """
-"""Idempotent DDL initializing catalog, album, settings, and face tables."""
+"""Idempotent DDL initializing catalog, album, settings, face, and metadata tables."""

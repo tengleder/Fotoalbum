@@ -8,24 +8,22 @@ import faulthandler
 import multiprocessing
 import sqlite3
 import sys
-import threading
-import traceback
-from datetime import datetime
 from pathlib import Path
-from types import TracebackType
-from typing import IO, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, DEFAULT_STORAGE_CONFIG_PATH
 from fotoalbum.application.face_service import FaceLibraryService
 from fotoalbum.application.library_service import PictureLibraryService
+from fotoalbum.application.metadata_service import PictureMetadataService
 from fotoalbum.application.runtime_paths import (
     default_app_icon_path,
     default_face_model_path,
     set_windows_app_id,
 )
 from fotoalbum.domain.protocols import StorageBackend
+from fotoalbum.infrastructure.error_logging import install_error_logging
 from fotoalbum.infrastructure.face_detector import YuNetFaceDetector
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.full_backup import TarBackupService
@@ -33,6 +31,7 @@ from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_backup import backup_catalog_database
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_faces import SqliteFaceRepository
+from fotoalbum.infrastructure.sqlite_metadata import SqlitePictureMetadataRepository
 from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
 from fotoalbum.infrastructure.storage_location import JsonStorageLocationStore
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
@@ -54,12 +53,14 @@ def _open_storage_backend(
     catalog = SqlitePictureCatalog(db_path)
     albums = SqliteAlbumRepository(db_path)
     faces = SqliteFaceRepository(db_path)
+    metadata = SqlitePictureMetadataRepository(db_path)
     thumbnails = SqliteThumbnailCache(target_dir / "thumbnails.sqlite3")
     if location_store is not None:
         location_store.save_data_dir(target_dir)
     return StorageBackend(
         data_dir=target_dir, catalog=catalog, albums=albums,
-        thumbnails=thumbnails, settings_store=settings_store, faces=faces,
+        thumbnails=thumbnails, settings_store=settings_store,
+        faces=faces, metadata=metadata,
     )  # fmt: skip
 
 
@@ -149,6 +150,7 @@ def create_main_window(
     if should_seed:
         service.ensure_default_pictures_folder(backend.settings_store)
     album_service = AlbumService(repository=backend.albums)
+    metadata_service = PictureMetadataService(backend.metadata)
     face_service = (
         FaceLibraryService(
             backend.faces,
@@ -180,6 +182,7 @@ def create_main_window(
         catalog_installer=_install_restored_catalog,
         album_service=album_service,
         face_service=face_service,
+        metadata_service=metadata_service,
     )
     if load_cached:
         summary = controller.load_cached_library()
@@ -206,63 +209,6 @@ def build_argument_parser() -> argparse.ArgumentParser:
         help="override saved GUI language (de or en)",
     )
     return parser
-
-
-def install_error_logging(log_dir: Path) -> IO[str] | None:
-    """Install lazy exception hooks and ``faulthandler`` for ``pythonw.exe``."""
-    error_log = log_dir / "fotoalbum-error.log"
-
-    def _write_exception(
-        prefix: str,
-        exc_type: type[BaseException],
-        exc_value: BaseException,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        if issubclass(exc_type, KeyboardInterrupt):
-            return
-        with contextlib.suppress(OSError):
-            log_dir.mkdir(parents=True, exist_ok=True)
-            timestamp = datetime.now().isoformat(timespec="seconds")
-            with error_log.open("a", encoding="utf-8") as handle:
-                handle.write(f"\n[{timestamp}] {prefix}\n")
-                traceback.print_exception(exc_type, exc_value, exc_tb, file=handle)
-
-    prev_excepthook = sys.excepthook
-
-    def _handle_excepthook(
-        exc_type: type[BaseException],
-        exc_value: BaseException,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        _write_exception("Unhandled exception", exc_type, exc_value, exc_tb)
-        if sys.stderr is not None:
-            prev_excepthook(exc_type, exc_value, exc_tb)
-
-    sys.excepthook = _handle_excepthook
-    prev_thread_hook = threading.excepthook
-
-    def _handle_thread_hook(args: threading.ExceptHookArgs) -> None:
-        if args.exc_value is not None:
-            name = args.thread.name if args.thread is not None else "unknown"
-            _write_exception(
-                f"Unhandled thread exception ({name})",
-                args.exc_type,
-                args.exc_value,
-                args.exc_traceback,
-            )
-        if sys.stderr is not None:
-            prev_thread_hook(args)
-
-    threading.excepthook = _handle_thread_hook
-    if sys.stderr is not None:
-        return None
-    try:
-        log_dir.mkdir(parents=True, exist_ok=True)
-        crash_handle = (log_dir / "fotoalbum-crash.log").open("a", encoding="utf-8")
-        faulthandler.enable(file=crash_handle)
-        return crash_handle
-    except OSError:
-        return None
 
 
 def main(argv: list[str] | None = None) -> int:
