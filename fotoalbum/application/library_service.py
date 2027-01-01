@@ -58,6 +58,10 @@ class PictureLibraryService:
         """Return persisted source folders directly without fallback defaults."""
         return self._catalog.load_folders()
 
+    def load_recursive(self) -> bool:
+        """Return the persisted "also search subfolders" setting."""
+        return self._catalog.load_recursive()
+
     def load_initial_folders(self) -> tuple[Path, ...]:
         """Return persisted folders, falling back to the OS Pictures folder."""
         saved = self._catalog.load_folders()
@@ -80,7 +84,9 @@ class PictureLibraryService:
         existing_keys = {normalize_path_key(path) for path in saved}
         if normalize_path_key(pictures_dir) in existing_keys:
             return False
-        self._catalog.save_folders((*saved, pictures_dir), recursive=True)
+        self._catalog.save_folders(
+            (*saved, pictures_dir), recursive=self._catalog.load_recursive()
+        )
         return True
 
     def has_catalog_data(self) -> bool:

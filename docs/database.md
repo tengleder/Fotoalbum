@@ -216,7 +216,7 @@ Stores the root directories configured on the **Settings** tab.
 | Column | Type & constraints | Description |
 | --- | --- | --- |
 | `path` | `TEXT PRIMARY KEY` | Absolute path to a configured root photo folder |
-| `recursive` | `INTEGER NOT NULL DEFAULT 1` | `1` to scan subdirectories, `0` for top-level files only |
+| `recursive` | `INTEGER NOT NULL DEFAULT 1` | `1` to scan subdirectories, `0` for top-level files only. The UI applies one setting to all folders: subfolders are scanned if any row is `1` |
 
 - Loaded via `ORDER BY rowid ASC` to preserve user insertion order.
 - `save_folders()` replaces all rows inside a single transaction (`DELETE` +
@@ -369,7 +369,7 @@ zero re-scanning.
 
 ### Table: `picture_metadata`
 
-Stores non-destructive display rotation angles and reserved per-picture notes
+Stores non-destructive display rotation angles and personal per-picture notes
 (`fotoalbum/infrastructure/sqlite_metadata.py`) without ever modifying original
 photo files on disk.
 
@@ -377,7 +377,7 @@ photo files on disk.
 | --- | --- | --- |
 | `picture_id` | `INTEGER PRIMARY KEY` | FK → `pictures(id) ON DELETE CASCADE` |
 | `rotation_deg` | `INTEGER NOT NULL DEFAULT 0` | Normalized clockwise display rotation (`0`, `90`, `180`, or `270`) |
-| `note` | `TEXT NOT NULL DEFAULT ''` | Reserved per-picture free-text note (edited via full-size Info & Note panel in an upcoming release) |
+| `note` | `TEXT NOT NULL DEFAULT ''` | Personal free-text note, edited in the full-size **Info & Note** panel. May contain personal data and is included in `.tar` backups |
 
 - Rows where `rotation_deg = 0` and `note = ''` are deleted automatically to
   keep the database compact.
@@ -547,6 +547,10 @@ Run read-only queries with the project virtual environment:
     `mtime_ns` while **preserving `pictures.id`** and all `album_pictures` links,
     removes stale `thumbnails.sqlite3`, and installs the restored catalog
     atomically.
+  - `source_folders.recursive` is taken from the archived catalog, but stays `1`
+    for folders whose restored pictures are located in subfolders.
+  - A cancelled or failed restore deletes only the subfolder it created and the
+    staged catalog; the live database is not replaced.
 
 ### Schema evolution guidelines
 

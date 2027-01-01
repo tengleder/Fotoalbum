@@ -87,6 +87,10 @@ class AlbumService:
         """Return IDs of indexed pictures belonging to ``album_id``."""
         return self._repository.list_album_picture_ids(album_id)
 
+    def list_picture_album_names(self, picture_id: int) -> tuple[str, ...]:
+        """Return alphabetically sorted names of albums containing a picture."""
+        return self._repository.list_picture_album_names(picture_id)
+
     def add_picture(self, album_id: int, picture: PictureItem) -> bool:
         """Add a reference to ``picture`` in ``album_id``."""
         if picture.picture_id is None:

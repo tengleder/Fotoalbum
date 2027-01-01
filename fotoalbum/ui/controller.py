@@ -89,6 +89,10 @@ class LibraryController(QObject):
         """Return persisted source folders directly from the catalog."""
         return self._service.load_saved_folders()
 
+    def load_recursive(self) -> bool:
+        """Return the persisted "also search subfolders" setting."""
+        return self._service.load_recursive()
+
     def load_initial_folders(self) -> tuple[Path, ...]:
         """Return saved folders or the read-only test dataset path if available."""
         return self._service.load_initial_folders()

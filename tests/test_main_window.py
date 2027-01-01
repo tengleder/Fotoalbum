@@ -54,6 +54,9 @@ class _BlockingScanner:
 
 
 class _StubCatalog:
+    def load_recursive(self) -> bool:
+        return True
+
     def load_folders(self) -> tuple[Path, ...]:
         return (Path("C:/Pictures"),)
 

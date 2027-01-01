@@ -67,6 +67,9 @@ with no IT background.
   **`Shift+R`**, persisted in SQLite across all grids, viewers, and Slideshow
   without modifying original files), plus a clear notice with the expected file
   path if a photo has been moved, deleted, or cannot be opened.
+- **`Info & Note`** panel (key **`I`**) in the full-size view with picture
+  details, album membership, and an automatically saved personal note per
+  picture (stored in SQLite, never in the photo file).
 - Interactive vertical **Year & Month timeline** along the right edge with a
   **thick red horizontal line and date label** showing exactly where you are.
 - Inclusive **start/end date filter** displaying the matching count

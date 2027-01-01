@@ -52,6 +52,9 @@ class _FakeCatalog:
         self.folders: tuple[Path, ...] = ()
         self.items: tuple[PictureItem, ...] = ()
 
+    def load_recursive(self) -> bool:
+        return True
+
     def load_folders(self) -> tuple[Path, ...]:
         return self.folders
 

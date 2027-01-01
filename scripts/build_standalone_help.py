@@ -401,6 +401,12 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           dreht nach links). Die Drehung gilt sofort in allen Ansichten und in
           der Diashow – <strong>Ihre Originaldatei bleibt völlig
           unverändert</strong>.</li>
+      <li><strong>Info &amp; Notiz:</strong> Mit
+          <span class="ui">Info &amp; Notiz</span> (Taste
+          <span class="ui">I</span>) sehen Sie Ordner, Datum, Größe und Alben
+          eines Bildes und können eine eigene Notiz dazu schreiben. Sie wird beim
+          Weiterblättern automatisch gespeichert und ist auch in einer
+          Datensicherung enthalten.</li>
       <li><strong>Favoriten (♥):</strong> Mit
           <span class="ui">♡ Favorit</span> / <span class="ui">♥ Favorit</span>
           (oder der Taste <span class="ui">F</span>) markieren Sie
@@ -901,6 +907,11 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           <span class="ui">Shift + R</span> rotates left) to straighten a photo
           across all grids, full-size views, and Slideshow — <strong>your
           original file is never modified</strong>.</li>
+      <li><strong>Info &amp; Note:</strong> Click
+          <span class="ui">Info &amp; Note</span> (or press
+          <span class="ui">I</span>) to see the folder, date, size, and albums of
+          a picture and write your own note. It is saved automatically when you
+          move on and is also included in backups.</li>
       <li><strong>Favorites (♥):</strong> Click
           <span class="ui">♡ Favorite</span> / <span class="ui">♥ Favorite</span>
           (or press <span class="ui">F</span>) to mark favorites with a red

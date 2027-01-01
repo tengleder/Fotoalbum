@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import OrderedDict
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QImage, QKeyEvent, QPixmap, QResizeEvent
+from PySide6.QtGui import QImage, QKeyEvent, QPixmap
 from PySide6.QtWidgets import QWidget
 
 from fotoalbum.domain.metadata_models import normalize_rotation_deg
@@ -13,6 +13,7 @@ from fotoalbum.domain.models import PictureItem
 
 from .full_image_loader import AsyncOriginalLoader
 from .i18n import Translator
+from .picture_info_panel import bind_info_panel
 from .single_picture_layout import (
     CANVAS_STYLE,
     MISSING_NOTICE_STYLE,
@@ -37,6 +38,8 @@ class SinglePictureView(QWidget):
     delete_requested = Signal(object)
     favorite_toggled = Signal(object)
     rotate_requested = Signal(object, int)
+    info_requested = Signal(object)
+    note_save_requested = Signal(object, str)
 
     def __init__(
         self,
@@ -57,11 +60,12 @@ class SinglePictureView(QWidget):
         self._loader.image_failed.connect(self._on_original_failed)
         self._cache: OrderedDict[str, QImage] = OrderedDict()
 
-        w = build_single_viewer_ui(self)
+        w = build_single_viewer_ui(self, translator)
         self.back_button, self.rotate_button = w.back_button, w.rotate_button
         self.favorite_button, self.delete_button = w.favorite_button, w.delete_button
         self.prev_button, self.next_button = w.prev_button, w.next_button
         self.info_label, self.image_label = w.info_label, w.image_label
+        self.info_button, self.info_panel = w.info_button, w.info_panel
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         self.back_button.clicked.connect(self.back_requested.emit)
@@ -70,6 +74,7 @@ class SinglePictureView(QWidget):
         self.delete_button.clicked.connect(self._on_delete_clicked)
         self.prev_button.clicked.connect(lambda: self.step(-1))
         self.next_button.clicked.connect(lambda: self.step(1))
+        bind_info_panel(self)
         self.retranslate_ui(translator)
 
     def set_delete_enabled(self, enabled: bool) -> None:
@@ -249,6 +254,9 @@ class SinglePictureView(QWidget):
         """Refresh buttons and caption metadata in the active language."""
         self._translator = translator
         self.back_button.setText(translator.t("button.back_to_overview"))
+        self.info_button.setText(translator.t("button.picture_info"))
+        self.info_button.setToolTip(translator.t("tooltip.picture_info"))
+        self.info_panel.retranslate_ui(translator)
         self.rotate_button.setText(translator.t("button.rotate_right"))
         self.rotate_button.setToolTip(translator.t("tooltip.rotate_right"))
         self.delete_button.setText(translator.t("button.delete_picture"))
@@ -258,14 +266,13 @@ class SinglePictureView(QWidget):
         if self._missing_error_key is not None and self.current_picture is not None:
             self._show_missing_notice(self._missing_error_key, self.current_picture)
 
-    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
-        """Reload the original photo sized to the new viewport."""
-        super().resizeEvent(event)
+    def reload_for_canvas_resize(self) -> None:
+        """Reload the original photo sized to the new canvas."""
         if self.isVisible() and self.current_picture and not self._missing_error_key:
             self._load_current_and_prefetch()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
-        """Support Left/Right, Esc, F (favorite), R/Shift+R (rotate), Delete."""
+        """Support Left/Right, Esc, F (favorite), R/Shift+R, I (info), Delete."""
         key, cur = event.key(), self.current_picture
         if key == Qt.Key.Key_Escape:
             self.back_requested.emit()
@@ -274,6 +281,8 @@ class SinglePictureView(QWidget):
         elif key == Qt.Key.Key_R:
             shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
             self._emit_rotate(-90 if shift else 90)
+        elif key == Qt.Key.Key_I:
+            self.info_button.toggle()
         elif key == Qt.Key.Key_F and cur is not None and cur.picture_id is not None:
             self.favorite_toggled.emit(cur)
         elif key == Qt.Key.Key_Delete and self.delete_button.isVisible() and cur:

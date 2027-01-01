@@ -3,6 +3,48 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.12.0] - 2027-01-01
+
+### Added
+
+- **Info & Note panel** (`Info & Notiz` / `Info & Note`, key **`I`**) in every
+  full-size view (Viewer, Albums, People), showing file name, folder, date and
+  its source, file size, resolution, rotation, and albums, plus an editable
+  personal note per picture:
+  - Notes are stored in `picture_metadata.note` in `catalog.sqlite3` and are
+    included in `.tar` backups; original photo files are never modified.
+  - Notes are saved with **Save note** and automatically when moving to another
+    picture, closing the panel, leaving the view or tab, or closing the window.
+    A failed save is reported and the text stays marked as unsaved.
+  - Added `fotoalbum/ui/picture_info_panel.py`,
+    `AlbumService.list_picture_album_names()`, and `tests/test_picture_info.py`.
+
+### Changed
+
+- The full-size view shows the picture caption on its own row below the buttons,
+  and reloads the original whenever the image canvas changes size.
+
+### Fixed
+
+- Cancelling a restore after the last picture was extracted no longer replaces
+  the current database.
+- A cancelled or failed restore removes its own new folder and the staged
+  catalog instead of leaving extracted photos behind. If the folder cannot be
+  removed after cancelling, its path is shown.
+- **Also search subfolders** is loaded from the database at startup, when
+  switching the database folder, and after a restore. Previously it was always
+  checked at startup, and a stale value could drop restored subfolder pictures.
+- Restoring keeps the subfolder setting of the backup (including existing
+  backups), except where restored pictures are located in subfolders.
+- Added `fotoalbum/infrastructure/restore_catalog.py` and
+  `tests/test_restore_safety.py`.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 93 source
+  files), and `mkdocs build --strict` pass; all 140 tests pass, also in a fresh
+  clone. No EXE was built for this release.
+
 ## [2.11.1] - 2027-01-01
 
 ### Fixed

@@ -80,6 +80,7 @@ class MainWindow(QMainWindow):
         )  # fmt: skip
         s = w.settings_tab
         self.folder_panel, self.database_panel = s.folder_panel, s.database_panel
+        self.folder_panel.recursive_checkbox.setChecked(controller.load_recursive())
         self.language_selector = s.language_selector
         self.font_size_spinbox = s.font_size_spinbox
         self.status_label, self.progress_bar = w.status_label, w.progress_bar

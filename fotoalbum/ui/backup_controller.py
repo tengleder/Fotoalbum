@@ -234,7 +234,9 @@ class BackupRestoreController(QObject):
         self._shutting_down = True
         if self.is_busy:
             self.cancel()
-            self.wait_for_idle(timeout_ms)
+            # Let a cancelled restore remove its extracted photos before exiting.
+            restoring = self._mode == "restore"
+            self.wait_for_idle(max(timeout_ms, 30_000) if restoring else timeout_ms)
 
     def _on_progress(self, completed: int, total: int) -> None:
         w = self._win
@@ -254,8 +256,13 @@ class BackupRestoreController(QObject):
                 self._win, payload, shutting_down=self._shutting_down
             )
         elif isinstance(payload, RestoreBackupResult) and self._installer is not None:
+            worker = self._worker
+            cancelled = worker is not None and worker.cancel_event.is_set()
             handle_restore_succeeded(
-                self._win, payload, self._installer, shutting_down=self._shutting_down
+                self._win,
+                payload,
+                self._installer,
+                cancel_requested=cancelled or self._shutting_down,
             )
 
     def _on_failed(self, error: object) -> None:

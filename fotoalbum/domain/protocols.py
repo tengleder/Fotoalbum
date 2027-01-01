@@ -61,6 +61,10 @@ class PictureCatalog(Protocol):
         """Return persisted source folders in display order."""
         ...
 
+    def load_recursive(self) -> bool:
+        """Return whether subfolders of the source folders are scanned."""
+        ...
+
     def save_folders(
         self,
         folders: tuple[Path, ...],
@@ -169,6 +173,10 @@ class AlbumRepository(Protocol):
 
     def list_album_picture_ids(self, album_id: int) -> frozenset[int]:
         """Return all indexed picture IDs currently referenced by ``album_id``."""
+        ...
+
+    def list_picture_album_names(self, picture_id: int) -> tuple[str, ...]:
+        """Return alphabetically sorted names of albums containing a picture."""
         ...
 
     def add_picture_to_album(self, album_id: int, picture_id: int) -> bool:

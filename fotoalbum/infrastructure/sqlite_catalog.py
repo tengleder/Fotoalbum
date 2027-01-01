@@ -51,6 +51,12 @@ class SqlitePictureCatalog:
             ).fetchall()
         return tuple(Path(str(row[0])) for row in rows)
 
+    def load_recursive(self) -> bool:
+        """Return whether subfolders are scanned (``True`` without folders)."""
+        with self._connection() as conn:
+            row = conn.execute("SELECT MAX(recursive) FROM source_folders").fetchone()
+        return row is None or row[0] is None or bool(row[0])
+
     def save_folders(
         self,
         folders: tuple[Path, ...],

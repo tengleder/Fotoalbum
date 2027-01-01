@@ -66,6 +66,7 @@ def apply_storage_backend(
     loader.replace_provider(backend.thumbnails)
     summary = controller.replace_catalog(backend.catalog)
     folder_panel.set_folders(controller.load_initial_folders())
+    folder_panel.recursive_checkbox.setChecked(controller.load_recursive())
     database_panel.set_data_dir(backend.data_dir)
     if album_coordinator is not None:
         album_coordinator.replace_backend(backend.albums)

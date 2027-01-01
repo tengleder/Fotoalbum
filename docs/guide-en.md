@@ -62,6 +62,12 @@ The **newest photos always appear at the top**.
   rotates left). Your chosen orientation is saved immediately across every grid,
   full-size view, and Slideshow — **your original file on disk is never
   modified**.
+- **Picture details and your own note (Info & Note):** Click **Info & Note** in
+  the top bar (or press **I**) to see the folder, date, size, and albums of a
+  picture. Below, write a note, such as who is in the picture. Click **Save
+  note** or simply move on — your note is saved automatically. Notes stay on
+  your computer, but they are included in a backup: keep this in mind before
+  giving a backup to someone else.
 - **Favorites (♥):** Click **♡ Favorite** in the top bar (or press **F**) to
   mark a picture with a crisp red **♥** badge. Fotoalbum automatically creates
   the **Meine Favoriten** album, ready to open from the Viewer, **Albums**

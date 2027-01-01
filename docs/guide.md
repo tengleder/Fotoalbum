@@ -69,6 +69,13 @@ Die **neuesten Fotos stehen immer ganz oben**.
   Taste **R**; mit **Umschalt + R** drehen Sie nach links). Die neue Ausrichtung
   wird sofort in allen Ansichten und in der Diashow gespeichert – **Ihre
   Originaldatei auf der Festplatte bleibt dabei völlig unverändert**.
+- **Angaben zum Bild und eigene Notiz (Info & Notiz):** Klicken Sie oben auf
+  **Info & Notiz** (oder drücken Sie die Taste **I**), um Ordner, Datum, Größe
+  und Alben eines Bildes zu sehen. Darunter können Sie eine Notiz schreiben, zum
+  Beispiel, wer auf dem Bild zu sehen ist. Klicken Sie auf **Notiz speichern**
+  oder blättern Sie einfach weiter – die Notiz wird automatisch gespeichert.
+  Notizen bleiben auf Ihrem Computer, sind aber in einer Datensicherung
+  enthalten: Denken Sie daran, bevor Sie eine Sicherung weitergeben.
 - **Lieblingsbilder (♥ Favoriten):** Klicken Sie in der Großansicht oben auf
   **♡ Favorit** (oder drücken Sie die Taste **F**), um ein Foto mit einem
   kleinen roten **♥-Symbol** zu markieren. Fotoalbum legt automatisch das Album

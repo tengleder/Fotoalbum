@@ -48,6 +48,7 @@ def attach_feature_controllers(
     metadata = create_metadata_controller(
         win,
         metadata_service,  # type: ignore[arg-type]
+        album_service,  # type: ignore[arg-type]
     )
     return backup, people, slideshow, favorites, metadata
 

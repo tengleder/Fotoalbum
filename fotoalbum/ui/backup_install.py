@@ -82,15 +82,26 @@ def handle_restore_succeeded(
     payload: RestoreBackupResult,
     installer: CatalogInstaller,
     *,
-    shutting_down: bool,
+    cancel_requested: bool,
 ) -> None:
-    """Swap in the staged restored catalog, clear caches, and notify user."""
+    """Swap in the staged restored catalog, clear caches, and notify user.
+
+    A cancel request that arrives after extraction finished still wins as long as
+    the live database has not been replaced.
+    """
     staged = payload.staged_catalog_path
-    if payload.cancelled or staged is None or shutting_down:
+    if payload.cancelled or staged is None or cancel_requested:
         if staged is not None:
             with contextlib.suppress(OSError):
                 staged.unlink(missing_ok=True)
-        window._set_status("status.restore_cancelled", {})
+            # Created by this restore only, so it never contains other files.
+            shutil.rmtree(payload.restore_dir, ignore_errors=True)
+        if payload.restore_dir.exists():
+            window._set_status(
+                "status.restore_cancelled_leftovers", {"path": str(payload.restore_dir)}
+            )
+        else:
+            window._set_status("status.restore_cancelled", {})
         return
     window._ref_checker.cancel_pending()
     window._ref_checker.wait_for_idle(2000)

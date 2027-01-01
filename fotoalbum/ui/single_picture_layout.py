@@ -20,6 +20,7 @@ from fotoalbum.domain.models import PictureItem
 
 from .gallery_model import format_picture_date
 from .i18n import Translator
+from .picture_info_panel import PictureInfoPanel
 from .styles import (
     BACK_BUTTON_STYLE,
     DANGER_BUTTON_STYLE,
@@ -38,6 +39,7 @@ class SingleViewerWidgets:
     """Typed widget handles owned by :class:`SinglePictureView`."""
 
     back_button: QPushButton
+    info_button: QPushButton
     rotate_button: QPushButton
     favorite_button: QPushButton
     delete_button: QPushButton
@@ -45,6 +47,7 @@ class SingleViewerWidgets:
     next_button: QPushButton
     info_label: QLabel
     image_label: QLabel
+    info_panel: PictureInfoPanel
 
 
 def rotate_pixmap(pixmap: QPixmap, degrees: int) -> QPixmap:
@@ -116,17 +119,24 @@ def sync_favorite_button(
 
 
 _COMPACT_NAV_STYLE: str = (
-    "QPushButton { padding: 7px 12px; min-width: 92px; "
+    "QPushButton { padding: 7px 10px; min-width: 76px; "
     "border: 1px solid #cbd5e0; border-radius: 4px; background-color: #ffffff; }"
     "QPushButton:hover { background-color: #edf2f7; }"
+    "QPushButton:checked { background-color: #1d5fa7; color: #ffffff; "
+    "border-color: #1e40af; }"
     "QPushButton:disabled { color: #a0aec0; background-color: #f7fafc; }"
 )
 
 
-def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
-    """Build the Back/Info/Rotate/Favorite/Delete/Prev/Next bar and canvas."""
+def build_single_viewer_ui(
+    parent: QWidget, translator: Translator
+) -> SingleViewerWidgets:
+    """Build the navigation bar, image canvas, and hidden Info & Note panel."""
     back_button = QPushButton()
     back_button.setStyleSheet(BACK_BUTTON_STYLE)
+    info_button = QPushButton()
+    info_button.setCheckable(True)
+    info_button.setStyleSheet(_COMPACT_NAV_STYLE)
     rotate_button = QPushButton()
     rotate_button.setStyleSheet(_COMPACT_NAV_STYLE)
     favorite_button = QPushButton()
@@ -153,21 +163,31 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
     top = QHBoxLayout()
     top.setSpacing(6)
     top.addWidget(back_button)
-    top.addWidget(info_label, stretch=1)
+    top.addStretch(1)
+    top.addWidget(info_button)
     top.addWidget(rotate_button)
     top.addWidget(favorite_button)
     top.addWidget(delete_button)
     top.addWidget(prev_button)
     top.addWidget(next_button)
 
+    info_panel = PictureInfoPanel(translator)
+    info_panel.setVisible(False)
+    content = QHBoxLayout()
+    content.setSpacing(8)
+    content.addWidget(image_label, stretch=1)
+    content.addWidget(info_panel)
+
     root = QVBoxLayout(parent)
     root.setContentsMargins(0, 0, 0, 0)
     root.setSpacing(8)
     root.addLayout(top)
-    root.addWidget(image_label, stretch=1)
+    root.addWidget(info_label)
+    root.addLayout(content, stretch=1)
 
     return SingleViewerWidgets(
         back_button=back_button,
+        info_button=info_button,
         rotate_button=rotate_button,
         favorite_button=favorite_button,
         delete_button=delete_button,
@@ -175,4 +195,5 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
         next_button=next_button,
         info_label=info_label,
         image_label=image_label,
+        info_panel=info_panel,
     )

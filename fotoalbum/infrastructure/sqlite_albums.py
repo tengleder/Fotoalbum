@@ -164,6 +164,17 @@ class SqliteAlbumRepository:
             ).fetchall()
         return frozenset(int(row[0]) for row in rows)
 
+    def list_picture_album_names(self, picture_id: int) -> tuple[str, ...]:
+        """Return alphabetically sorted names of albums containing a picture."""
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT a.name FROM albums a "
+                "JOIN album_pictures ap ON ap.album_id = a.id "
+                "WHERE ap.picture_id = ? ORDER BY a.name COLLATE NOCASE",
+                (picture_id,),
+            ).fetchall()
+        return tuple(str(row[0]) for row in rows)
+
     def add_picture_to_album(self, album_id: int, picture_id: int) -> bool:
         """Add a picture reference; return ``True`` if newly inserted."""
         with self._connection() as conn:

@@ -71,6 +71,8 @@ docstrings.
 
 ::: fotoalbum.infrastructure.full_restore
 
+::: fotoalbum.infrastructure.restore_catalog
+
 ::: fotoalbum.infrastructure.thumbnail_cache
 
 ::: fotoalbum.infrastructure.sqlite_faces
@@ -126,6 +128,8 @@ docstrings.
 ::: fotoalbum.ui.favorites_controller
 
 ::: fotoalbum.ui.metadata_controller
+
+::: fotoalbum.ui.picture_info_panel
 
 ::: fotoalbum.ui.window_lifecycle
 
