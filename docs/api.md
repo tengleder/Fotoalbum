@@ -105,6 +105,8 @@ docstrings.
 
 ::: fotoalbum.ui.album_export_controller
 
+::: fotoalbum.ui.subfolder_album_controller
+
 ::: fotoalbum.ui.album_viewer_layout
 
 ::: fotoalbum.ui.album_viewer_tab

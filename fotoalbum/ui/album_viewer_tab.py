@@ -55,8 +55,7 @@ class AlbumViewerTab(QWidget):
         self._pictures: tuple[PictureItem, ...] = ()
         self._marked_ids: set[int] = set()
         self._undo_available = False
-        self._export_busy = False
-        self._updating_list = False
+        self._export_busy = self._subfolder_busy = self._updating_list = False
 
         self._model = PictureGalleryModel(loader, language=translator.language)
         self._delegate = PictureTileDelegate(
@@ -64,13 +63,14 @@ class AlbumViewerTab(QWidget):
         )
         w = build_album_viewer_ui(self, translator, self._model, self._delegate)
         self._widgets = w
-        self.albums_title_label = w.albums_title_label
-        self.album_list = w.album_list
+        self.albums_title_label, self.album_list = w.albums_title_label, w.album_list
         self.new_album_button = w.new_album_button
         self.generate_from_folders_button = w.generate_from_folders_button
         self.rename_button, self.delete_button = w.rename_button, w.delete_button
-        self.export_button = w.export_button
-        self.album_header_label = w.album_header_label
+        self.export_button, self.album_header_label = (
+            w.export_button,
+            w.album_header_label,
+        )
         self.selection_hint_label = w.selection_hint_label
         self.add_pictures_button = w.add_pictures_button
         self.remove_picture_button = w.remove_picture_button
@@ -128,6 +128,11 @@ class AlbumViewerTab(QWidget):
     def set_export_busy(self, busy: bool) -> None:
         """Disable the Export button while an album export is running."""
         self._export_busy = busy
+        self._sync_buttons()
+
+    def set_subfolder_busy(self, busy: bool) -> None:
+        """Disable album mutations while generating albums from subfolders."""
+        self._subfolder_busy = busy
         self._sync_buttons()
 
     def set_albums(
@@ -197,17 +202,18 @@ class AlbumViewerTab(QWidget):
         )
 
     def _sync_buttons(self) -> None:
-        album_id = self.selected_album_id()
-        has_album = album_id is not None
-        marked = len(self._marked_ids)
-        self.rename_button.setEnabled(has_album)
+        album_id, marked = self.selected_album_id(), len(self._marked_ids)
+        has_album, idle = album_id is not None, not self._subfolder_busy
+        self.new_album_button.setEnabled(idle)
+        self.generate_from_folders_button.setEnabled(idle)
+        self.rename_button.setEnabled(idle and has_album)
         self.export_button.setEnabled(
-            has_album and bool(self._pictures) and not self._export_busy
+            idle and has_album and bool(self._pictures) and not self._export_busy
         )
-        self.delete_button.setEnabled(has_album)
-        self.add_pictures_button.setEnabled(has_album)
-        self.remove_picture_button.setEnabled(has_album and marked > 0)
-        self.undo_remove_button.setEnabled(self._undo_available)
+        self.delete_button.setEnabled(idle and has_album)
+        self.add_pictures_button.setEnabled(idle and has_album)
+        self.remove_picture_button.setEnabled(idle and has_album and marked > 0)
+        self.undo_remove_button.setEnabled(idle and self._undo_available)
         t = self._translator.t
         label = (
             t("button.remove_from_album_count", count=marked)

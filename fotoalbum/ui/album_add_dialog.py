@@ -229,6 +229,11 @@ def subfolder_result_status(
     result: SubfolderAlbumResult,
 ) -> tuple[str, dict[str, object]]:
     """Return localization key and params summarizing subfolder album creation."""
+    if result.cancelled:
+        return (
+            "status.albums_from_subfolders_cancelled",
+            {"created": result.albums_created, "linked": result.pictures_linked},
+        )
     if result.subfolder_count == 0:
         return ("status.albums_from_subfolders_none", {})
     if result.albums_created == 0 and result.pictures_linked == 0:

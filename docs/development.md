@@ -26,7 +26,7 @@ for **Fotoalbum**.
 | `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `cloud_files.py`, `reference_check.py`, `timeline.py` |
 | `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
 | `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_settings.py`, `thumbnail_cache.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
-| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
+| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
 | `scripts/build_standalone_help.py` | Builds the single-file offline German guide `Fotoalbum-Hilfe.html` with Base64-embedded screenshots |
 | `scripts/generate_app_icon.py` | Generates `assets/fotoalbum.png` and multi-size `assets/fotoalbum.ico` via Pillow |
 | `scripts/build_exe.py` | Validates inputs, generates Windows `VSVersionInfo`, and runs PyInstaller (`--onedir` / `--onefile`) |
@@ -102,7 +102,7 @@ All background worker pools share a single policy in
 | `SqliteThumbnailCache.prewarm_thumbnails()` | `ThreadPoolExecutor` | `detect_worker_count(max_workers)` (GIL-releasing Pillow JPEG encode) |
 | `AsyncThumbnailLoader` | `QThreadPool` | `compute_background_worker_count()`; LIFO visible queue (cap 96) + throttled idle background pre-warm (`max(1, min(4, workers // 4))`, pausable via `set_background_paused()`) |
 | `AsyncOriginalLoader` | `QThreadPool` | `min(2, compute_background_worker_count())` for full-resolution viewing & neighbor prefetch |
-| `TaskWorker` (`worker.py`) | `QThread` | Runs library sync, album export, and `.tar` backup/restore off the UI thread with cooperative cancel and throttled progress (~100 emissions) |
+| `TaskWorker` (`worker.py`) | `QThread` | Runs library sync, album export, subfolder album creation, and `.tar` backup/restore off the UI thread with cooperative cancel and throttled progress (~100 emissions) |
 | `SimpleWorker` (`reference_checker.py`) | `QThread` | Runs non-blocking disk-vs-catalog reference drift checks with generation-based cancellation |
 
 ### Clean shutdown sequence

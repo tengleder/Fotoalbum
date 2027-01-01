@@ -191,7 +191,8 @@ class MainWindow(QMainWindow):
     def _on_tab_changed(self, index: int) -> None:
         self.tabs.setStyleSheet(styles.tab_widget_stylesheet(index))
         if index == 1 and self.album_coordinator is not None:
-            self.album_coordinator.refresh()
+            if not self.album_coordinator.is_subfolder_busy:
+                self.album_coordinator.refresh()
             return
         if index != 0 or self._controller.is_busy or not self._has_catalog_pictures:
             return

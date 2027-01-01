@@ -39,8 +39,13 @@ def start_window_sync(
     from .album_coordinator import AlbumCoordinator
 
     ac = album_coordinator if isinstance(album_coordinator, AlbumCoordinator) else None
-    if ac is not None and ac.is_export_busy:
-        on_status("status.export_busy", {})
+    if ac is not None and ac.is_busy:
+        key = (
+            "status.albums_from_subfolders_busy"
+            if ac.is_subfolder_busy
+            else "status.export_busy"
+        )
+        on_status(key, {})
         return
     if is_backup_busy:
         on_status("status.backup_busy", {})

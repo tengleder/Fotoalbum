@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+import threading
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -154,6 +155,55 @@ class AlbumRepositoryAndServiceTests(unittest.TestCase):
             )
             self.assertEqual(second_run.albums_created, 0)
             self.assertEqual(second_run.pictures_linked, 0)
+
+    def test_generate_albums_from_subfolders_progress_and_cancel(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            photos = root / "photos"
+            for idx in range(5):
+                _write_jpeg(
+                    photos / f"Ordner_{idx:02d}" / f"img_{idx}.jpg", day=idx + 1
+                )
+
+            db_path = root / "data" / "catalog.sqlite3"
+            catalog = SqlitePictureCatalog(db_path)
+            PictureLibraryService(FileSystemPictureScanner(), catalog).sync_library(
+                AppConfig(source_dirs=(photos,))
+            )
+            service = AlbumService(SqliteAlbumRepository(db_path))
+            pics = catalog.query_pictures()
+
+            progress_events: list[tuple[int, int]] = []
+            cancel_event = threading.Event()
+
+            def on_progress(completed: int, total: int) -> None:
+                progress_events.append((completed, total))
+                if completed == 2:
+                    cancel_event.set()
+
+            cancelled_result = service.generate_albums_from_subfolders(
+                pics,
+                (photos,),
+                progress_callback=on_progress,
+                cancel_event=cancel_event,
+            )
+            self.assertTrue(cancelled_result.cancelled)
+            self.assertEqual(cancelled_result.albums_created, 2)
+            self.assertEqual(cancelled_result.subfolder_count, 5)
+            self.assertEqual(progress_events, [(0, 5), (1, 5), (2, 5)])
+
+            # Resuming without cancel finishes all remaining folders.
+            progress_events.clear()
+            done_result = service.generate_albums_from_subfolders(
+                pics,
+                (photos,),
+                progress_callback=lambda c, t: progress_events.append((c, t)),
+            )
+            self.assertFalse(done_result.cancelled)
+            self.assertEqual(done_result.albums_created, 3)
+            self.assertEqual(done_result.pictures_linked, 3)
+            self.assertEqual(progress_events[0], (0, 5))
+            self.assertEqual(progress_events[-1], (5, 5))
 
 
 class AlbumWindowFlowTests(unittest.TestCase):
@@ -309,6 +359,8 @@ class AlbumWindowFlowTests(unittest.TestCase):
                 # Generate albums from subfolders & switch DB resets deletion flag.
                 window.tabs.setCurrentIndex(1)
                 window.album_tab.generate_from_folders_button.click()
+                self.assertTrue(window.album_coordinator.wait_for_subfolders_idle(5000))
+                self.application.processEvents()
                 window.database_panel.data_dir_changed.emit(data_b)
                 self.assertFalse(
                     window.settings_tab.allow_deletion_checkbox.isChecked()
@@ -321,6 +373,52 @@ class AlbumWindowFlowTests(unittest.TestCase):
                 )
                 self.assertEqual(window.tabs.tabText(0), "Viewer")
                 self.assertEqual(window.tabs.tabText(1), "Albums")
+            finally:
+                window.close()
+
+    def test_subfolder_album_generation_shows_progress_and_completes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            photos = root / "photos"
+            data_dir = root / "data"
+            for idx in range(4):
+                _write_jpeg(photos / f"Reise_{idx:02d}" / f"pic_{idx}.jpg", day=idx + 1)
+
+            catalog = SqlitePictureCatalog(data_dir / "catalog.sqlite3")
+            PictureLibraryService(FileSystemPictureScanner(), catalog).sync_library(
+                AppConfig(source_dirs=(photos,))
+            )
+            window = create_main_window(
+                language="de",
+                data_dir=data_dir,
+                load_cached=True,
+                check_references=False,
+            )
+            try:
+                assert window.album_coordinator is not None
+                window.tabs.setCurrentIndex(1)
+                self.assertFalse(window.progress_bar.isVisible())
+                self.assertFalse(window.cancel_sync_button.isVisible())
+
+                window.album_tab.generate_from_folders_button.click()
+                # Immediately visible and buttons guarded while background runs.
+                self.assertFalse(window.progress_bar.isHidden())
+                self.assertFalse(window.cancel_sync_button.isHidden())
+                self.assertFalse(
+                    window.album_tab.generate_from_folders_button.isEnabled()
+                )
+
+                self.assertTrue(window.album_coordinator.wait_for_subfolders_idle(5000))
+                self.application.processEvents()
+
+                self.assertFalse(window.album_coordinator.is_subfolder_busy)
+                self.assertFalse(window.progress_bar.isVisible())
+                self.assertFalse(window.cancel_sync_button.isVisible())
+                self.assertTrue(
+                    window.album_tab.generate_from_folders_button.isEnabled()
+                )
+                self.assertEqual(window.album_tab.album_list.count(), 4)
+                self.assertIn("4 neue Alben", window.status_label.text())
             finally:
                 window.close()
 

@@ -3,6 +3,41 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.7.0] - 2027-01-01
+
+### Added
+
+- **Background progress bar & cancel for automatic subfolder album creation**
+  (`fotoalbum/ui/subfolder_album_controller.py`, `fotoalbum/domain/models.py`,
+  `fotoalbum/application/album_service.py`, `fotoalbum/ui/album_coordinator.py`,
+  `fotoalbum/ui/album_viewer_tab.py`, `fotoalbum/ui/album_add_dialog.py`,
+  `fotoalbum/ui/album_export_controller.py`, `fotoalbum/ui/main_window.py`,
+  `fotoalbum/ui/main_window_layout.py`, `fotoalbum/ui/storage_switch.py`,
+  `fotoalbum/ui/viewer_deletion.py`, `fotoalbum/ui/backup_controller.py`,
+  `tests/test_albums.py`): **Albums from subfolders** (`Alben aus
+  Unterordnern`) now runs off the UI thread via `TaskWorker` with precomputed
+  root keys, live folder progress (`progress.albums_from_subfolders`),
+  cooperative **Cancel / Abbrechen**, paused thumbnail pre-warming, and busy
+  guards across album edits, sync, export, backup, and DB switching.
+
+### Changed
+
+- Added clear **100% private — no registration, no cloud, full data control**
+  messaging across English docs (`README.md`, `docs/index.md`), plain-German
+  end-user help (`docs/guide.md`, `Fotoalbum-Hilfe.html`), and bilingual in-app
+  **About** and **Help** text (`fotoalbum/ui/locales/de.json`, `en.json`).
+- Updated developer docs (`docs/development.md`, `docs/api.md`) for
+  `subfolder_album_controller.py`.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`109 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 70 source files.
+- All 106 tests pass under `unittest` (`7.381 s`) and `pytest` (`7.78 s`).
+- `mkdocs build --strict` (`5.19 s`) and `Fotoalbum-Hilfe.html` (`325792 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.7.0`.
+- PyInstaller `6.22.3` built and smoke-tested both `dist/Fotoalbum/Fotoalbum.exe` (`--onedir`, 128.7 MiB bundle total) and `dist/onefile/Fotoalbum.exe` (`--onefile`, 53.4 MiB) with verified `2.7.0` Windows version metadata, isolated `%LOCALAPPDATA%\Fotoalbum\data` initialization, and zero error/crash output.
+
 ## [2.6.0] - 2027-01-01
 
 ### Added

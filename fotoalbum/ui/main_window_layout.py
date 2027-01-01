@@ -199,7 +199,7 @@ def connect_main_window_signals(
                 win.backup_controller.cancel()
                 if win.backup_controller.is_busy
                 else (
-                    win.album_coordinator.cancel_export()
+                    win.album_coordinator.cancel_active_operation()
                     if win.album_coordinator is not None
                     else False
                 )

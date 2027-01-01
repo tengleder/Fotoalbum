@@ -13,8 +13,19 @@ eigene Farbe:
 - **Grau – „Einstellungen“:** Hier legen Sie einmalig fest, wo Ihre Fotos
   liegen, wie groß die Schrift sein soll und welche Sprache Sie möchten.
 
-Keine Sorge: **Standardmäßig werden Ihre Fotos nur gelesen.** Es wird nichts
-verändert, verschoben oder gelöscht.
+## 100 % privat – Ihre Fotos bleiben bei Ihnen
+
+- **Keine Registrierung, kein Konto:** Einfach starten und loslegen – ganz ohne
+  Anmeldung, Passwort oder Benutzerkonto.
+- **Keine Cloud, komplett offline:** Alle Ihre Bilder, Alben und Einstellungen
+  bleiben ausschließlich auf Ihrem eigenen Computer. Nichts wird ins Internet
+  hochgeladen und es werden keine Daten an Dritte gesendet.
+- **Volle Kontrolle über Ihre Daten:** Sie bestimmen jederzeit selbst, wo Ihre
+  Fotos und Datenbanken liegen. Ihre Originalfotos werden standardmäßig nur
+  gelesen, und Sie können jederzeit eine vollständige Sicherung (`.tar`)
+  erstellen.
+- **Kostenlos & Open Source:** Keine Werbung, kein Abo, keine versteckten
+  Kosten (GNU GPL v3.0).
 
 ## 1. Reiter „Bildbetrachter“ (blau) – Fotos & Alben ansehen
 
@@ -63,7 +74,9 @@ mehreren Alben gleichzeitig vorkommen.
 - **Alben automatisch aus Ordnern erstellen:** Wenn Ihre Fotos bereits in
   Unterordnern sortiert sind, klicken Sie links auf **Alben aus Unterordnern**.
   Fotoalbum legt dann für jeden Unterordner automatisch ein Album mit genau
-  diesem Namen an.
+  diesem Namen an. Bei vielen Ordnern erscheint unten ein Fortschrittsbalken
+  mit einem **Abbrechen**-Knopf, damit Sie jederzeit sehen, wie weit
+  Fotoalbum ist.
 - **Bilder hinzufügen oder ändern:** Klicken Sie rechts auf
   **+ Bilder hinzufügen...**. Es öffnet sich ein großes Fenster, das genauso
   funktioniert wie der Bildbetrachter:

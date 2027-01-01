@@ -179,6 +179,7 @@ class SubfolderAlbumResult:
     albums_updated: int = 0
     pictures_linked: int = 0
     subfolder_count: int = 0
+    cancelled: bool = False
 
 
 @dataclass(frozen=True, slots=True)

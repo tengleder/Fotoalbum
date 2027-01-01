@@ -12,6 +12,19 @@ export to a chosen folder, 3.5 GB multi-part `.tar` full backup & restore
 (excluding the thumbnail cache), a double-confirmed Danger Zone database reset,
 and an embedded offline German HTML user guide.
 
+## 100% private — your photos stay yours
+
+- **No registration, no account:** Launch and use immediately — no sign-up,
+  login, or subscription required.
+- **No cloud, fully offline:** All photos, catalogs, albums, and thumbnails
+  stay strictly on your own computer. Nothing is uploaded, tracked, or sent to
+  any server.
+- **Full data control:** You choose where your photos and SQLite databases
+  live. Original folders are read-only by default, and everything can be backed
+  up in open, standard `.tar` and SQLite formats at any time.
+- **Free & open source:** No ads, no telemetry, no vendor lock-in
+  (GNU GPL v3.0).
+
 ## Language policy
 
 - **Technical documentation** (comments, Google-style docstrings, `README.md`,

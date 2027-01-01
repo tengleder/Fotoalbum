@@ -100,7 +100,7 @@ def switch_storage_folder(
     """Validate, open, and apply a new database directory with safe rollback."""
     if not isinstance(target_dir, Path) or controller.is_busy:
         return None
-    if album_coordinator is not None and album_coordinator.is_export_busy:
+    if album_coordinator is not None and album_coordinator.is_busy:
         return None
     if is_backup_busy:
         return None
@@ -161,8 +161,13 @@ def reset_storage_databases(
     if controller.is_busy:
         on_status("status.busy", {})
         return None
-    if album_coordinator is not None and album_coordinator.is_export_busy:
-        on_status("status.export_busy", {})
+    if album_coordinator is not None and album_coordinator.is_busy:
+        key = (
+            "status.albums_from_subfolders_busy"
+            if album_coordinator.is_subfolder_busy
+            else "status.export_busy"
+        )
+        on_status(key, {})
         return None
     if is_backup_busy:
         on_status("status.backup_busy", {})

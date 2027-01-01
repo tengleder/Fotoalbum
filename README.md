@@ -23,6 +23,19 @@ with no IT background.
   albums (keeping the latest 10 copies), and includes an easy offline German
   user guide right inside the app.
 
+## 100% private — your photos stay yours
+
+- **No registration, no account:** Launch and use immediately — no sign-up,
+  login, or subscription required.
+- **No cloud, fully offline:** All photos, catalogs, albums, and thumbnails
+  stay strictly on your own computer. Nothing is uploaded, tracked, or sent to
+  any server.
+- **Full data control:** You choose where your photos and SQLite databases
+  live. Original folders are read-only by default, and everything can be backed
+  up in open, standard `.tar` and SQLite formats at any time.
+- **Free & open source:** No ads, no telemetry, no vendor lock-in
+  (GNU GPL v3.0).
+
 ## Screenshots
 
 | Viewer (`Bildbetrachter`, blue) | Albums (`Alben`, warm amber) |
@@ -93,7 +106,7 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.6.0`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.7.0`), top-right **About**, **Help**, and **Quit** buttons,
   embedded offline HTML help viewer, and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
   folders without opening or downloading them.

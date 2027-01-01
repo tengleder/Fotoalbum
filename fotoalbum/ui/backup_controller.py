@@ -66,8 +66,13 @@ class BackupRestoreController(QObject):
         if w._controller.is_busy:
             w._set_status("status.busy", {})
             return False
-        if w.album_coordinator is not None and w.album_coordinator.is_export_busy:
-            w._set_status("status.export_busy", {})
+        if w.album_coordinator is not None and w.album_coordinator.is_busy:
+            key = (
+                "status.albums_from_subfolders_busy"
+                if w.album_coordinator.is_subfolder_busy
+                else "status.export_busy"
+            )
+            w._set_status(key, {})
             return False
         return True
 

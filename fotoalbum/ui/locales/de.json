@@ -90,7 +90,7 @@
   "button.help": "Hilfe",
   "button.about": "Über",
   "about.title": "Über Fotoalbum",
-  "about.body": "<h3>Fotoalbum {version}</h3><p>Einfaches Programm zum Anschauen und Ordnen von Fotos.</p><p><b>Autor:</b> {author}<br><b>Lizenz:</b> <a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GNU General Public License v3.0 (GPLv3)</a><br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
+  "about.body": "<h3>Fotoalbum {version}</h3><p>Einfaches Programm zum Anschauen und Ordnen von Fotos.</p><p><b>100 % privat:</b> Keine Registrierung, keine Cloud, komplett offline – volle Kontrolle über Ihre Daten.</p><p><b>Autor:</b> {author}<br><b>Lizenz:</b> <a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GNU General Public License v3.0 (GPLv3)</a><br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
   "button.quit": "Beenden",
   "dialog.choose_folder_title": "Bilder-Ordner auswählen",
   "dialog.choose_database_folder_title": "Datenbank-Ordner auswählen",
@@ -153,6 +153,8 @@
   "progress.scanning_count": "Suche: {count} Bilder gefunden...",
   "progress.indexing": "{completed} von {total} Bildern ({percent} %)",
   "progress.exporting": "{completed} von {total} Bildern kopiert ({percent} %)",
+  "progress.albums_from_subfolders_preparing": "Unterordner werden geprüft...",
+  "progress.albums_from_subfolders": "{completed} von {total} Ordnern ({percent} %)",
   "progress.backing_up": "{completed} von {total} Bildern gesichert ({percent} %)",
   "progress.restoring": "{completed} von {total} Bildern wiederhergestellt ({percent} %)",
   "status.found": "{count} Bilder geladen.",
@@ -167,6 +169,10 @@
   "status.albums_from_subfolders_none": "Keine Bilder in Unterordnern gefunden.",
   "status.albums_from_subfolders_unchanged": "Alle Unterordner-Alben sind bereits aktuell.",
   "status.albums_from_subfolders_done": "{created} neue Alben aus Unterordnern erstellt ({linked} Bildverknüpfungen hinzugefügt).",
+  "status.albums_from_subfolders_running": "Alben aus Unterordnern werden erstellt...",
+  "status.albums_from_subfolders_busy": "Alben aus Unterordnern werden gerade erstellt. Bitte warten Sie einen Moment.",
+  "status.albums_from_subfolders_cancelling": "Erstellen der Unterordner-Alben wird abgebrochen...",
+  "status.albums_from_subfolders_cancelled": "Erstellen der Unterordner-Alben abgebrochen ({created} neue Alben, {linked} Bildverknüpfungen bis dahin gespeichert).",
   "status.album_renamed": "Album in „{name}“ umbenannt.",
   "status.album_deleted": "Album „{name}“ gelöscht (Originalbilder blieben unverändert).",
   "status.album_pictures_removed": "{count} Bild(er) aus dem Album „{album}“ entfernt (Originalbilder bleiben erhalten).",
@@ -224,5 +230,5 @@
   "month.11": "Nov",
   "month.12": "Dez",
   "help.title": "Hilfe zu Fotoalbum",
-  "help.body": "So einfach geht es:\n\n1. Im grauen Reiter „Einstellungen“ wählen Sie Ihre Bilder-Ordner (Ihr Windows-Ordner „Bilder“ wird automatisch ergänzt oder über den Knopf „Windows-Ordner ‚Bilder‘“), den Speicherort für das Inhaltsverzeichnis (Datenbank), die Sprache und eine angenehme Schriftgröße.\n2. Klicken Sie auf „Bilder laden“. Die neuesten Bilder erscheinen immer ganz oben.\n3. Im blauen Reiter „Bildbetrachter“ schauen Sie alle Bilder oder ein ausgewähltes Album in Ruhe an. Mit „Alle Bilder anzeigen“ wechseln Sie sofort zurück zu allen Fotos.\n4. Mit „Kleiner“, „Größer“ oder dem Schieberegler machen Sie die Bilder so groß, wie es Ihnen angenehm ist. Ein Klick auf ein Foto öffnet es groß und scharf; mit „← Zurück zur Übersicht“ (oder der Taste Esc oben links) kommen Sie sofort zurück.\n5. Im gelb/orangen Reiter „Alben“ legen Sie Alben an und ändern deren Bilder. Alben sind wie Lesezeichen – kein Foto wird doppelt gespeichert oder verändert. Im Auswahlfenster speichern Sie mit „Übernehmen“ oder brechen mit „Abbrechen“ ab. Mit „Album exportieren...“ kopieren Sie alle Bilder eines Albums in einen eigenen Ordner.\n6. Optional können Sie in den Einstellungen das dauerhafte Löschen von Bildern einschalten (standardmäßig ausgeschaltet). Mit „Abbrechen“ heben Sie rote Lösch-Markierungen jederzeit sofort wieder auf.\n7. Ebenfalls in den Einstellungen finden Sie die vollständige Datensicherung (.tar, automatisch in 3,5-GB-Teile aufgeteilt, ohne Vorschaubild-Cache) mit „Sicherung erstellen...“ und „Sicherung wiederherstellen...“ sowie ganz unten den rot umrandeten „Gefahrenbereich“ (leert Datenbanken und Cache nach zweifacher Bestätigung ohne Rückgängig – Ihre Originalfotos bleiben unverändert)."
+  "help.body": "100 % privat: Keine Registrierung, keine Cloud, komplett offline – Ihre Fotos bleiben auf Ihrem Computer und werden standardmäßig nur gelesen.\n\nSo einfach geht es:\n\n1. Im grauen Reiter „Einstellungen“ wählen Sie Ihre Bilder-Ordner (Ihr Windows-Ordner „Bilder“ wird automatisch ergänzt oder über den Knopf „Windows-Ordner ‚Bilder‘“), den Speicherort für das Inhaltsverzeichnis (Datenbank), die Sprache und eine angenehme Schriftgröße.\n2. Klicken Sie auf „Bilder laden“. Die neuesten Bilder erscheinen immer ganz oben.\n3. Im blauen Reiter „Bildbetrachter“ schauen Sie alle Bilder oder ein ausgewähltes Album in Ruhe an. Mit „Alle Bilder anzeigen“ wechseln Sie sofort zurück zu allen Fotos.\n4. Mit „Kleiner“, „Größer“ oder dem Schieberegler machen Sie die Bilder so groß, wie es Ihnen angenehm ist. Ein Klick auf ein Foto öffnet es groß und scharf; mit „← Zurück zur Übersicht“ (oder der Taste Esc oben links) kommen Sie sofort zurück.\n5. Im gelb/orangen Reiter „Alben“ legen Sie Alben an und ändern deren Bilder. Alben sind wie Lesezeichen – kein Foto wird doppelt gespeichert oder verändert. Im Auswahlfenster speichern Sie mit „Übernehmen“ oder brechen mit „Abbrechen“ ab. Mit „Album exportieren...“ kopieren Sie alle Bilder eines Albums in einen eigenen Ordner.\n6. Optional können Sie in den Einstellungen das dauerhafte Löschen von Bildern einschalten (standardmäßig ausgeschaltet). Mit „Abbrechen“ heben Sie rote Lösch-Markierungen jederzeit sofort wieder auf.\n7. Ebenfalls in den Einstellungen finden Sie die vollständige Datensicherung (.tar, automatisch in 3,5-GB-Teile aufgeteilt, ohne Vorschaubild-Cache) mit „Sicherung erstellen...“ und „Sicherung wiederherstellen...“ sowie ganz unten den rot umrandeten „Gefahrenbereich“ (leert Datenbanken und Cache nach zweifacher Bestätigung ohne Rückgängig – Ihre Originalfotos bleiben unverändert)."
 }

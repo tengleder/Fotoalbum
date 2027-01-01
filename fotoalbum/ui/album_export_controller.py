@@ -76,6 +76,10 @@ class AlbumExportController(QObject):
         if backup_ctrl is not None and backup_ctrl.is_busy:
             self._on_status("status.backup_busy", {})
             return False
+        album_coord = getattr(self._parent_widget, "album_coordinator", None)
+        if album_coord is not None and album_coord.is_subfolder_busy:
+            self._on_status("status.albums_from_subfolders_busy", {})
+            return False
         if not pictures:
             self._on_status("status.album_export_empty", {})
             return False

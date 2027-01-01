@@ -90,7 +90,7 @@
   "button.help": "Help",
   "button.about": "About",
   "about.title": "About Fotoalbum",
-  "about.body": "<h3>Fotoalbum {version}</h3><p>Simple desktop app for browsing and organizing pictures.</p><p><b>Author:</b> {author}<br><b>License:</b> <a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GNU General Public License v3.0 (GPLv3)</a><br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
+  "about.body": "<h3>Fotoalbum {version}</h3><p>Simple desktop app for browsing and organizing pictures.</p><p><b>100% private:</b> No registration, no cloud, fully offline — full control over your data.</p><p><b>Author:</b> {author}<br><b>License:</b> <a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GNU General Public License v3.0 (GPLv3)</a><br><b>GitHub:</b> <a href=\"{url}\">{url}</a></p>",
   "button.quit": "Close",
   "dialog.choose_folder_title": "Choose picture folder",
   "dialog.choose_database_folder_title": "Choose database folder",
@@ -153,6 +153,8 @@
   "progress.scanning_count": "Scanning: {count} pictures found...",
   "progress.indexing": "{completed} of {total} pictures ({percent}%)",
   "progress.exporting": "{completed} of {total} pictures copied ({percent}%)",
+  "progress.albums_from_subfolders_preparing": "Checking subfolders...",
+  "progress.albums_from_subfolders": "{completed} of {total} folders ({percent}%)",
   "progress.backing_up": "{completed} of {total} pictures backed up ({percent}%)",
   "progress.restoring": "{completed} of {total} pictures restored ({percent}%)",
   "status.found": "Loaded {count} pictures.",
@@ -167,6 +169,10 @@
   "status.albums_from_subfolders_none": "No pictures found in subfolders.",
   "status.albums_from_subfolders_unchanged": "All subfolder albums are already up to date.",
   "status.albums_from_subfolders_done": "Created {created} new albums from subfolders ({linked} picture references added).",
+  "status.albums_from_subfolders_running": "Creating albums from subfolders...",
+  "status.albums_from_subfolders_busy": "Albums from subfolders are currently being created. Please wait a moment.",
+  "status.albums_from_subfolders_cancelling": "Cancelling subfolder album creation...",
+  "status.albums_from_subfolders_cancelled": "Subfolder album creation cancelled ({created} new albums, {linked} picture references saved so far).",
   "status.album_renamed": "Album renamed to \"{name}\".",
   "status.album_deleted": "Album \"{name}\" deleted (original photos remain untouched).",
   "status.album_pictures_removed": "Removed {count} picture(s) from album \"{album}\" (original photos are kept).",
@@ -224,5 +230,5 @@
   "month.11": "Nov",
   "month.12": "Dec",
   "help.title": "Fotoalbum Help",
-  "help.body": "How to use Fotoalbum:\n\n1. Open the slate \"Settings\" tab to choose your picture folders (your Windows Pictures folder is added automatically or via the \"Windows Pictures folder\" button), database location, language, and comfortable text size.\n2. Click \"Load pictures\". The newest pictures always appear at the top.\n3. In the blue \"Viewer\" tab, browse all pictures or any selected album. Click \"Show all pictures\" to return to all photos in one click.\n4. Use \"Smaller\", \"Larger\", or the slider to make previews as large as you like. Click any photo to open it large and sharp; click \"← Back to overview\" (or press Esc) to return.\n5. In the warm amber \"Albums\" tab, create and edit albums. Albums work like bookmarks — no photo is copied or altered. In the picker dialog, click \"Apply\" to save or \"Cancel\" to discard. Click \"Export album...\" to copy all pictures of an album into a separate folder.\n6. Optionally enable permanent picture deletion in Settings (disabled by default). Click \"Cancel\" anytime to clear red delete marks without deleting anything.\n7. Settings also provides full .tar backup & restore (split automatically into 3.5 GB parts, excluding the thumbnail cache) and the red Danger Zone reset at the bottom (empties databases and cache after double confirmation with no undo — original photos on disk stay untouched)."
+  "help.body": "100% private: No registration, no cloud, fully offline — your photos stay on your computer and are read-only by default.\n\nHow to use Fotoalbum:\n\n1. Open the slate \"Settings\" tab to choose your picture folders (your Windows Pictures folder is added automatically or via the \"Windows Pictures folder\" button), database location, language, and comfortable text size.\n2. Click \"Load pictures\". The newest pictures always appear at the top.\n3. In the blue \"Viewer\" tab, browse all pictures or any selected album. Click \"Show all pictures\" to return to all photos in one click.\n4. Use \"Smaller\", \"Larger\", or the slider to make previews as large as you like. Click any photo to open it large and sharp; click \"← Back to overview\" (or press Esc) to return.\n5. In the warm amber \"Albums\" tab, create and edit albums. Albums work like bookmarks — no photo is copied or altered. In the picker dialog, click \"Apply\" to save or \"Cancel\" to discard. Click \"Export album...\" to copy all pictures of an album into a separate folder.\n6. Optionally enable permanent picture deletion in Settings (disabled by default). Click \"Cancel\" anytime to clear red delete marks without deleting anything.\n7. Settings also provides full .tar backup & restore (split automatically into 3.5 GB parts, excluding the thumbnail cache) and the red Danger Zone reset at the bottom (empties databases and cache after double confirmation with no undo — original photos on disk stay untouched)."
 }
