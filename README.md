@@ -21,9 +21,24 @@ with no IT background.
   without duplicating files, create albums from existing subfolders, or export
   any album into its own folder to share or copy to a USB stick.
 - **Built-in peace of mind:** Automatically skips OneDrive cloud-only files
-  without downloading them, saves automatic startup backups of your catalog and
-  albums (keeping the latest 10 copies), and includes easy offline German and
+  without downloading them, saves automatic startup backups of your catalog,
+  albums, and notes (keeping the latest 10 copies), and includes easy offline German and
   English user guides right inside the app.
+
+## Download for Windows
+
+**[Download the latest version](https://github.com/tengleder/Fotoalbum/releases/latest)**
+— no Python or installation required:
+
+- **`Fotoalbum-…-Windows-portable.exe`**: a single file, just start it.
+- **`Fotoalbum-…-Windows-onedir.zip`**: extract everything into one folder, then
+  start `Fotoalbum.exe`. It starts faster; keep all files together.
+
+The files are not digitally signed, so Windows SmartScreen may show a warning at
+the first start. You can compare the download with `SHA256SUMS.txt`.
+
+New to Fotoalbum? Read the [German guide](docs/guide.md) or the
+[English guide](docs/guide-en.md). Both are also available inside the app.
 
 ## 100% private — your photos stay yours
 
@@ -47,6 +62,10 @@ with no IT background.
 | Viewer with active date filter (English) | People (`Personen`, teal) |
 | --- | --- |
 | ![Fotoalbum main window in English](docs/images/gui-main-en.png) | ![Fotoalbum People tab in German](docs/images/gui-people-de.png) |
+
+| Full-size view (`Großansicht`) | Slideshow (`Diashow`, purple) |
+| --- | --- |
+| ![Fotoalbum full-size view in German](docs/images/gui-viewer-de.png) | ![Fotoalbum Slideshow tab in German](docs/images/gui-slideshow-de.png) |
 
 ## Features
 
@@ -88,9 +107,10 @@ with no IT background.
 - One-click **Albums from subfolders** (`Alben aus Unterordnern`) to turn
   existing folder trees into matching albums automatically.
 - Spacious **Add pictures** dialog reusing the same date filter, timeline, and
-  preview navigation as the **Viewer**, labels for pictures that are already in
-  the album or will be removed, and staged **`Cancel`** (left,
-  discards changes) and **`Apply`** (right, saves your selection) buttons.
+  preview navigation as the **Viewer**. Pictures already in the album (`In
+  album`), newly picked ones (green check), and those that `Will be removed` are
+  marked differently, with a live count. **`Cancel`** (left) discards changes,
+  **`Apply`** (right) saves your selection.
 - **Batch removal** with bold **red cross (`✕`) and frame** markers,
   **`Del` / `Entf`** shortcut, and single-step **Undo** (`Rückgängig`).
 - Rename and safe delete (removes album entries only — original photos on disk
@@ -159,17 +179,24 @@ with no IT background.
   parts** — with disk-space checks, progress, cancel, OneDrive cloud-only
   protection, and a safe **Restore backup...** flow that extracts photos into a
   new subfolder, replaces the current catalog, and removes its files again when
-  cancelled.
+  cancelled. Backups contain your photos and personal notes, so keep this in mind
+  before passing them on.
 - **Danger Zone reset**: a clearly marked red section at the bottom of
   **Settings** lets you reset all databases and clear the entire image cache
   after **double confirmation** (explicitly **no undo**; original photos on
   disk stay untouched).
+- **All-or-nothing database changes**: if a reset or restore fails, for example
+  because another program uses a file, the previous database stays active.
 
-## Getting started
+## Run from source
 
 Requires **Python 3.12+** (tested on Python 3.14 on Windows).
 
 ```powershell
+# Get the source code
+git clone https://github.com/tengleder/Fotoalbum.git
+cd Fotoalbum
+
 # Create a virtual environment
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
@@ -190,12 +217,13 @@ py -3 -m venv .venv
 | --- | --- | --- |
 | [Benutzerhilfe (User guide, DE)](docs/guide.md) | German | Simple, polite German step-by-step guide for elderly users |
 | [User guide (EN)](docs/guide-en.md) | English | Plain-English step-by-step guide matching the German edition |
-| [Fotoalbum-Hilfe.html](Fotoalbum-Hilfe.html) | German | Standalone offline single-file HTML guide (embedded screenshots, A−/Normal/A+, print CSS) |
-| [Fotoalbum-Help.html](Fotoalbum-Help.html) | English | Standalone offline English HTML guide (automatically shown when language is set to English) |
+| [Fotoalbum-Hilfe.html](Fotoalbum-Hilfe.html) | German | Standalone offline single-file HTML guide (embedded screenshots, A−/Normal/A+, print CSS); download it to view it |
+| [Fotoalbum-Help.html](Fotoalbum-Help.html) | English | Standalone offline English HTML guide (shown in the app when the language is English); download it to view it |
 | [Development guide](docs/development.md) | English | Project layout, architecture rules, CPU budget, i18n workflow, testing, and release checklist |
 | [Database reference](docs/database.md) | English | ER diagram, exact SQLite DDL (`catalog.sqlite3`, `thumbnails.sqlite3`), `database_location.json`, PRAGMAs, sync, switching, and backups |
-| [Architecture](docs/architecture.md) | English | 45,000-image design decisions, multi-core processing, and Step 2 album architecture |
-| [API reference](docs/api.md) | English | Auto-generated Python API reference (`mkdocstrings`) |
+| [Architecture](docs/architecture.md) | English | 45,000-image design decisions, multi-core processing, layer rules, and album architecture |
+| [Packaging](docs/packaging.md) | English | Building the Windows EXEs and the optional installer |
+| [API reference](docs/api.md) | English | Python API reference; its content is generated by `mkdocs build` (see below) |
 | [Changelog](CHANGELOG.md) | English | Release history and validation summaries |
 
 ## For developers
@@ -223,7 +251,8 @@ py -3 -m venv .venv
 - **Technical documentation** (code comments, docstrings, `README.md`,
   `CHANGELOG.md`, and developer docs under `docs/`): strictly **English**.
 - **User interface & end-user help** (`docs/guide.md`, `Fotoalbum-Hilfe.html`,
-  and in-app Help dialog): **simple, polite German** by default.
+  and in-app Help dialog): **simple, polite German** by default, with matching
+  English editions (`docs/guide-en.md`, `Fotoalbum-Help.html`).
 - **Bilingual GUI**: separate Android-style UTF-8 JSON dictionaries
   (`fotoalbum/ui/locales/de.json` and `en.json`). Switch languages live under
   **Settings (`Einstellungen`) → Display and language** or via `--lang en|de`.

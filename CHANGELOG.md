@@ -3,6 +3,13 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Documentation
+
+- `README.md` now links the Windows downloads, shows the full-size view and
+  Slideshow, describes the album picker marks, and lists the packaging guide.
+
 ## [2.13.0] - 2027-01-01
 
 ### Added
