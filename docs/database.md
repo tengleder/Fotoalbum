@@ -11,7 +11,7 @@ any image file unless permanent deletion is explicitly enabled in **Settings**.
 | Artifact | Default path | Adapter / owner | Purpose |
 | --- | --- | --- | --- |
 | Bootstrap pointer | `data/database_location.json` | `JsonStorageLocationStore` (`fotoalbum/infrastructure/storage_location.py`) | Records the user's chosen database directory across restarts |
-| Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, and UI preferences |
+| Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteFaceRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, face bounding-box counts (no identity embeddings), and UI preferences |
 | Startup backups | `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3` | `backup_catalog_database` (`fotoalbum/infrastructure/sqlite_backup.py`) | Automatic WAL-safe online backup copies of `catalog.sqlite3` created on startup (latest 10 retained) |
 | Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `480×360` JPEG preview BLOBs (regenerable cache) |
 | Error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `install_error_logging` (`main.py`) | Created lazily only on unhandled exceptions or fatal faults under `pythonw.exe` |
@@ -59,11 +59,32 @@ All files under `data/` are gitignored.
                   |                     +-----------------------------------+
                   | *                   | PK,FK album_id    INTEGER         |
                   +---------------------+ PK,FK picture_id  INTEGER         |
-                                        |       added_at    TEXT            |
+                  |                     |       added_at    TEXT            |
+                  |                     +-----------------------------------+
+                  |
+                  | 1 (ON DELETE CASCADE)
+                  +---------------------+-----------------------------------+
+                  |                     | picture_face_scans                |
+                  |                     +-----------------------------------+
+                  |                     | PK,FK picture_id  INTEGER         |
+                  |                     |       mtime_ns    INTEGER         |
+                  |                     +-----------------------------------+
+                  |
+                  | 1 (ON DELETE CASCADE)
+                  +---------------------+-----------------------------------+
+                                        | picture_faces                     |
+                                        +-----------------------------------+
+                                        | PK    id          INTEGER AI      |
+                                        | FK    picture_id  INTEGER         |
+                                        |       confidence  REAL            |
+                                        |       rel_width   REAL            |
+                                        |       rel_height  REAL            |
+                                        |       rel_area    REAL            |
                                         +-----------------------------------+
 
-  Secondary index:
-    idx_pictures_taken_at ON pictures (taken_at, path)
+  Secondary indexes:
+    idx_pictures_taken_at     ON pictures (taken_at, path)
+    idx_picture_faces_picture ON picture_faces (picture_id)
 
 
 +-----------------------+
@@ -126,7 +147,7 @@ Every adapter opens short-lived connections inside a `@contextmanager`
 | --- | --- | --- |
 | `timeout` | `30.0` s | Avoids spurious `database is locked` errors during concurrent reads/writes |
 | `PRAGMA journal_mode` | `WAL` | Concurrent readers without blocking writers; atomic commits |
-| `PRAGMA foreign_keys` | `ON` | Enforces `album_pictures` foreign keys and `ON DELETE CASCADE` (`SqlitePictureCatalog` and `SqliteAlbumRepository`) |
+| `PRAGMA foreign_keys` | `ON` | Enforces foreign keys and `ON DELETE CASCADE` (`SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteFaceRepository`) |
 | Commit / rollback | Explicit per context | Commits on clean exit, rolls back on exception |
 | Close | Always in `finally:` | Critical on Windows to prevent `WinError 32` when switching or deleting folders |
 
@@ -163,6 +184,20 @@ CREATE TABLE IF NOT EXISTS app_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS picture_face_scans (
+    picture_id INTEGER PRIMARY KEY REFERENCES pictures(id) ON DELETE CASCADE,
+    mtime_ns INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS picture_faces (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    picture_id INTEGER NOT NULL REFERENCES pictures(id) ON DELETE CASCADE,
+    confidence REAL NOT NULL,
+    rel_width REAL NOT NULL,
+    rel_height REAL NOT NULL,
+    rel_area REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_picture_faces_picture
+    ON picture_faces (picture_id);
 ```
 
 ### Table: `source_folders`
@@ -295,6 +330,42 @@ Currently stored keys (`fotoalbum/infrastructure/sqlite_settings.py`):
 | `allow_picture_deletion` | `"0"` (default) or `"1"` | Opt-in flag permitting permanent file/catalog/album deletion from the Viewer tab |
 | `default_pictures_seeded` | `"0"` or `"1"` | One-time marker ensuring the Windows default Pictures folder is added automatically once without re-adding it after manual removal |
 
+### Table: `picture_face_scans`
+
+Tracks which indexed photos have already been processed by local OpenCV YuNet
+face detection (`fotoalbum/infrastructure/sqlite_faces.py`), enabling fast
+incremental rescans when only new or modified photos are added.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `picture_id` | `INTEGER PRIMARY KEY` | FK → `pictures(id) ON DELETE CASCADE` |
+| `mtime_ns` | `INTEGER NOT NULL` | Modification time at the last face scan; skips unchanged photos on subsequent scans |
+
+### Table: `picture_faces`
+
+Stores lightweight bounding-box metrics for each detected face so the **People
+(`Personen`)** tab sliders filter 45,000+ photos instantaneously via SQL with
+zero re-scanning.
+
+| Column | Type & constraints | Description |
+| --- | --- | --- |
+| `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` | Row primary key |
+| `picture_id` | `INTEGER NOT NULL` | FK → `pictures(id) ON DELETE CASCADE` |
+| `confidence` | `REAL NOT NULL` | YuNet detection score (`0.0`–`1.0`) filtered by **Loose / Normal / Strict** (`0.65 / 0.80 / 0.90`) |
+| `rel_width` | `REAL NOT NULL` | Face bounding-box width relative to image width (`0.0`–`1.0`) filtered by **Min. face size** |
+| `rel_height` | `REAL NOT NULL` | Face bounding-box height relative to image height (`0.0`–`1.0`) |
+| `rel_area` | `REAL NOT NULL` | Face bounding-box area relative to image area (`0.0`–`1.0`) |
+
+**Index:** `idx_picture_faces_picture ON picture_faces (picture_id)`.
+
+- **Instant slider SQL query:** Filters `confidence >= ? AND rel_width >= ?`,
+  groups by `picture_id`, enforces `HAVING COUNT(f.id) >= 1` (plus
+  `AND COUNT(f.id) <= ?` when **Max faces** is not `Any`), and returns matches
+  ordered newest-first (`ORDER BY p.taken_at DESC, p.path DESC`).
+- **Privacy guarantee:** Only those four numeric box/score values are stored.
+  **No** biometric face embeddings, faceprints, landmarks, cropped face images,
+  or person names/identities are ever extracted or saved.
+
 ---
 
 ## Packed thumbnail cache database (`thumbnails.sqlite3`)
@@ -372,15 +443,16 @@ tab without restarting Fotoalbum (`main.py` `_open_storage_backend()` and
 1. `switch_storage_folder()` ignores no-op requests (same resolved path) and
    blocks switching while a sync is busy.
 2. `_open_storage_backend()` creates the target directory, opens
-   `SqliteSettingsStore`, `SqlitePictureCatalog`, `SqliteAlbumRepository` on
-   `<target_dir>/catalog.sqlite3`, opens `SqliteThumbnailCache` on
-   `<target_dir>/thumbnails.sqlite3`, and writes `<target_dir>` atomically to
-   `database_location.json`.
+   `SqliteSettingsStore`, `SqlitePictureCatalog`, `SqliteAlbumRepository`, and
+   `SqliteFaceRepository` on `<target_dir>/catalog.sqlite3`, opens
+   `SqliteThumbnailCache` on `<target_dir>/thumbnails.sqlite3`, and writes
+   `<target_dir>` atomically to `database_location.json`.
 3. `apply_storage_backend()` seeds the current `font_size` and `language` into
    the new `app_settings` if unset, clears any active date filter, drains and
    closes the old thumbnail provider (`loader.replace_provider(...)`), swaps the
    catalog (`controller.replace_catalog(...)`), refreshes the folder/database
-   panels, and rebinds `album_coordinator.replace_backend(...)`.
+   panels, and rebinds `album_coordinator.replace_backend(...)` and
+   `people_controller.replace_backend(...)`.
 4. If opening the target directory fails with `OSError` (for example an
    unwritable location), the previous backend remains active, the UI reverts
    the displayed path, and `error.database_folder_unwritable` is reported.
@@ -414,8 +486,9 @@ Run read-only queries with the project virtual environment:
   (avoiding Windows file-lock errors). Rotation keeps the latest **10**
   snapshots automatically (`DEFAULT_MAX_BACKUPS = 10`).
 - **Scope**: Only `catalog.sqlite3` (source folders, picture metadata, albums,
-  album references, and UI settings) is backed up. `thumbnails.sqlite3` is a
-  large regenerable cache and is intentionally skipped.
+  album references, UI settings, and face bounding-box scan tables) is backed
+  up — so restoring a backup preserves face-scan results without re-scanning.
+  `thumbnails.sqlite3` is a large regenerable cache and is intentionally skipped.
 - **Unwritable backup path**: Errors (`OSError`, `sqlite3.Error`) during the
   startup backup are suppressed so a read-only backup directory never prevents
   Fotoalbum from launching.

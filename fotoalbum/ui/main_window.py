@@ -1,4 +1,4 @@
-"""Main desktop window coordinating Viewer, Albums, and Settings tabs."""
+"""Main desktop window coordinating Viewer, Albums, People, and Settings tabs."""
 
 from __future__ import annotations
 
@@ -10,13 +10,9 @@ from PySide6.QtWidgets import QMainWindow
 from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, build_config
+from fotoalbum.application.face_service import FaceLibraryService
+from fotoalbum.domain import protocols as proto
 from fotoalbum.domain.models import DateRange, OrganizationSummary
-from fotoalbum.domain.protocols import (
-    BackupService,
-    CatalogInstaller,
-    SettingsStore,
-    StorageBackendFactory,
-)
 
 from . import styles, viewer_deletion
 from .album_coordinator import AlbumCoordinator
@@ -25,6 +21,7 @@ from .controller import LibraryController
 from .help_dialog import show_about_dialog, show_help_dialog
 from .i18n import Translator
 from .main_window_layout import build_main_window_ui, connect_main_window_signals
+from .people_controller import create_people_controller
 from .reference_checker import ReferenceCheckCoordinator, folders_differ_from_saved
 from .storage_switch import reset_window_databases, switch_window_storage
 from .thumbnail_loader import AsyncThumbnailLoader
@@ -40,16 +37,17 @@ class MainWindow(QMainWindow):
         translator: Translator,
         loader: AsyncThumbnailLoader,
         *,
-        settings_store: SettingsStore | None = None,
+        settings_store: proto.SettingsStore | None = None,
         initial_font_size: int = styles.DEFAULT_FONT_POINT_SIZE,
         initial_data_dir: Path = DEFAULT_DATA_DIR,
         default_data_dir: Path = DEFAULT_DATA_DIR,
         initial_allow_deletion: bool = False,
-        storage_switcher: StorageBackendFactory | None = None,
-        storage_resetter: StorageBackendFactory | None = None,
-        backup_service: BackupService | None = None,
-        catalog_installer: CatalogInstaller | None = None,
+        storage_switcher: proto.StorageBackendFactory | None = None,
+        storage_resetter: proto.StorageBackendFactory | None = None,
+        backup_service: proto.BackupService | None = None,
+        catalog_installer: proto.CatalogInstaller | None = None,
         album_service: AlbumService | None = None,
+        face_service: FaceLibraryService | None = None,
     ) -> None:
         """Initialize widgets, persisted preferences, and signal bindings."""
         super().__init__()
@@ -76,12 +74,13 @@ class MainWindow(QMainWindow):
         self.help_button, self.quit_button = w.help_button, w.quit_button
         self.warning_banner, self.date_filter_bar = w.warning_banner, w.date_filter_bar
         self.viewer_bar, self.preview_panel = w.viewer_bar, w.preview_panel
-        self.album_tab, self.settings_tab = w.album_tab, w.settings_tab
+        self.album_tab, self.people_tab, self.settings_tab = (
+            w.album_tab, w.people_tab, w.settings_tab
+        )  # fmt: skip
         s = w.settings_tab
         self.folder_panel, self.database_panel = s.folder_panel, s.database_panel
-        self.language_selector, self.font_size_spinbox = (
-            s.language_selector, s.font_size_spinbox
-        )  # fmt: skip
+        self.language_selector = s.language_selector
+        self.font_size_spinbox = s.font_size_spinbox
         self.status_label, self.progress_bar = w.status_label, w.progress_bar
         self.cancel_sync_button = w.cancel_sync_button
         self._deletion = viewer_deletion.ViewerDeletionController(
@@ -105,6 +104,7 @@ class MainWindow(QMainWindow):
         self.backup_controller = create_backup_controller(
             self, backup_service, catalog_installer
         )
+        self.people_controller = create_people_controller(self, face_service)
         connect_main_window_signals(
             self, w, self._deletion, controller, self._ref_checker
         )
@@ -113,8 +113,9 @@ class MainWindow(QMainWindow):
     def retranslate_ui(self) -> None:
         """Refresh every visible widget, tab title, banner, and message."""
         t, tr = self._translator.t, self._translator
+        keys = ("tab.pictures", "tab.albums", "tab.people", "tab.settings")
         self.setWindowTitle(f"{t('window.title')} {__version__}")
-        for idx, k in enumerate(("tab.pictures", "tab.albums", "tab.settings")):
+        for idx, k in enumerate(keys):
             self.tabs.setTabText(idx, t(k))
         self.about_button.setText(t("button.about"))
         self.help_button.setText(t("button.help"))
@@ -122,7 +123,7 @@ class MainWindow(QMainWindow):
         self.cancel_sync_button.setText(t("button.cancel"))
         for w in (
             self.warning_banner, self.date_filter_bar, self.viewer_bar,
-            self.preview_panel, self.album_tab, self.settings_tab,
+            self.preview_panel, self.album_tab, self.people_tab, self.settings_tab,
         ):  # fmt: skip
             w.retranslate_ui(tr)
         self.status_label.setText(self._state.render_status(tr))
@@ -133,6 +134,10 @@ class MainWindow(QMainWindow):
         styles.apply_readable_font(self._container, self._font_point_size)
         self.preview_panel.set_font_point_size(self._font_point_size)
         self.album_tab.set_font_point_size(self._font_point_size)
+        self.people_tab.set_font_point_size(self._font_point_size)
+        self.progress_bar.setMinimumWidth(
+            styles.progress_bar_min_width(self._font_point_size)
+        )
         if self._settings_store is not None:
             self._settings_store.save_font_size(self._font_point_size)
 
@@ -164,6 +169,7 @@ class MainWindow(QMainWindow):
     def _after_pictures_deleted(self) -> None:
         if self.album_coordinator is not None:
             self.album_coordinator.refresh()
+        self.people_controller.apply_filters()
         self._reload_viewer()
 
     def _current_viewer_summary(self) -> OrganizationSummary:
@@ -194,6 +200,10 @@ class MainWindow(QMainWindow):
             if not self.album_coordinator.is_subfolder_busy:
                 self.album_coordinator.refresh()
             return
+        if index == 2:
+            if not self.people_controller.is_busy:
+                self.people_controller.apply_filters()
+            return
         if index != 0 or self._controller.is_busy or not self._has_catalog_pictures:
             return
         if folders_differ_from_saved(
@@ -213,6 +223,7 @@ class MainWindow(QMainWindow):
         self.warning_banner.setVisible(False)
         if self.album_coordinator is not None:
             self.album_coordinator.refresh()
+        self.people_controller.apply_filters()
 
     def _on_data_dir_changed(self, target_dir: object) -> None:
         switch_window_storage(self, target_dir)
@@ -227,6 +238,7 @@ class MainWindow(QMainWindow):
             ref_checker=self._ref_checker, album_coordinator=self.album_coordinator,
             on_status=self._set_status, on_error=self._show_error,
             is_backup_busy=self.backup_controller.is_busy,
+            is_people_busy=self.people_controller.is_busy,
         )  # fmt: skip
 
     def _set_busy(self, busy: bool) -> None:
@@ -276,16 +288,6 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         """Cancel running workers and close immediately without blocking."""
-        self.hide()
-        if self._controller.is_busy:
-            self._controller.cancel_sync()
-            self._controller.wait_for_idle(2000)
-        if self.album_coordinator is not None:
-            self.album_coordinator.shutdown(2000)
-        self.backup_controller.shutdown(2000)
-        self._ref_checker.cancel_pending()
-        self._ref_checker.wait_for_idle(1000)
-        self.album_tab.shutdown()
-        self.preview_panel.shutdown()
-        self._loader.shutdown(2000)
-        event.accept()
+        from .main_window_layout import shutdown_main_window
+
+        shutdown_main_window(self, event)

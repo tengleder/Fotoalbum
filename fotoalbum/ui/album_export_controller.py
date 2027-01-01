@@ -72,6 +72,10 @@ class AlbumExportController(QObject):
         if self._is_sync_busy():
             self._on_status("status.busy", {})
             return False
+        people_ctrl = getattr(self._parent_widget, "people_controller", None)
+        if people_ctrl is not None and people_ctrl.is_busy:
+            self._on_status("status.faces_busy", {})
+            return False
         backup_ctrl = getattr(self._parent_widget, "backup_controller", None)
         if backup_ctrl is not None and backup_ctrl.is_busy:
             self._on_status("status.backup_busy", {})

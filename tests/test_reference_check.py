@@ -213,7 +213,7 @@ class ReferenceCheckWindowTests(unittest.TestCase):
                 check_references=False,
             )
             try:
-                window.tabs.setCurrentIndex(2)
+                window.tabs.setCurrentIndex(3)
                 window.folder_panel.folder_list.addItem(str(root / "extra"))
                 with patch.object(
                     window, "check_references_async", return_value=True
@@ -246,7 +246,7 @@ class ReferenceCheckWindowTests(unittest.TestCase):
                 check_references=False,
             )
             try:
-                window.tabs.setCurrentIndex(2)
+                window.tabs.setCurrentIndex(3)
                 window.folder_panel.folder_list.setCurrentRow(0)
                 window.folder_panel.remove_button.click()
                 self.assertEqual(window.folder_panel.selected_folders(), ())

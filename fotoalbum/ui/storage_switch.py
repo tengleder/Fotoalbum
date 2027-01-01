@@ -19,6 +19,7 @@ from .date_filter_bar import DateFilterBar
 from .folder_bar import FolderSelectionPanel
 from .i18n import Translator
 from .thumbnail_loader import AsyncThumbnailLoader
+from .viewer_deletion import reset_busy_status_key
 
 if TYPE_CHECKING:
     from .album_coordinator import AlbumCoordinator
@@ -96,13 +97,14 @@ def switch_storage_folder(
     database_panel: DatabaseFolderPanel,
     album_coordinator: AlbumCoordinator | None = None,
     is_backup_busy: bool = False,
+    is_people_busy: bool = False,
 ) -> StorageSwitchOutcome | None:
     """Validate, open, and apply a new database directory with safe rollback."""
     if not isinstance(target_dir, Path) or controller.is_busy:
         return None
     if album_coordinator is not None and album_coordinator.is_busy:
         return None
-    if is_backup_busy:
+    if is_backup_busy or is_people_busy:
         return None
     if target_dir.resolve() == current_dir.resolve():
         return None
@@ -156,21 +158,17 @@ def reset_storage_databases(
     album_coordinator: AlbumCoordinator | None,
     on_status: Callable[[str, dict[str, object]], None],
     is_backup_busy: bool = False,
+    is_people_busy: bool = False,
 ) -> StorageSwitchOutcome | None:
     """Confirm twice, wipe SQLite DB files, clear caches, and rebind empty DB."""
-    if controller.is_busy:
-        on_status("status.busy", {})
-        return None
-    if album_coordinator is not None and album_coordinator.is_busy:
-        key = (
-            "status.albums_from_subfolders_busy"
-            if album_coordinator.is_subfolder_busy
-            else "status.export_busy"
-        )
-        on_status(key, {})
-        return None
-    if is_backup_busy:
-        on_status("status.backup_busy", {})
+    busy_key = reset_busy_status_key(
+        controller=controller,
+        album_coordinator=album_coordinator,
+        is_backup_busy=is_backup_busy,
+        is_people_busy=is_people_busy,
+    )
+    if busy_key is not None:
+        on_status(busy_key, {})
         return None
     if storage_resetter is None or not confirm_reset_databases(parent, translator):
         return None
@@ -230,6 +228,7 @@ def switch_window_storage(window: object, target_dir: object) -> None:
         database_panel=w.database_panel,
         album_coordinator=w.album_coordinator,
         is_backup_busy=w.backup_controller.is_busy,
+        is_people_busy=w.people_controller.is_busy,
     )
     apply_storage_switch_to_window(w, outcome)
 
@@ -258,6 +257,7 @@ def reset_window_databases(window: object) -> None:
         album_coordinator=w.album_coordinator,
         on_status=w._set_status,
         is_backup_busy=w.backup_controller.is_busy,
+        is_people_busy=w.people_controller.is_busy,
     )
     apply_storage_switch_to_window(w, outcome)
 
@@ -285,6 +285,8 @@ def apply_storage_switch_to_window(
     win._deletion.set_settings_store(outcome.backend.settings_store)
     win.settings_tab.set_allow_deletion(outcome.allow_deletion)
     win._deletion.set_allowed(outcome.allow_deletion)
+    b = outcome.backend
+    win.people_controller.replace_backend(b.faces, b.thumbnails)
     if outcome.status_key is not None:
         win._set_status(outcome.status_key, outcome.status_params)
     if outcome.summary is not None and outcome.summary.picture_count > 0:

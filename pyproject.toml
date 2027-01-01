@@ -1,6 +1,6 @@
 [project]
 name = "fotoalbum"
-version = "2.7.1"
+version = "2.8.0"
 description = "Desktop Qt 6 application for organizing pictures"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 dependencies = [
     "PySide6>=6.10,<7",
     "Pillow>=11,<14",
+    "opencv-python-headless>=4.10,<6",
 ]
 
 [tool.ruff]
@@ -33,7 +34,7 @@ warn_unreachable = true
 files = ["main.py", "fotoalbum"]
 
 [[tool.mypy.overrides]]
-module = ["PIL", "PIL.*"]
+module = ["PIL", "PIL.*", "cv2", "cv2.*", "numpy", "numpy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

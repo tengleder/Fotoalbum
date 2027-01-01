@@ -18,17 +18,21 @@ from typing import IO, TYPE_CHECKING
 from fotoalbum import __version__
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.config import DEFAULT_DATA_DIR, DEFAULT_STORAGE_CONFIG_PATH
+from fotoalbum.application.face_service import FaceLibraryService
 from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.application.runtime_paths import (
     default_app_icon_path,
+    default_face_model_path,
     set_windows_app_id,
 )
 from fotoalbum.domain.protocols import StorageBackend
+from fotoalbum.infrastructure.face_detector import YuNetFaceDetector
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.full_backup import TarBackupService
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_backup import backup_catalog_database
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
+from fotoalbum.infrastructure.sqlite_faces import SqliteFaceRepository
 from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
 from fotoalbum.infrastructure.storage_location import JsonStorageLocationStore
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
@@ -49,16 +53,14 @@ def _open_storage_backend(
     settings_store = SqliteSettingsStore(db_path)
     catalog = SqlitePictureCatalog(db_path)
     albums = SqliteAlbumRepository(db_path)
+    faces = SqliteFaceRepository(db_path)
     thumbnails = SqliteThumbnailCache(target_dir / "thumbnails.sqlite3")
     if location_store is not None:
         location_store.save_data_dir(target_dir)
     return StorageBackend(
-        data_dir=target_dir,
-        catalog=catalog,
-        albums=albums,
-        thumbnails=thumbnails,
-        settings_store=settings_store,
-    )
+        data_dir=target_dir, catalog=catalog, albums=albums,
+        thumbnails=thumbnails, settings_store=settings_store, faces=faces,
+    )  # fmt: skip
 
 
 _RESET_DB_FILES: tuple[str, ...] = (
@@ -147,6 +149,15 @@ def create_main_window(
     if should_seed:
         service.ensure_default_pictures_folder(backend.settings_store)
     album_service = AlbumService(repository=backend.albums)
+    face_service = (
+        FaceLibraryService(
+            backend.faces,
+            YuNetFaceDetector(default_face_model_path()),
+            backend.thumbnails,
+        )
+        if backend.faces is not None
+        else None
+    )
     controller = LibraryController(service=service)
     loader = AsyncThumbnailLoader(provider=backend.thumbnails)
     translator = Translator(language=active_lang)
@@ -168,6 +179,7 @@ def create_main_window(
         backup_service=TarBackupService(),
         catalog_installer=_install_restored_catalog,
         album_service=album_service,
+        face_service=face_service,
     )
     if load_cached:
         summary = controller.load_cached_library()

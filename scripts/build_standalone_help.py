@@ -25,6 +25,8 @@ _CSS = """
   --accent-dark: #1e3a8a;
   --album-bg: #fffaf0;
   --album-border: #b45309;
+  --people-bg: #f4fdfb;
+  --people-border: #0f766e;
   --safe-bg: #f0fff4;
   --safe-border: #2f855a;
   --safe-ink: #22543d;
@@ -85,6 +87,10 @@ main { max-width: 980px; margin: 24px auto 48px; padding: 0 20px; }
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 .card-album { border-left: 6px solid var(--album-border); background: var(--album-bg); }
+.card-people {
+  border-left: 6px solid var(--people-border);
+  background: var(--people-bg);
+}
 .card-viewer { border-left: 6px solid var(--accent); }
 h1 { margin: 0 0 8px; font-size: 1.85em; color: var(--accent-dark); }
 h2 {
@@ -94,6 +100,30 @@ h2 {
   margin: 0 0 14px;
   font-size: 1.35em;
   color: var(--accent-dark);
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 1.12em;
+  color: var(--people-border);
+}
+.help-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 16px;
+  background: #ffffff;
+  font-size: 0.94em;
+}
+.help-table th,
+.help-table td {
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.help-table th {
+  background: #e6fffa;
+  color: #115e59;
+  font-weight: 700;
 }
 .badge {
   display: inline-flex;
@@ -109,6 +139,7 @@ h2 {
   font-size: 1em;
 }
 .badge-album { background: var(--album-border); }
+.badge-people { background: var(--people-border); }
 .safe-box {
   background: var(--safe-bg);
   border-left: 6px solid var(--safe-border);
@@ -229,6 +260,7 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     img_main = _embed_png(images_dir, "gui-main-de.png")
     img_viewer = _embed_png(images_dir, "gui-viewer-de.png")
     img_albums = _embed_png(images_dir, "gui-albums-de.png")
+    img_people = _embed_png(images_dir, "gui-people-de.png")
     img_settings = _embed_png(images_dir, "gui-settings-de.png")
 
     body = f"""  <section class="card">
@@ -241,6 +273,8 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           ansehen.</li>
       <li><strong>Gelb/Orange – „Alben“:</strong> Fotoalben anlegen und
           zusammenstellen.</li>
+      <li><strong>Türkis – „Personen“:</strong> Fotos mit Gesichtern lokal
+          finden und mit Reglern filtern.</li>
       <li><strong>Grau – „Einstellungen“:</strong> Ordner, Schriftgröße,
           Sprache und Sicherheit.</li>
     </ul>
@@ -269,9 +303,12 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
         Reiter „Alben“ (gelb/orange): Eigene Alben erstellen &amp; exportieren
       </a></li>
       <li><a href="#kapitel-5">
+        Reiter „Personen“ (türkis): Fotos mit Gesichtern finden
+      </a></li>
+      <li><a href="#kapitel-6">
         Datenbank, Schriftgröße, Datensicherung &amp; Gefahrenbereich
       </a></li>
-      <li><a href="#kapitel-6">Keine Angst – häufige Fragen</a></li>
+      <li><a href="#kapitel-7">Keine Angst – häufige Fragen</a></li>
     </ol>
   </section>
 
@@ -400,8 +437,179 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     </figure>
   </section>
 
-  <section class="card" id="kapitel-5">
-    <h2><span class="badge">5</span>
+  <section class="card card-people" id="kapitel-5">
+    <h2><span class="badge badge-people">5</span>
+      Reiter „Personen“ (türkis): Fotos mit Gesichtern finden
+    </h2>
+    <p>Im türkisen Reiter <span class="ui">Personen</span> sucht Fotoalbum
+       komplett lokal auf Ihrem Computer nach Fotos mit Gesichtern –
+       <strong>ohne Namens-Erkennung und ohne biometrische
+       Gesichtsabdrücke</strong>. Gespeichert werden nur Anzahl, relative Größe
+       und Erkennungs-Sicherheit der gefundenen Gesichter.</p>
+
+    <h3>Schritt 1: Fotos prüfen („Personen suchen“)</h3>
+    <p>Klicken Sie oben rechts auf <span class="ui">Personen suchen</span>. Ein
+       Fortschrittsbalken zeigt den Stand; mit
+       <span class="ui">Abbrechen</span> stoppen Sie jederzeit sicher.</p>
+    <p><strong>Wichtig:</strong> Dieser Knopf prüft immer nur
+       <strong>neue, geänderte oder noch nicht geprüfte</strong> Fotos. Sobald
+       alle Bilder geprüft sind, startet kein neuer Suchlauf – unten erscheint
+       der Hinweis <em>„Alle Bilder sind bereits auf Gesichter geprüft.“</em>
+       Wenn Sie nur die Regler verschieben, müssen Sie
+       <span class="ui">Personen suchen</span> <strong>nicht</strong> noch
+       einmal drücken.</p>
+
+    <h3>Schritt 2: Die drei Filter-Einstellungen genau erklärt (wirken sofort)</h3>
+    <p>Oben sehen Sie <span class="ui">Gefunden: X Bilder (Y von Z geprüft)</span>.
+       Sobald Sie einen Regler bewegen oder die Genauigkeit umschalten,
+       aktualisiert sich die Auswahl <strong>sofort</strong>. Die
+       Standardeinstellung ist <strong>5&nbsp;%</strong>,
+       <strong>Alle</strong> und <strong>Normal</strong>.</p>
+    <table class="help-table">
+      <thead>
+        <tr>
+          <th>Einstellung</th>
+          <th>Nach links / lockerer</th>
+          <th>Nach rechts / strenger</th>
+          <th>Standard</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Mindest-Gesichtsgröße</strong></td>
+          <td><strong>Mehr Bilder</strong> – auch kleine Gesichter
+              weiter weg (ab 2&nbsp;%)</td>
+          <td><strong>Weniger Bilder</strong> – nur große Nahaufnahmen
+              (bis 30&nbsp;%)</td>
+          <td><strong>5&nbsp;%</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Max. Gesichter</strong></td>
+          <td><strong>Weniger Bilder</strong> – Einzelporträts
+              (<em>bis&nbsp;1</em>) oder kleine Gruppen</td>
+          <td><strong>Mehr Bilder</strong> – bis&nbsp;10 Gesichter oder
+              <em>Alle</em> (ohne Limit)</td>
+          <td><strong>Alle</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Genauigkeit</strong></td>
+          <td><strong>Locker</strong> – mehr Bilder (auch seitliche Gesichter)</td>
+          <td><strong>Streng</strong> – weniger Bilder (nur sehr deutliche
+              Gesichter)</td>
+          <td><strong>Normal</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Mindest-Gesichtsgröße (2&nbsp;% bis 30&nbsp;%):</strong>
+          Legt fest, wie breit ein Gesicht mindestens sein muss – gemessen in
+          Prozent der <strong>gesamten Bildbreite</strong>. Zum Vorstellen bei
+          einem 10&nbsp;cm breiten Foto: <strong>5&nbsp;%</strong> entspricht
+          einem ca. 0,5&nbsp;cm breiten Gesicht, <strong>30&nbsp;%</strong>
+          einem ca. 3&nbsp;cm breiten Gesicht (fast ein Drittel der
+          Bildbreite!).
+          <ul>
+            <li><strong>Nach links ziehen</strong> zeigt <strong>mehr</strong>
+                Fotos, weil auch kleinere Gesichter aus größerer Entfernung
+                mitgezählt werden.</li>
+            <li><strong>Nach rechts ziehen</strong> zeigt
+                <strong>deutlich weniger</strong> Fotos – nur noch echte
+                Nahaufnahmen/Porträts.</li>
+            <li>Gesichter, die kleiner als dieser Wert sind, werden auch bei
+                <span class="ui">Max. Gesichter</span> nicht mitgezählt.</li>
+          </ul>
+      </li>
+      <li><strong>Max. Gesichter (bis&nbsp;1 … bis&nbsp;10 oder Alle):</strong>
+          Begrenzt die <strong>höchste Anzahl erkannter Gesichter pro
+          Foto</strong>, um große Menschenmengen auszublenden.
+          <ul>
+            <li><strong>Nach links ziehen</strong> engt die Auswahl ein:
+                <em>bis&nbsp;1</em> zeigt nur Einzelporträts,
+                <em>bis&nbsp;2</em> zeigt Einzelpersonen und Paare,
+                <em>bis&nbsp;3–4</em> zeigt auch kleine Familiengruppen.</li>
+            <li><strong>Nach rechts ziehen</strong> erlaubt größere Gruppen bis
+                hin zu <em>Alle</em> (keine Obergrenze).</li>
+          </ul>
+      </li>
+      <li><strong>Genauigkeit (Locker / Normal / Streng):</strong>
+          Bestimmt, wie sicher sich Fotoalbum sein muss, dass etwas wirklich ein
+          Gesicht ist.
+          <ul>
+            <li><strong>Locker:</strong> Findet besonders viele Fotos, auch
+                bei seitlichen oder leicht unscharfen Gesichtern. Selten können
+                aber auch Gesichter auf Plakaten, Statuen oder Bildschirmen
+                auftauchen.</li>
+            <li><strong>Normal:</strong> Empfohlene Standardeinstellung für die
+                meisten Fotosammlungen.</li>
+            <li><strong>Streng:</strong> Zeigt nur sehr deutlich und eindeutig
+                erkennbare Gesichter – ideal, wenn Sie möglichst wenige
+                Fehltreffer möchten.</li>
+          </ul>
+      </li>
+      <li><strong>Wichtiger Unterschied zu „Bildgröße“ darunter:</strong>
+          Der Regler <span class="ui">Bildgröße</span>
+          (<span class="ui">Kleiner</span> / <span class="ui">Größer</span> /
+          <span class="ui">Vollbild</span>) direkt unter dem türkisen Kasten
+          verändert <strong>nur die Anzeigegröße auf dem Bildschirm</strong> –
+          er hat keinen Einfluss auf die Gesichtersuche.</li>
+    </ul>
+
+    <h3>Welche Einstellung wofür?</h3>
+    <table class="help-table">
+      <thead>
+        <tr>
+          <th>Was möchten Sie sehen?</th>
+          <th>Mindest-Gesichtsgröße</th>
+          <th>Max. Gesichter</th>
+          <th>Genauigkeit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Alle Fotos mit Menschen</td>
+          <td><strong>2&nbsp;% – 4&nbsp;%</strong></td>
+          <td><strong>Alle</strong></td>
+          <td><strong>Locker</strong></td>
+        </tr>
+        <tr>
+          <td>Normale Familien- &amp; Urlaubsfotos</td>
+          <td><strong>5&nbsp;%</strong></td>
+          <td><strong>Alle</strong></td>
+          <td><strong>Normal</strong></td>
+        </tr>
+        <tr>
+          <td>Nur Einzelporträts &amp; Paare</td>
+          <td><strong>8&nbsp;% – 12&nbsp;%</strong></td>
+          <td><strong>bis&nbsp;2</strong></td>
+          <td><strong>Normal</strong> oder <strong>Streng</strong></td>
+        </tr>
+        <tr>
+          <td>Nur sehr nahe Großaufnahmen</td>
+          <td><strong>15&nbsp;% – 25&nbsp;%</strong></td>
+          <td><strong>bis&nbsp;3</strong></td>
+          <td><strong>Streng</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Schritt 3: Auswahl als Album speichern („Als Album speichern...“)</h3>
+    <p>Mit <span class="ui">Als Album speichern...</span> übernehmen Sie die
+       gerade sichtbare Auswahl in ein normales Lesezeichen-Album (Standardname
+       <span class="ui">Personen</span>). Falls dieses Album schon existiert,
+       können Sie die Bilder <span class="ui">Hinzufügen</span> oder den Inhalt
+       <span class="ui">Ersetzen</span>. Ihre Originalfotos bleiben völlig
+       unverändert.</p>
+    <figure>
+      <img src="{img_people}" alt="Reiter Personen mit Schiebereglern">
+      <figcaption>
+        Der türkise Reiter „Personen“ mit lokalen Schiebereglern, kurzem
+        Hinweis und direkter Vorschau.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="kapitel-6">
+    <h2><span class="badge">6</span>
       Datenbank, Schriftgröße, Datensicherung &amp; Gefahrenbereich
     </h2>
     <ul>
@@ -438,8 +646,8 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     </ul>
   </section>
 
-  <section class="card" id="kapitel-6">
-    <h2><span class="badge">6</span>Keine Angst – häufige Fragen</h2>
+  <section class="card" id="kapitel-7">
+    <h2><span class="badge">7</span>Keine Angst – häufige Fragen</h2>
     <ul>
       <li><strong>„Ich habe mich verklickt – ist ein Foto jetzt weg?“</strong>
           Nein! Solange das Löschen ausgeschaltet ist, kann Fotoalbum kein Bild
@@ -463,6 +671,10 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           Fotoalbum erkennt Änderungen automatisch und fragt, ob das
           Inhaltsverzeichnis aktualisiert werden soll. Falls Sie ablehnen,
           erscheint oben ein deutlicher gelber Hinweis.</li>
+      <li><strong>„Speichert Fotoalbum biometrische Gesichtsdaten?“</strong>
+          Nein! Im Reiter <span class="ui">Personen</span> werden nur Anzahl,
+          Größe und Sicherheit der gefundenen Gesichter lokal gespeichert –
+          keine Namen, Bildausschnitte oder Gesichtsabdrücke.</li>
       <li><strong>Statuszeile, Über, Hilfe &amp; Beenden:</strong> Unten zeigt
           die Statuszeile in klarem Deutsch, was gerade passiert. Oben rechts
           finden Sie <span class="ui">Über</span>, <span class="ui">Hilfe</span>
@@ -491,6 +703,7 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     img_main = _embed_png(images_dir, "gui-main-en.png")
     img_viewer = _embed_png(images_dir, "gui-viewer-en.png")
     img_albums = _embed_png(images_dir, "gui-albums-en.png")
+    img_people = _embed_png(images_dir, "gui-people-en.png")
     img_settings = _embed_png(images_dir, "gui-settings-en.png")
 
     body = f"""  <section class="card">
@@ -502,6 +715,8 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>Blue — “Viewer”:</strong> Browse photos and albums calmly.</li>
       <li><strong>Warm amber — “Albums”:</strong> Create and organize photo
           albums.</li>
+      <li><strong>Teal — “People”:</strong> Find photos with faces locally and
+          filter them live with sliders.</li>
       <li><strong>Slate — “Settings”:</strong> Folders, text size, language,
           and safety options.</li>
     </ul>
@@ -529,9 +744,12 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
         “Albums” tab (warm amber): Create &amp; export albums
       </a></li>
       <li><a href="#chapter-5">
+        “People” tab (teal): Find photos with faces locally
+      </a></li>
+      <li><a href="#chapter-6">
         Database, text size, full backup &amp; Danger Zone
       </a></li>
-      <li><a href="#chapter-6">Don’t worry — frequently asked questions</a></li>
+      <li><a href="#chapter-7">Don’t worry — frequently asked questions</a></li>
     </ol>
   </section>
 
@@ -651,8 +869,170 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     </figure>
   </section>
 
-  <section class="card" id="chapter-5">
-    <h2><span class="badge">5</span>
+  <section class="card card-people" id="chapter-5">
+    <h2><span class="badge badge-people">5</span>
+      “People” tab (teal): Find photos with faces locally
+    </h2>
+    <p>In the teal <span class="ui">People</span> tab, Fotoalbum searches
+       locally on your computer for photos containing faces — <strong>with no
+       identity naming and no biometric faceprints stored</strong>. Only the
+       count, relative size, and detection confidence of found faces are
+       saved.</p>
+
+    <h3>Step 1: Scan photos once (“Find people”)</h3>
+    <p>Click <span class="ui">Find people</span> in the top right. A progress
+       bar shows progress, and <span class="ui">Cancel</span> stops safely at
+       any time.</p>
+    <p><strong>Important:</strong> This button only scans
+       <strong>new, modified, or not-yet-scanned</strong> photos. Once all
+       photos are scanned, clicking it again skips scanning and shows
+       <em>“All pictures have already been scanned for faces.”</em> Moving the
+       sliders <strong>never</strong> requires clicking
+       <span class="ui">Find people</span> again.</p>
+
+    <h3>Step 2: How the three filter controls work (instant updates)</h3>
+    <p>At the top, <span class="ui">Found: X pictures (Y of Z scanned)</span>
+       shows how many scanned photos match right now. Moving any slider or
+       changing strictness updates the grid <strong>immediately</strong>.
+       Defaults are <strong>5%</strong>, <strong>Any</strong>, and
+       <strong>Normal</strong>.</p>
+    <table class="help-table">
+      <thead>
+        <tr>
+          <th>Control</th>
+          <th>Left / looser</th>
+          <th>Right / stricter</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Min. face size</strong></td>
+          <td><strong>More pictures</strong> — includes smaller distant faces
+              (down to 2%)</td>
+          <td><strong>Fewer pictures</strong> — close-ups only (up to 30%)</td>
+          <td><strong>5%</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Max faces</strong></td>
+          <td><strong>Fewer pictures</strong> — solo portraits
+              (<em>up to 1</em>) or small groups</td>
+          <td><strong>More pictures</strong> — up to 10 faces or
+              <em>Any</em> (no limit)</td>
+          <td><strong>Any</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Strictness</strong></td>
+          <td><strong>Loose</strong> — more pictures (including angled faces)</td>
+          <td><strong>Strict</strong> — fewer pictures (very clear faces only)</td>
+          <td><strong>Normal</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Min. face size (2% to 30%):</strong>
+          Sets how wide a face must be as a percentage of the
+          <strong>entire photo width</strong>. On a 10&nbsp;cm wide print,
+          <strong>5%</strong> is about a 0.5&nbsp;cm wide face, while
+          <strong>30%</strong> is about 3&nbsp;cm wide (nearly a third of the
+          entire photo width!).
+          <ul>
+            <li><strong>Sliding left</strong> shows <strong>more</strong>
+                pictures because smaller, more distant faces are included.</li>
+            <li><strong>Sliding right</strong> shows <strong>far fewer</strong>
+                pictures — only close-up portraits.</li>
+            <li>Faces smaller than this threshold are also excluded from the
+                <span class="ui">Max faces</span> count.</li>
+          </ul>
+      </li>
+      <li><strong>Max faces (up to 1 … up to 10 or Any):</strong>
+          Caps the <strong>maximum number of detected faces per photo</strong>,
+          filtering out large crowds at events or street scenes.
+          <ul>
+            <li><strong>Sliding left</strong> narrows results:
+                <em>up to 1</em> keeps solo portraits, <em>up to 2</em> keeps
+                individuals and couples, and <em>up to 3–4</em> keeps small
+                family groups.</li>
+            <li><strong>Sliding right</strong> allows larger groups all the way
+                to <em>Any</em> (no upper limit).</li>
+          </ul>
+      </li>
+      <li><strong>Strictness (Loose / Normal / Strict):</strong>
+          Controls how certain Fotoalbum must be that a detected region really
+          is a face.
+          <ul>
+            <li><strong>Loose:</strong> Finds more photos, including angled
+                or slightly shadowed faces. Occasionally it may also match
+                posters, statues, or screens.</li>
+            <li><strong>Normal:</strong> Recommended balanced default for most
+                collections.</li>
+            <li><strong>Strict:</strong> Keeps only very clear, unmistakable
+                faces — ideal when you want the fewest false matches.</li>
+          </ul>
+      </li>
+      <li><strong>Different from “Picture size” directly below:</strong>
+          The <span class="ui">Picture size</span> slider
+          (<span class="ui">Smaller</span> / <span class="ui">Larger</span> /
+          <span class="ui">Full window</span>) underneath the teal panel only
+          changes the <strong>on-screen thumbnail size</strong> — it never
+          affects face filtering.</li>
+    </ul>
+
+    <h3>Practical examples</h3>
+    <table class="help-table">
+      <thead>
+        <tr>
+          <th>What do you want to see?</th>
+          <th>Min. face size</th>
+          <th>Max faces</th>
+          <th>Strictness</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Every photo with people</td>
+          <td><strong>2% – 4%</strong></td>
+          <td><strong>Any</strong></td>
+          <td><strong>Loose</strong></td>
+        </tr>
+        <tr>
+          <td>Everyday family &amp; vacation shots</td>
+          <td><strong>5%</strong></td>
+          <td><strong>Any</strong></td>
+          <td><strong>Normal</strong></td>
+        </tr>
+        <tr>
+          <td>Solo portraits &amp; couples only</td>
+          <td><strong>8% – 12%</strong></td>
+          <td><strong>up to 2</strong></td>
+          <td><strong>Normal</strong> or <strong>Strict</strong></td>
+        </tr>
+        <tr>
+          <td>Close-ups only</td>
+          <td><strong>15% – 25%</strong></td>
+          <td><strong>up to 3</strong></td>
+          <td><strong>Strict</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Step 3: Save selection to an album (“Save to album...”)</h3>
+    <p>Click <span class="ui">Save to album...</span> to store the currently
+       visible photos in a regular bookmark album (default name
+       <span class="ui">People</span>). If that album already exists, you can
+       choose <span class="ui">Add</span> or <span class="ui">Replace</span>.
+       Original photos on disk remain completely untouched.</p>
+    <figure>
+      <img src="{img_people}" alt="People tab with live face-detection sliders">
+      <figcaption>
+        The teal People tab with local face-detection sliders, short tip, and
+        instant live preview.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="chapter-6">
+    <h2><span class="badge">6</span>
       Database, text size, full backup &amp; Danger Zone
     </h2>
     <ul>
@@ -686,8 +1066,8 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     </ul>
   </section>
 
-  <section class="card" id="chapter-6">
-    <h2><span class="badge">6</span>Don’t worry — frequently asked questions</h2>
+  <section class="card" id="chapter-7">
+    <h2><span class="badge">7</span>Don’t worry — frequently asked questions</h2>
     <ul>
       <li><strong>“I misclicked — did I lose a photo?”</strong>
           No! While deletion is disabled in Settings, Fotoalbum cannot delete a
@@ -707,6 +1087,10 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>“Changed folders or pictures?”</strong>
           Fotoalbum detects changes automatically and offers to update the
           catalog. If skipped, a clear amber banner appears at the top.</li>
+      <li><strong>“Does Fotoalbum store biometric faceprints?”</strong>
+          No! The <span class="ui">People</span> tab stores only face count,
+          relative box size, and confidence locally — never names, cropped
+          faces, or biometric embeddings.</li>
       <li><strong>Status bar, About, Help &amp; Close:</strong> The bottom
           status bar explains what is happening in plain English. Top-right
           buttons open <span class="ui">About</span>, <span class="ui">Help</span>,

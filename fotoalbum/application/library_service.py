@@ -87,6 +87,10 @@ class PictureLibraryService:
         """Return ``True`` when the catalog has saved folders or pictures."""
         return bool(self._catalog.load_folders()) or self._catalog.count_pictures() > 0
 
+    def count_pictures(self) -> int:
+        """Return the total number of indexed pictures ignoring filters."""
+        return self._catalog.count_pictures()
+
     def delete_pictures(self, pictures: Sequence[PictureItem]) -> DeletePicturesResult:
         """Delete files from disk and remove corresponding catalog rows."""
         deleted_ids: list[int] = []

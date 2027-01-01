@@ -23,10 +23,10 @@ for **Fotoalbum**.
 | --- | --- |
 | `main.py` | Composition root and CLI entry point (`--version`, `--lang`) |
 | `fotoalbum/__init__.py` | Package metadata and canonical `__version__` string |
-| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `cloud_files.py`, `reference_check.py`, `timeline.py` |
-| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
-| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_settings.py`, `thumbnail_cache.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
-| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
+| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`, `face_models.py`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `cloud_files.py`, `reference_check.py`, `timeline.py` |
+| `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`, `face_service.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
+| `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_faces.py`, `sqlite_settings.py`, `thumbnail_cache.py`), local OpenCV YuNet detector (`face_detector.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_reader.py`, `concurrency.py` |
+| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators, export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), People face detection (`people_tab_layout.py`, `people_tab.py`, `people_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
 | `scripts/build_standalone_help.py` | Builds the single-file offline guides `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) with Base64-embedded screenshots |
 | `scripts/generate_app_icon.py` | Generates `assets/fotoalbum.png` and multi-size `assets/fotoalbum.ico` via Pillow |
 | `scripts/build_exe.py` | Validates inputs, generates Windows `VSVersionInfo`, and runs PyInstaller (`--onedir` / `--onefile`) |
@@ -45,7 +45,7 @@ One-way dependencies are enforced automatically by AST checks in
 | --- | --- | --- |
 | `fotoalbum.domain` | Python stdlib only | `PySide6`, `application`, `infrastructure`, `ui` |
 | `fotoalbum.application` | stdlib, `domain` | `PySide6`, `infrastructure`, `ui` |
-| `fotoalbum.infrastructure` | stdlib, `PIL`, `domain` | `PySide6`, `ui` |
+| `fotoalbum.infrastructure` | stdlib, `PIL`, `cv2`, `numpy`, `domain` | `PySide6`, `ui` |
 | `fotoalbum.ui` | stdlib, `PySide6`, `domain`, `application` | `infrastructure` |
 | `main.py` | All layers | — |
 
@@ -75,7 +75,8 @@ pointer:
 
 - `data/database_location.json` — active database folder pointer.
 - `<data_dir>/catalog.sqlite3` — `source_folders`, `pictures`, `albums`,
-  `album_pictures`, and `app_settings`.
+  `album_pictures`, `app_settings`, `picture_face_scans`, and `picture_faces`
+  (box sizes & confidence only — never identity embeddings).
 - `<data_dir>/thumbnails.sqlite3` — packed `480×360` JPEG preview BLOB cache.
 
 See the dedicated [Database reference](database.md) for the ER diagram, exact
@@ -100,9 +101,10 @@ All background worker pools share a single policy in
 | --- | --- | --- |
 | `exif_reader.resolve_dates_in_parallel()` | `ThreadPoolExecutor` | `detect_worker_count(max_workers)` (64 KB header reads) |
 | `SqliteThumbnailCache.prewarm_thumbnails()` | `ThreadPoolExecutor` | `detect_worker_count(max_workers)` (GIL-releasing Pillow JPEG encode) |
+| `FaceLibraryService.scan_pictures()` | `ThreadPoolExecutor` | `compute_background_worker_count()`; continuous sliding-window scheduling (`FIRST_COMPLETED`, `max_in_flight = max(workers * 4, 64)`), `cv2.setNumThreads(1)` per OpenCV worker, JPEG `draft` + shrink-before-rotate `480px` decode, cached `480×360` thumbnails first, committing 64-photo WAL batches |
 | `AsyncThumbnailLoader` | `QThreadPool` | `compute_background_worker_count()`; LIFO visible queue (cap 96) + throttled idle background pre-warm (`max(1, min(4, workers // 4))`, pausable via `set_background_paused()`) |
 | `AsyncOriginalLoader` | `QThreadPool` | `min(2, compute_background_worker_count())` for full-resolution viewing & neighbor prefetch |
-| `TaskWorker` (`worker.py`) | `QThread` | Runs library sync, album export, subfolder album creation, and `.tar` backup/restore off the UI thread with cooperative cancel and throttled progress (~100 emissions) |
+| `TaskWorker` (`worker.py`) | `QThread` | Runs library sync, album export, subfolder album creation, local face detection, and `.tar` backup/restore off the UI thread with cooperative cancel and throttled progress (~100 emissions) |
 | `SimpleWorker` (`reference_checker.py`) | `QThread` | Runs non-blocking disk-vs-catalog reference drift checks with generation-based cancellation |
 
 ### Clean shutdown sequence
@@ -110,11 +112,13 @@ All background worker pools share a single policy in
 `MainWindow.closeEvent()` never blocks the UI while shutting down:
 
 1. `self.hide()` immediately so the window disappears without lag.
-2. Cancel and wait (up to 2 s) for any active library sync, album export
-   (`AlbumCoordinator.shutdown()`), and `.tar` backup/restore
-   (`BackupRestoreController.shutdown()`).
+2. Cancel and wait (up to 2 s) for any active library sync, album export,
+   subfolder album creation (`AlbumCoordinator.shutdown()`), `.tar`
+   backup/restore (`BackupRestoreController.shutdown()`), and local face scan
+   (`PeopleController.shutdown()`).
 3. Cancel and wait (up to 1 s) for `ReferenceCheckCoordinator`.
-4. Shut down `album_tab` and `preview_panel` original-image loaders.
+4. Shut down `album_tab`, `people_tab`, and `preview_panel` original-image
+   loaders (`shutdown_main_window` in `main_window_layout.py`).
 5. `AsyncThumbnailLoader.shutdown(2000)`: clears queued tasks, calls
    `SqliteThumbnailCache.request_stop()` (setting `_stop_event` so active
    encodes/writes abort immediately), waits up to 2 s, and closes all
@@ -180,8 +184,11 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
   - `tests/test_sqlite_catalog.py`, `tests/test_albums.py`,
     `tests/test_thumbnail_cache.py`, `tests/test_storage_location.py` — SQLite
     schemas, cascade deletes, CPU cap, BLOB cache, and storage switching.
-  - `tests/test_standalone_help.py` — validates generated
-    `Fotoalbum-Hilfe.html` structure and embedded assets.
+  - `tests/test_people_faces.py` — YuNet ONNX loading, SQLite face filtering,
+    cascade delete, incremental cache/cancel, and People tab live sliders.
+  - `tests/test_standalone_help.py` — validates both generated
+    `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) guides and
+    language-aware Help dialog switching.
 
 ## Quality checks and build commands
 
@@ -201,12 +208,13 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
 
 `docs/hooks/generate_gui_screenshots.py` runs during `on_pre_build` on every
 `mkdocs build`. It generates synthetic sample JPEGs in a temporary directory,
-indexes them into temporary SQLite databases, and captures eight screenshots
-(four German, four English):
+indexes them into temporary SQLite databases (plus sample face-scan rows), and
+captures ten screenshots (five German, five English):
 
 - `docs/images/gui-main-de.png` / `gui-main-en.png` — Pictures overview (EN with active date filter)
 - `docs/images/gui-viewer-de.png` / `gui-viewer-en.png` — full-resolution single-picture view
 - `docs/images/gui-albums-de.png` / `gui-albums-en.png` — Albums tab
+- `docs/images/gui-people-de.png` / `gui-people-en.png` — People tab with live face-detection sliders
 - `docs/images/gui-settings-de.png` / `gui-settings-en.png` — Settings tab (`1360×760`)
 
 ### Standalone offline HTML help (DE & EN)
@@ -225,13 +233,14 @@ dependencies and are displayed automatically inside Fotoalbum's Help viewer
 
 ## Release checklist
 
-1. Update `__version__` in `fotoalbum/__init__.py` and `version` in
-   `pyproject.toml`.
+1. Update `__version__` in `fotoalbum/__init__.py`, `version` in
+   `pyproject.toml`, `#define AppVersion` in `packaging/fotoalbum.iss`, and
+   version examples in `README.md` and `docs/packaging.md`.
 2. Add the new version section and validation summary to `CHANGELOG.md`.
-3. Run `.\.venv\Scripts\python.exe -m mkdocs build --strict` so all five
+3. Run `.\.venv\Scripts\python.exe -m mkdocs build --strict` so all ten
    screenshots reflect the new version title and all links validate.
-4. Run `.\.venv\Scripts\python.exe scripts/build_standalone_help.py` so
-   `Fotoalbum-Hilfe.html` embeds the fresh screenshots.
+4. Run `.\.venv\Scripts\python.exe scripts/build_standalone_help.py` so both
+   `Fotoalbum-Hilfe.html` and `Fotoalbum-Help.html` embed the fresh screenshots.
 5. Run all quality checks (`compileall`, `ruff check`, `ruff format --check`,
    `mypy`, `unittest`, `pytest`, and `main.py --version`).
 6. Commit all changes, create an annotated bare semver tag

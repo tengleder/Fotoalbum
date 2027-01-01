@@ -19,6 +19,8 @@ docstrings.
 
 ::: fotoalbum.domain.concurrency
 
+::: fotoalbum.domain.face_models
+
 ::: fotoalbum.domain.cloud_files
 
 ::: fotoalbum.domain.reference_check
@@ -34,6 +36,8 @@ docstrings.
 ::: fotoalbum.application.album_service
 
 ::: fotoalbum.application.album_export
+
+::: fotoalbum.application.face_service
 
 ## Infrastructure layer
 
@@ -62,6 +66,10 @@ docstrings.
 ::: fotoalbum.infrastructure.full_restore
 
 ::: fotoalbum.infrastructure.thumbnail_cache
+
+::: fotoalbum.infrastructure.sqlite_faces
+
+::: fotoalbum.infrastructure.face_detector
 
 ## Desktop UI layer
 
@@ -106,6 +114,12 @@ docstrings.
 ::: fotoalbum.ui.album_export_controller
 
 ::: fotoalbum.ui.subfolder_album_controller
+
+::: fotoalbum.ui.people_tab_layout
+
+::: fotoalbum.ui.people_tab
+
+::: fotoalbum.ui.people_controller
 
 ::: fotoalbum.ui.album_viewer_layout
 

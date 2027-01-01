@@ -78,6 +78,13 @@ caps all background worker pools at **at most 80%** via
   - Parallel batch thumbnail pre-warming
     (`SqliteThumbnailCache.prewarm_thumbnails`) leveraging Pillow's
     GIL-releasing C JPEG decoder and resizer.
+  - Parallel local OpenCV YuNet face detection
+    (`FaceLibraryService.scan_pictures()` & `YuNetFaceDetector`), using a
+    continuous sliding-window `ThreadPoolExecutor` (`FIRST_COMPLETED`, zero
+    batch barriers) with `cv2.setNumThreads(1)` per worker, fast JPEG `draft` +
+    shrink-before-rotate `480px` decoding, cached `480×360` thumbnails first,
+    64-photo SQLite WAL commits, and bounding-box-only storage (never identity
+    embeddings).
 - `fotoalbum.ui.thumbnail_loader.AsyncThumbnailLoader` sizes its private
   `QThreadPool` to `compute_background_worker_count()` (with background-only
   pre-warm workers further capped to keep scrolling and dialogs responsive).
@@ -90,7 +97,7 @@ caps all background worker pools at **at most 80%** via
 | --- | --- | --- |
 | `fotoalbum.domain` | Python stdlib only | `PySide6`, `PIL`, `application`, `infrastructure`, `ui` |
 | `fotoalbum.application` | stdlib, `domain` | `PySide6`, `PIL`, `infrastructure`, `ui` |
-| `fotoalbum.infrastructure` | stdlib, `PIL`, `domain` | `PySide6`, `ui` |
+| `fotoalbum.infrastructure` | stdlib, `PIL`, `cv2`, `numpy`, `domain` | `PySide6`, `ui` |
 | `fotoalbum.ui` | stdlib, `PySide6`, `domain`, `application` | `infrastructure` |
 | `main.py` (composition root) | All layers | — |
 
@@ -110,8 +117,8 @@ Step 2 builds reference-only albums directly on the existing `albums` and
 - `ViewerSourceBar`, `ViewerDeletionController`, `AlbumViewerTab`,
   `AlbumAddPicturesDialog`, and `AlbumCoordinator` separate pure viewing from
   album editing with distinct color-coded tabs (cool ocean blue for
-  **Bildbetrachter / Viewer**, warm amber for **Alben / Albums**, and neutral
-  slate for **Einstellungen / Settings**).
+  **Bildbetrachter / Viewer**, warm amber for **Alben / Albums**, calm teal
+  for **Personen / People**, and neutral slate for **Einstellungen / Settings**).
   - **Viewer** displays either **All pictures** or any selected album with
     click-to-open original viewing and optional opt-in red-cross deletion
     (off by default in Settings, explicit no-undo confirmation).
@@ -121,6 +128,14 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     (`Del`/`Entf`) with Undo, and the 80%-size `AlbumAddPicturesDialog` with
     staged **Cancel / Apply** (`Abbrechen` / `Übernehmen`).
 
+  - **People** (`Personen`) hosts 100% local offline face detection powered by
+    **OpenCV YuNet** (`YuNetFaceDetector`, bundled MIT-licensed
+    `face_detection_yunet_2023mar.onnx`), `SqliteFaceRepository`
+    (`picture_face_scans` + `picture_faces` storing only box sizes & confidence
+    — zero biometric embeddings), `FaceLibraryService`, `PeopleTab`, and
+    `PeopleController` with live SQL sliders (**Min. face size**, **Max
+    faces**, **Loose / Normal / Strict**) and **Save to album...**.
+
   - **Settings** hosts folder setup, database folder switching, display &
     language preferences, opt-in deletion safety, **3.5 GB multi-part `.tar`
     Full Backup & Restore** (`backup_paths.py`, `full_backup.py`,
@@ -129,8 +144,8 @@ Step 2 builds reference-only albums directly on the existing `albums` and
     `reset_storage_databases`) requiring double confirmation (no undo).
 
 - `FileSystemPictureScanner`, `exif_reader`, `SqliteThumbnailCache`,
-  `full_image_loader`, `album_export`, and `full_backup` check Windows cloud
-  placeholder attributes
+  `full_image_loader`, `album_export`, `full_backup`, `FaceLibraryService`, and
+  `YuNetFaceDetector` check Windows cloud placeholder attributes
   (`fotoalbum.domain.cloud_files`: `FILE_ATTRIBUTE_OFFLINE`,
   `FILE_ATTRIBUTE_RECALL_ON_OPEN`, `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`) and
   skip OneDrive Files On-Demand cloud-only files without opening or downloading

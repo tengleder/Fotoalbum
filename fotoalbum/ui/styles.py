@@ -99,12 +99,28 @@ ALBUM_PANEL_STYLE: str = (
     "border-radius: 6px; }"
 )
 
+PEOPLE_PRIMARY_BUTTON_STYLE: str = (
+    "QPushButton { background-color: #0f766e; color: white; "
+    "border: 1px solid #115e59; border-radius: 4px; padding: 8px 24px; "
+    "min-width: 150px; font-weight: bold; }"
+    "QPushButton:hover { background-color: #0d9488; }"
+    "QPushButton:pressed { background-color: #115e59; }"
+    "QPushButton:disabled { background-color: #cbd5e1; border-color: #cbd5e1; }"
+)
+
+PEOPLE_TAB_STYLE: str = "QWidget#peopleTab { background-color: #eefcf9; }"
+PEOPLE_PANEL_STYLE: str = (
+    "QFrame#panel { background-color: #f4fdfb; border: 1px solid #99f6e4; "
+    "border-radius: 6px; }"
+)
+
 SETTINGS_TAB_STYLE: str = "QWidget#settingsTab { background-color: #f4f6f9; }"
 
 _TAB_THEMES: dict[int, tuple[str, str]] = {
     0: ("#1d5fa7", "#eef5fc"),  # Viewer (Bildbetrachter): cool ocean blue
     1: ("#b45309", "#fdf6eb"),  # Albums (Alben): warm amber / sand
-    2: ("#475569", "#f4f6f9"),  # Settings (Einstellungen): clean neutral slate
+    2: ("#0f766e", "#eefcf9"),  # People (Personen): calm teal
+    3: ("#475569", "#f4f6f9"),  # Settings (Einstellungen): clean neutral slate
 }
 
 
@@ -128,9 +144,14 @@ def tab_widget_stylesheet(active_index: int) -> str:
 PROGRESS_BAR_STYLE: str = (
     "QProgressBar { border: 1px solid #cbd5e0; border-radius: 4px; "
     "background-color: #edf2f7; color: #1a202c; font-weight: bold; "
-    "text-align: center; min-height: 24px; }"
+    "text-align: center; min-height: 28px; padding: 0px 8px; }"
     "QProgressBar::chunk { background-color: #63b3ed; border-radius: 3px; }"
 )
+
+
+def progress_bar_min_width(point_size: int) -> int:
+    """Return minimum progress bar width scaled to keep 5-digit counts readable."""
+    return max(380, clamp_font_size(point_size) * 34)
 
 
 def clamp_font_size(point_size: int) -> int:

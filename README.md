@@ -8,10 +8,10 @@ with no IT background.
 - **Your originals stay safe:** Photo folders are strictly **read-only by
   default** — Fotoalbum never edits, copies, renames, moves, or deletes your
   photos unless you explicitly turn on deletion in **Settings**.
-- **Clear, color-coded design:** Three calm, easy-to-tell-apart tabs guide you
-  through the app — **Viewer** (blue), **Albums** (warm amber), and
-  **Settings** (slate) — with live **German (default)** and **English**
-  switching and comfortable text sizes (**10–16 pt**).
+- **Clear, color-coded design:** Four calm, easy-to-tell-apart tabs guide you
+  through the app — **Viewer** (blue), **Albums** (warm amber), **People**
+  (teal), and **Settings** (slate) — with live **German (default)** and
+  **English** switching and comfortable text sizes (**10–16 pt**).
 - **Fast browsing across decades:** Scroll smoothly through newest-first
   photos, jump to any year or month with the red timeline bar, filter by date
   range, and open sharp full-resolution photos in a single click.
@@ -42,9 +42,9 @@ with no IT background.
 | --- | --- |
 | ![Fotoalbum Viewer tab in German](docs/images/gui-main-de.png) | ![Fotoalbum Albums tab in German](docs/images/gui-albums-de.png) |
 
-| Viewer with active date filter (English) |
-| --- |
-| ![Fotoalbum main window in English](docs/images/gui-main-en.png) |
+| Viewer with active date filter (English) | People (`Personen`, teal) |
+| --- | --- |
+| ![Fotoalbum main window in English](docs/images/gui-main-en.png) | ![Fotoalbum People tab in German](docs/images/gui-people-de.png) |
 
 ## Features
 
@@ -89,6 +89,19 @@ with no IT background.
   duplicate-name protection, OneDrive cloud-only skipping, and an **`Open
   folder`** (`Ordner öffnen`) button when finished.
 
+### People (`People` / `Personen` tab — teal)
+
+- **100% local face detection** powered by **OpenCV YuNet** (MIT-licensed
+  ONNX model bundled directly with the app — no cloud, no identity recognition,
+  no biometric embeddings stored).
+- Click **`Find people`** (`Personen suchen`) to scan your photos
+  incrementally in the background with a progress bar and **`Cancel`** button.
+- Move the live sliders (**Minimum face size**, **Max faces**, and **Loose /
+  Normal / Strict**) to filter photos instantaneously with zero re-scanning.
+- Click **`Save to album...`** (`Als Album speichern...`) to save the
+  filtered photos into a normal reference-only album (new or add/replace an
+  existing album).
+
 ### Settings, Safety & Accessibility (`Settings` / `Einstellungen` tab — slate)
 
 - Multi-folder setup (**Add folder...**, one-click **Windows Pictures
@@ -106,7 +119,7 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.7.1`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.8.0`), top-right **About**, **Help**, and **Quit** buttons,
   embedded offline HTML help viewer (automatically matching German or English),
   and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
@@ -159,9 +172,10 @@ py -3 -m venv .venv
 
 ### Performance & architecture
 
-- Built with **Python 3.12+ / Qt 6 (`PySide6`)** and **Pillow** using strict
-  one-way 4-layer boundaries (`domain` ← `application` & `infrastructure` ←
-  `ui` ← `main.py`) with `<= 300` lines per production module, enforced by AST
+- Built with **Python 3.12+ / Qt 6 (`PySide6`)**, **Pillow**, and **OpenCV
+  YuNet** (`opencv-python-headless` + bundled MIT-licensed ONNX model) using
+  strict one-way 4-layer boundaries (`domain` ← `application` & `infrastructure`
+  ← `ui` ← `main.py`) with `<= 300` lines per production module, enforced by AST
   tests (`tests/test_architecture.py`).
 - Incremental **SQLite WAL catalog** (`catalog.sqlite3`) with fast **64 KB JPEG
   APP1 EXIF** capture-date parsing, relational album tables (`albums`,

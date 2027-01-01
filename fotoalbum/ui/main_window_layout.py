@@ -1,4 +1,4 @@
-"""Main window layout builder with color-coded Viewer, Albums, and Settings."""
+"""Main window layout builder with Viewer, Albums, People, and Settings tabs."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -22,6 +23,7 @@ from fotoalbum.application.config import DEFAULT_DATA_DIR
 from .album_viewer_tab import AlbumViewerTab
 from .date_filter_bar import DateFilterBar
 from .i18n import Translator
+from .people_tab import PeopleTab
 from .preview_panel import PicturePreviewPanel
 from .reference_check_dialog import ReferenceWarningBanner
 from .settings_tab import SettingsTab
@@ -33,6 +35,7 @@ from .styles import (
     VIEWER_PANEL_STYLE,
     VIEWER_TAB_STYLE,
     apply_readable_font,
+    progress_bar_min_width,
     tab_widget_stylesheet,
 )
 from .thumbnail_loader import AsyncThumbnailLoader
@@ -52,6 +55,7 @@ class MainWindowWidgets:
     viewer_bar: ViewerSourceBar
     preview_panel: PicturePreviewPanel
     album_tab: AlbumViewerTab
+    people_tab: PeopleTab
     settings_tab: SettingsTab
     status_label: QLabel
     progress_bar: QProgressBar
@@ -70,7 +74,7 @@ def build_main_window_ui(
     initial_allow_deletion: bool = False,
     dialog_pause_callback: Callable[[bool], None] | None = None,
 ) -> tuple[QWidget, MainWindowWidgets]:
-    """Assemble the tabbed desktop window (Viewer, Albums, Settings)."""
+    """Assemble the tabbed desktop window (Viewer, Albums, People, Settings)."""
     about_button = QPushButton()
     about_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     help_button = QPushButton()
@@ -83,7 +87,11 @@ def build_main_window_ui(
     status_label.setWordWrap(True)
     progress_bar = QProgressBar()
     progress_bar.setStyleSheet(PROGRESS_BAR_STYLE)
-    progress_bar.setMinimumWidth(240)
+    progress_bar.setMinimumWidth(progress_bar_min_width(initial_font_size))
+    progress_bar.setSizePolicy(
+        QSizePolicy.Policy.Expanding,
+        QSizePolicy.Policy.Fixed,
+    )
     progress_bar.setTextVisible(True)
     progress_bar.setRange(0, 0)
     progress_bar.setVisible(False)
@@ -112,6 +120,7 @@ def build_main_window_ui(
     viewer_layout.addWidget(preview_panel, stretch=1)
 
     album_tab = AlbumViewerTab(loader, translator, font_point_size=initial_font_size)
+    people_tab = PeopleTab(loader, translator, font_point_size=initial_font_size)
 
     settings_tab = SettingsTab(
         translator,
@@ -126,6 +135,7 @@ def build_main_window_ui(
     tabs = QTabWidget()
     tabs.addTab(viewer_tab, "")
     tabs.addTab(album_tab, "")
+    tabs.addTab(people_tab, "")
     tabs.addTab(settings_tab, "")
     tabs.setStyleSheet(tab_widget_stylesheet(0))
 
@@ -141,7 +151,7 @@ def build_main_window_ui(
     bottom_bar.setContentsMargins(2, 6, 2, 4)
     bottom_bar.setSpacing(10)
     bottom_bar.addWidget(status_label, stretch=1)
-    bottom_bar.addWidget(progress_bar)
+    bottom_bar.addWidget(progress_bar, stretch=1)
     bottom_bar.addWidget(cancel_sync_button)
 
     root = QVBoxLayout(container)
@@ -163,6 +173,7 @@ def build_main_window_ui(
         viewer_bar=viewer_bar,
         preview_panel=preview_panel,
         album_tab=album_tab,
+        people_tab=people_tab,
         settings_tab=settings_tab,
         status_label=status_label,
         progress_bar=progress_bar,
@@ -196,12 +207,16 @@ def connect_main_window_signals(
             c.cancel_sync()
             if c.is_busy
             else (
-                win.backup_controller.cancel()
-                if win.backup_controller.is_busy
+                win.people_controller.cancel()
+                if win.people_controller.is_busy
                 else (
-                    win.album_coordinator.cancel_active_operation()
-                    if win.album_coordinator is not None
-                    else False
+                    win.backup_controller.cancel()
+                    if win.backup_controller.is_busy
+                    else (
+                        win.album_coordinator.cancel_active_operation()
+                        if win.album_coordinator is not None
+                        else False
+                    )
                 )
             )
         )
@@ -229,3 +244,26 @@ def connect_main_window_signals(
     c.sync_succeeded.connect(win._on_sync_succeeded)
     c.operation_failed.connect(win._show_error)
     r.changes_detected.connect(win._on_references_changed)
+
+
+def shutdown_main_window(window: object, event: object) -> None:
+    """Cancel running workers and close ``window`` immediately without blocking."""
+    from typing import Any
+
+    w: Any = window
+    ev: Any = event
+    w.hide()
+    if w._controller.is_busy:
+        w._controller.cancel_sync()
+        w._controller.wait_for_idle(2000)
+    if w.album_coordinator is not None:
+        w.album_coordinator.shutdown(2000)
+    w.backup_controller.shutdown(2000)
+    w.people_controller.shutdown(2000)
+    w._ref_checker.cancel_pending()
+    w._ref_checker.wait_for_idle(1000)
+    w.album_tab.shutdown()
+    w.people_tab.shutdown()
+    w.preview_panel.shutdown()
+    w._loader.shutdown(2000)
+    ev.accept()

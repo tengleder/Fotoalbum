@@ -1,4 +1,4 @@
-"""Generate bilingual screenshots for overview, original viewer, and settings."""
+"""Generate bilingual screenshots for Viewer, Albums, People, and Settings."""
 
 from __future__ import annotations
 
@@ -16,9 +16,11 @@ from PySide6.QtCore import QDate
 from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
+from fotoalbum.domain.face_models import DetectedFace
 from fotoalbum.domain.protocols import ScannedFile
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
+from fotoalbum.infrastructure.sqlite_faces import SqliteFaceRepository
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 from main import create_main_window
 
@@ -95,6 +97,28 @@ def _create_sample_library(data_dir: Path, photos_dir: Path) -> None:
             album.album_id,
             [p.picture_id for p in indexed[:3] if p.picture_id is not None],
         )
+        faces_repo = SqliteFaceRepository(data_dir / "catalog.sqlite3")
+        sample_faces: tuple[tuple[DetectedFace, ...], ...] = (
+            (DetectedFace(0.95, 0.24, 0.30, 0.072),),
+            (DetectedFace(0.91, 0.18, 0.22, 0.040),),
+            (
+                DetectedFace(0.88, 0.14, 0.17, 0.024),
+                DetectedFace(0.85, 0.13, 0.16, 0.021),
+            ),
+            (
+                DetectedFace(0.84, 0.09, 0.11, 0.010),
+                DetectedFace(0.82, 0.08, 0.10, 0.008),
+                DetectedFace(0.81, 0.09, 0.10, 0.009),
+                DetectedFace(0.83, 0.10, 0.12, 0.012),
+            ),
+        )
+        records: list[tuple[int, int, tuple[DetectedFace, ...]]] = []
+        for idx, pic in enumerate(indexed):
+            if pic.picture_id is None:
+                continue
+            detected = sample_faces[idx] if idx < len(sample_faces) else ()
+            records.append((pic.picture_id, pic.mtime_ns, detected))
+        faces_repo.save_scan_batch(records)
     finally:
         thumbnails.close()
 
@@ -112,6 +136,7 @@ def _capture(
     language: str,
     data_dir: Path,
     albums_tab: bool = False,
+    people_tab: bool = False,
     settings_tab: bool = False,
     filter_2023_2024: bool = False,
     open_viewer: bool = False,
@@ -125,8 +150,10 @@ def _capture(
     window.resize(1360, 760) if settings_tab else window.resize(1160, 740)
     if albums_tab:
         window.tabs.setCurrentIndex(1)
-    elif settings_tab:
+    elif people_tab:
         window.tabs.setCurrentIndex(2)
+    elif settings_tab:
+        window.tabs.setCurrentIndex(3)
     if filter_2023_2024:
         window.date_filter_bar.from_edit.setDate(QDate(2023, 1, 1))
         window.date_filter_bar.to_edit.setDate(QDate(2024, 12, 31))
@@ -148,7 +175,7 @@ def _capture(
 
 
 def on_pre_build(config: Config) -> None:
-    """Regenerate German overview, viewer, Settings, and English screenshots."""
+    """Regenerate all 10 bilingual GUI screenshots (5 DE + 5 EN)."""
     global _application
     instance = QApplication.instance()
     application = (
@@ -184,6 +211,13 @@ def on_pre_build(config: Config) -> None:
             albums_tab=True,
         )
         _capture(
+            image_dir / "gui-people-de.png",
+            application,
+            language="de",
+            data_dir=data_dir,
+            people_tab=True,
+        )
+        _capture(
             image_dir / "gui-settings-de.png",
             application,
             language="de",
@@ -210,6 +244,13 @@ def on_pre_build(config: Config) -> None:
             language="en",
             data_dir=data_dir,
             albums_tab=True,
+        )
+        _capture(
+            image_dir / "gui-people-en.png",
+            application,
+            language="en",
+            data_dir=data_dir,
+            people_tab=True,
         )
         _capture(
             image_dir / "gui-settings-en.png",

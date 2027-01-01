@@ -50,6 +50,11 @@ def default_app_icon_path() -> Path:
     return resource_path("assets", "fotoalbum.ico")
 
 
+def default_face_model_path() -> Path:
+    """Return the bundled OpenCV YuNet ONNX face-detection model path."""
+    return resource_path("assets", "models", "face_detection_yunet_2023mar.onnx")
+
+
 def set_windows_app_id(app_id: str = APP_USER_MODEL_ID) -> None:
     """Register the Windows AppUserModelID for consistent taskbar grouping."""
     if sys.platform != "win32":

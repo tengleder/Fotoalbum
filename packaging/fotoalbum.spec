@@ -28,6 +28,10 @@ datas = [
     (str(PROJECT_ROOT / "Fotoalbum-Help.html"), "."),
     (str(PROJECT_ROOT / "assets" / "fotoalbum.ico"), "assets"),
     (str(PROJECT_ROOT / "assets" / "fotoalbum.png"), "assets"),
+    (
+        str(PROJECT_ROOT / "assets" / "models" / "face_detection_yunet_2023mar.onnx"),
+        "assets/models",
+    ),
     (str(PROJECT_ROOT / "LICENSE"), "."),
 ]
 

@@ -124,6 +124,10 @@ class SubfolderAlbumController(QObject):
         if self._backup_busy():
             self._on_status("status.backup_busy", {})
             return False
+        people_ctrl = getattr(self._parent_widget, "people_controller", None)
+        if people_ctrl is not None and people_ctrl.is_busy:
+            self._on_status("status.faces_busy", {})
+            return False
 
         def run_task(
             _status_callback: StatusCallback,

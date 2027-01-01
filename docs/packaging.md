@@ -11,7 +11,7 @@ All environment-sensitive paths are centralized in
 
 | Purpose | Running from source | Frozen `.exe` (`sys.frozen`) |
 | --- | --- | --- |
-| Read-only resources (`locales/`, `Fotoalbum-Hilfe.html`, `Fotoalbum-Help.html`, `assets/fotoalbum.ico`) | Repository root | `sys._MEIPASS` (or executable folder fallback) |
+| Read-only resources (`locales/`, `Fotoalbum-Hilfe.html`, `Fotoalbum-Help.html`, `assets/fotoalbum.ico`, `assets/models/face_detection_yunet_2023mar.onnx`) | Repository root | `sys._MEIPASS` (or executable folder fallback) |
 | Default writable data directory (`catalog.sqlite3`, `thumbnails.sqlite3`, `database_location.json`) | `<repo>/data` | `%LOCALAPPDATA%\Fotoalbum\data` on Windows (`~/.fotoalbum/data` elsewhere) |
 | Unhandled error / crash logs | `data/fotoalbum-error.log`, `data/fotoalbum-crash.log` | `%LOCALAPPDATA%\Fotoalbum\data\fotoalbum-*.log` |
 
@@ -105,10 +105,10 @@ After building `--mode onedir`, you can compile `packaging/fotoalbum.iss` with
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`ISCC.exe`):
 
 ```powershell
-iscc /DAppVersion=2.7.1 packaging\fotoalbum.iss
+iscc /DAppVersion=2.8.0 packaging\fotoalbum.iss
 ```
 
-Output: `dist\installer\Fotoalbum-2.7.1-Setup.exe`
+Output: `dist\installer\Fotoalbum-2.8.0-Setup.exe`
 
 The installer:
 
@@ -130,14 +130,15 @@ a clean folder or Windows Sandbox):
    **Properties → Details**.
 3. Switch languages live between **Deutsch** and **English** under
    **Settings / Einstellungen**.
-4. Open **Help / Hilfe** — verify the offline German guide renders via
-   `QTextBrowser` and **Open in browser / Im Browser öffnen** opens
-   `Fotoalbum-Hilfe.html`.
+4. Open **Help / Hilfe** — verify `Fotoalbum-Hilfe.html` opens in German and
+   `Fotoalbum-Help.html` opens automatically after switching to English, both
+   via `QTextBrowser` with **Open in browser / Im Browser öffnen** working.
 5. Confirm default database files are created under
    `%LOCALAPPDATA%\Fotoalbum\data\` (not inside the install folder or temp
    directory).
 6. Add a small test picture folder, run **Load pictures**, scroll thumbnails,
-   open a single photo, create/export an album, and test **Backup & Restore**
-   on synthetic test data.
+   open a single photo, create/export an album, test **People / Personen** face
+   scanning (bundled YuNet ONNX model), and test **Backup & Restore** on
+   synthetic test data.
 7. Click **Quit / Beenden** and verify the process exits cleanly with no error
    or crash logs written under `%LOCALAPPDATA%\Fotoalbum\data\`.

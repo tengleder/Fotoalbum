@@ -13,6 +13,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = PROJECT_ROOT / "packaging" / "fotoalbum.spec"
 ICON_PATH = PROJECT_ROOT / "assets" / "fotoalbum.ico"
+FACE_MODEL_PATH = (
+    PROJECT_ROOT / "assets" / "models" / "face_detection_yunet_2023mar.onnx"
+)
 HELP_HTML_PATH = PROJECT_ROOT / "Fotoalbum-Hilfe.html"
 HELP_EN_HTML_PATH = PROJECT_ROOT / "Fotoalbum-Help.html"
 VERSION_INFO_PATH = PROJECT_ROOT / "build" / "version_info.txt"
@@ -107,6 +110,7 @@ def _ensure_prerequisites(*, skip_help: bool, check_only: bool) -> bool:
     """Ensure spec, icon, license, locales, and offline help assets exist."""
     required = [
         SPEC_PATH,
+        FACE_MODEL_PATH,
         PROJECT_ROOT / "LICENSE",
         PROJECT_ROOT / "fotoalbum" / "ui" / "locales" / "de.json",
         PROJECT_ROOT / "fotoalbum" / "ui" / "locales" / "en.json",

@@ -3,6 +3,60 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.8.0] - 2027-01-01
+
+### Added
+
+- **Dedicated calm-teal People (`Personen`) tab** (Tab 2; **Settings** moved
+  to Tab 3) for **100% local offline face detection** powered by OpenCV YuNet
+  (`assets/models/face_detection_yunet_2023mar.onnx`, MIT license) with **no
+  identity recognition and no biometric embeddings stored**
+  (`fotoalbum/domain/face_models.py`, `fotoalbum/infrastructure/face_detector.py`,
+  `fotoalbum/application/face_service.py`, `fotoalbum/ui/people_tab_layout.py`,
+  `fotoalbum/ui/people_tab.py`, `fotoalbum/ui/people_controller.py`).
+- **SQLite face-scan storage** (`picture_face_scans` and `picture_faces` with
+  `ON DELETE CASCADE` and `idx_picture_faces_picture` inside `catalog.sqlite3`,
+  managed by `fotoalbum/infrastructure/sqlite_faces.py`) supporting incremental
+  rescans (skipping unchanged `mtime_ns` photos) and instant SQL filtering.
+- **Live People filter controls** (**Min. face size / Mindest-Gesichtsgröße**
+  2%–30% default `5%`, **Max faces / Max. Gesichter** 1–10 or `Any`/`Alle`
+  default `Any`, **Strictness / Genauigkeit** `Loose`/`Normal`/`Strict` default
+  `Normal`), plain-language in-app filter hint, hover tooltips on all controls,
+  and **Save to album...** (with **Add / Replace** prompt when the album
+  already exists).
+- **Multi-core sliding-window face detection pipeline** in
+  `FaceLibraryService.scan_pictures()` (`FIRST_COMPLETED`,
+  `max_in_flight = max(workers * 4, 64)` under the 80% CPU budget,
+  `cv2.setNumThreads(1)` per worker, JPEG `draft` + shrink-before-rotate `480px`
+  decode, 64-photo SQLite WAL commits, and cooperative cancel flushing).
+- **Expanded bilingual user documentation & screenshots**: added
+  `gui-people-de.png` and `gui-people-en.png`, step-by-step slider guides with
+  left/right quick-reference and practical preset tables in `docs/guide.md`,
+  `docs/guide-en.md`, `Fotoalbum-Hilfe.html`, and `Fotoalbum-Help.html`,
+  updated technical docs (`README.md`, `docs/index.md`, `docs/architecture.md`,
+  `docs/database.md`, `docs/development.md`, `docs/api.md`,
+  `docs/packaging.md`), and added `tests/test_people_faces.py`.
+
+### Changed
+
+- **Wider, font-responsive bottom `QProgressBar`**: added
+  `progress_bar_min_width(point_size)` in `fotoalbum/ui/styles.py` (`>= 380 px`
+  at 10–11 pt, scaling up to `544 px` at 16 pt), `QSizePolicy.Expanding`,
+  `stretch=1` in `bottom_bar`, and `28 px` height with horizontal padding so
+  long 5-digit German/English progress texts never clip.
+- Added `opencv-python-headless>=4.10,<6` to `requirements.txt` and
+  `pyproject.toml`, and bundled
+  `assets/models/face_detection_yunet_2023mar.onnx` in
+  `packaging/fotoalbum.spec` and `scripts/build_exe.py`.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`118 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 77 source files.
+- All 115 tests pass under `unittest` and `pytest` (`11.31 s`).
+- `mkdocs build --strict` (`9.71 s`, 10 screenshots), `Fotoalbum-Hilfe.html` (`423511 B`), and `Fotoalbum-Help.html` (`392354 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.8.0`, and `scripts/build_exe.py --check-only` passes (no EXE built for this release).
+
 ## [2.7.1] - 2027-01-01
 
 ### Added

@@ -125,7 +125,8 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(window.about_button.text(), "Über")
         self.assertEqual(window.tabs.tabText(0), "Bildbetrachter")
         self.assertEqual(window.tabs.tabText(1), "Alben")
-        self.assertEqual(window.tabs.tabText(2), "Einstellungen")
+        self.assertEqual(window.tabs.tabText(2), "Personen")
+        self.assertEqual(window.tabs.tabText(3), "Einstellungen")
         self.assertFalse(window.settings_tab.allow_deletion_checkbox.isChecked())
         self.assertTrue(window.viewer_bar.delete_row_widget.isHidden())
         self.assertEqual(window.preview_panel.full_window_button.text(), "Vollbild")
@@ -134,9 +135,15 @@ class MainWindowTests(unittest.TestCase):
             "← Zurück zur Übersicht",
         )
         self.assertEqual(window.font_size_spinbox.maximum(), 16)
+        self.assertGreaterEqual(window.progress_bar.minimumWidth(), 380)
+        self.assertEqual(
+            window.progress_bar.sizePolicy().horizontalPolicy(),
+            QSizePolicy.Policy.Expanding,
+        )
 
         window.font_size_spinbox.setValue(16)
         self.assertEqual(window.tabs.font().pointSize(), 16)
+        self.assertGreaterEqual(window.progress_bar.minimumWidth(), 540)
 
         window.language_selector.setCurrentIndex(
             window.language_selector.findData("en")
@@ -144,7 +151,8 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(window.about_button.text(), "About")
         self.assertEqual(window.tabs.tabText(0), "Viewer")
         self.assertEqual(window.tabs.tabText(1), "Albums")
-        self.assertEqual(window.tabs.tabText(2), "Settings")
+        self.assertEqual(window.tabs.tabText(2), "People")
+        self.assertEqual(window.tabs.tabText(3), "Settings")
         self.assertEqual(window.preview_panel.full_window_button.text(), "Full window")
         self.assertEqual(
             window.preview_panel.single_view.back_button.text(),

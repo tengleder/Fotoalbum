@@ -4,11 +4,13 @@ Welcome to **Fotoalbum**! This program helps you browse all your photos at a
 relaxed pace, quickly find pictures by date, and organize beautiful photo
 albums — with no technical knowledge required.
 
-To make finding your way around effortless, each of the three tabs at the top
+To make finding your way around effortless, each of the four tabs at the top
 has its own calm color:
 
 - **Blue — "Viewer":** Browse your photos and albums calmly.
 - **Warm amber — "Albums":** Create and organize photo albums.
+- **Teal — "People":** Optionally scan photos 100% locally for faces and filter
+  them live with sliders (min. face size, max faces, and strictness).
 - **Slate — "Settings":** Choose your photo folders, comfortable text size,
   language, and safety options.
 
@@ -86,7 +88,84 @@ changed. The same photo can appear in several albums at once.
 - **Rename or delete an album:** Use **Rename...** or **Delete album** on the
   left. **Your original photos on disk are always kept safe.**
 
-## 4. "Settings" tab (slate) — Folders, backup & safety
+## 4. "People" tab (teal) — Find photos with faces
+
+![Fotoalbum People tab in English](images/gui-people-en.png)
+
+In the teal **People** tab, Fotoalbum can scan your photos 100% locally on
+your computer to find pictures containing faces. It does **not** identify or
+name individuals and stores **no biometric faceprints** — only the count,
+relative box size, and detection score of detected faces.
+
+### Step 1: Scan photos once (“Find people”)
+
+Click **Find people** in the top right. A progress bar shows progress, and
+**Cancel** stops safely at any time.
+
+**Important:** This button only scans **new, modified, or not-yet-scanned**
+photos. Once every photo has been scanned, clicking it again skips scanning and
+shows *"All pictures have already been scanned for faces."* Moving the sliders
+**never** requires clicking **Find people** again.
+
+### Step 2: How the three filter controls work (instant updates)
+
+At the top, **Found: X pictures (Y of Z scanned)** shows how many already
+scanned photos match right now. Moving any slider or changing strictness
+updates the grid **immediately**. Defaults are **Min. face size: 5%**,
+**Max faces: Any**, and **Strictness: Normal**.
+
+| Control | Left / looser | Right / stricter | Default |
+| --- | --- | --- | --- |
+| **Min. face size** | **More pictures** — includes smaller distant faces (down to 2%) | **Fewer pictures** — close-ups only (up to 30%) | **5%** |
+| **Max faces** | **Fewer pictures** — solo portraits (*up to 1*) or small groups | **More pictures** — up to 10 faces or *Any* (no limit) | **Any** |
+| **Strictness** | **Loose** — more pictures (including angled faces) | **Strict** — fewer pictures (very clear faces only) | **Normal** |
+
+- **Min. face size (2% to 30% — default: 5%):**
+  Sets how wide a face must be as a percentage of the **entire photo width**.
+  On a 10 cm wide print, **5%** is about a 0.5 cm wide face, while **30%** is
+  about 3 cm wide (nearly a third of the entire photo width!).
+  - **Sliding left** shows **more** pictures because smaller, more distant
+    faces are included.
+  - **Sliding right** shows **far fewer** pictures — close-up portraits only.
+  - Faces smaller than this threshold are also excluded from the **Max faces**
+    count.
+- **Max faces (up to 1 … up to 10 or Any — default: Any):**
+  Caps the **maximum number of detected faces per photo**, filtering out large
+  crowds at events or street scenes:
+  - **Sliding left** narrows results: **up to 1** keeps solo portraits,
+    **up to 2** keeps individuals and couples, and **up to 3–4** keeps small
+    family groups.
+  - **Sliding right** allows larger groups all the way to **Any** (no upper
+    limit).
+- **Strictness (Loose / Normal / Strict — default: Normal):**
+  Controls how certain Fotoalbum must be that a detected region really is a
+  face:
+  - **Loose:** Finds more photos, including angled or slightly shadowed faces.
+    Occasionally it may also match faces on posters, statues, or screens.
+  - **Normal:** Recommended balanced default for most collections.
+  - **Strict:** Keeps only very clear, unmistakable faces — ideal when you want
+    as few false matches as possible.
+- *Important difference:* The **Picture size** slider (**Smaller** / **Larger** /
+  **Full window**) directly below the teal panel does **not** affect face
+  filtering; it only adjusts the on-screen preview thumbnail size.
+
+### Practical examples
+
+| What do you want to see? | Min. face size | Max faces | Strictness |
+| --- | --- | --- | --- |
+| Every photo with people | **2% – 4%** | **Any** | **Loose** |
+| Everyday family & vacation shots | **5%** | **Any** | **Normal** |
+| Solo portraits & couples only | **8% – 12%** | **up to 2** | **Normal** or **Strict** |
+| Close-ups only | **15% – 25%** | **up to 3** | **Strict** |
+
+### Step 3: Save selection to an album (“Save to album...”)
+
+Click **Save to album...** to store the currently visible photos in a regular
+bookmark album (default name **People**). If the album already exists, you can
+choose **Add** or **Replace** its contents. Original photos on disk stay
+completely untouched.
+
+## 5. "Settings" tab (slate) — Folders, backup & safety
 
 ![Fotoalbum Settings tab in English](images/gui-settings-en.png)
 
@@ -126,7 +205,7 @@ changed. The same photo can appear in several albums at once.
   **double confirmation** — there is **no undo**! Your **original photos on
   disk always stay untouched**.
 
-## 5. Don't worry — frequently asked questions
+## 6. Don't worry — frequently asked questions
 
 - **"I misclicked — did I lose a photo?"**
   No! While deletion is turned off in Settings, Fotoalbum cannot delete a
@@ -141,8 +220,13 @@ changed. The same photo can appear in several albums at once.
   uncompressed `.tar` file(s), split automatically into **3.5 GB parts**. Use
   **Restore backup...** to restore everything into a new folder.
 - **"If I reset in the Danger Zone, are my photos gone?"**
-  No! After double confirmation, only the catalog, album lists, and thumbnail
-  cache are wiped (no undo). Your original photos on disk stay untouched.
+  No! After double confirmation, only the catalog, album lists, face-scan
+  results, and thumbnail cache are wiped (no undo). Your original photos on
+  disk stay untouched.
+- **"Does Fotoalbum save names or biometric faceprints?"**
+  No! Face detection in the **People** tab runs completely offline on your PC
+  and stores only the count, relative box size, and confidence score — never
+  names, cropped faces, or biometric embeddings.
 - **"How do I see what the program is doing?"**
   The **status bar** along the bottom edge always explains clearly what is
   happening.

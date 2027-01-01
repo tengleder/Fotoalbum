@@ -22,6 +22,30 @@ from .thumbnail_loader import AsyncThumbnailLoader
 from .viewer_bar import ViewerSourceBar, confirm_delete_pictures
 
 
+def reset_busy_status_key(
+    *,
+    controller: LibraryController,
+    album_coordinator: object,
+    is_backup_busy: bool,
+    is_people_busy: bool,
+) -> str | None:
+    """Return localization key when a background task blocks DB reset."""
+    from .album_coordinator import AlbumCoordinator
+
+    if controller.is_busy:
+        return "status.busy"
+    ac = album_coordinator if isinstance(album_coordinator, AlbumCoordinator) else None
+    if ac is not None and ac.is_busy:
+        return (
+            "status.albums_from_subfolders_busy"
+            if ac.is_subfolder_busy
+            else "status.export_busy"
+        )
+    if is_backup_busy:
+        return "status.backup_busy"
+    return "status.faces_busy" if is_people_busy else None
+
+
 def start_window_sync(
     *,
     parent: QWidget,
@@ -34,6 +58,7 @@ def start_window_sync(
     on_status: Callable[[str, dict[str, object]], None],
     on_error: Callable[[str], None],
     is_backup_busy: bool = False,
+    is_people_busy: bool = False,
 ) -> None:
     """Validate folder/date inputs, confirm clearing if empty, and start sync."""
     from .album_coordinator import AlbumCoordinator
@@ -49,6 +74,9 @@ def start_window_sync(
         return
     if is_backup_busy:
         on_status("status.backup_busy", {})
+        return
+    if is_people_busy:
+        on_status("status.faces_busy", {})
         return
     cfg = build_config(
         folder_panel.selected_folders(),

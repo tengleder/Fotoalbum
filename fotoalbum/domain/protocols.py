@@ -9,6 +9,7 @@ from datetime import date
 from pathlib import Path
 from typing import Protocol
 
+from .face_models import FaceRepository
 from .models import (
     DEFAULT_IMAGE_EXTENSIONS,
     Album,
@@ -217,6 +218,7 @@ class StorageBackend:
     albums: AlbumRepository
     thumbnails: ThumbnailProvider
     settings_store: SettingsStore
+    faces: FaceRepository | None = None
 
 
 StorageBackendFactory = Callable[[Path], StorageBackend]

@@ -11,7 +11,10 @@ viewer with batch removal and Undo, subfolder-based album creation, album
 export to a chosen folder, 3.5 GB multi-part `.tar` full backup & restore
 (excluding the thumbnail cache), a double-confirmed Danger Zone database reset,
 and an embedded offline HTML user guide (German and English, switching
-automatically with the active GUI language).
+automatically with the active GUI language). It also includes a dedicated
+**People (`Personen`)** tab for 100% local, offline face detection using
+OpenCV YuNet with instant live sliders (min. face size, max faces, and
+Loose/Normal/Strict) and **Save to album...**.
 
 ## 100% private — your photos stay yours
 

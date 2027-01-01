@@ -34,7 +34,7 @@ class StandaloneHelpTests(unittest.TestCase):
         self.assertIn('lang="de"', html_doc)
         self.assertNotIn("http://", html_doc)
         self.assertNotIn("https://", html_doc)
-        self.assertEqual(html_doc.count("data:image/png;base64,"), 4)
+        self.assertEqual(html_doc.count("data:image/png;base64,"), 5)
         for heading in (
             "Willkommen bei Fotoalbum",
             "100 % privat",
@@ -42,12 +42,17 @@ class StandaloneHelpTests(unittest.TestCase):
             "Reiter „Bildbetrachter“",
             "Ein Foto ganz groß ansehen",
             "Reiter „Alben“",
+            "Reiter „Personen“",
+            "Mindest-Gesichtsgröße",
+            "Nach links",
+            "Welche Einstellung wofür?",
             "Speicherort der Datenbank",
             "Alben aus Unterordnern",
             "Fortschrittsbalken",
             "Keine Angst – häufige Fragen",
         ):
             self.assertIn(heading, html_doc)
+        self.assertNotIn("Mindestgröße", html_doc)
 
     def test_english_html_embeds_screenshots_and_has_no_external_urls(self) -> None:
         html_doc = build_standalone_help_html(
@@ -59,7 +64,7 @@ class StandaloneHelpTests(unittest.TestCase):
         self.assertIn('lang="en"', html_doc)
         self.assertNotIn("http://", html_doc)
         self.assertNotIn("https://", html_doc)
-        self.assertEqual(html_doc.count("data:image/png;base64,"), 4)
+        self.assertEqual(html_doc.count("data:image/png;base64,"), 5)
         for heading in (
             "Welcome to Fotoalbum",
             "100% private",
@@ -67,6 +72,10 @@ class StandaloneHelpTests(unittest.TestCase):
             "“Viewer” tab (blue)",
             "View a photo full-size",
             "“Albums” tab (warm amber)",
+            "“People” tab (teal)",
+            "Min. face size",
+            "Left / looser",
+            "Practical examples",
             "Database folder",
             "Albums from subfolders",
             "progress bar",

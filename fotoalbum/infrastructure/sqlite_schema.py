@@ -1,4 +1,4 @@
-"""SQLite schema DDL for the picture catalog and Step 2 album tables."""
+"""SQLite schema DDL for catalog, albums, settings, and face-detection tables."""
 
 from __future__ import annotations
 
@@ -33,5 +33,19 @@ CREATE TABLE IF NOT EXISTS app_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS picture_face_scans (
+    picture_id INTEGER PRIMARY KEY REFERENCES pictures(id) ON DELETE CASCADE,
+    mtime_ns INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS picture_faces (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    picture_id INTEGER NOT NULL REFERENCES pictures(id) ON DELETE CASCADE,
+    confidence REAL NOT NULL,
+    rel_width REAL NOT NULL,
+    rel_height REAL NOT NULL,
+    rel_area REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_picture_faces_picture
+    ON picture_faces (picture_id);
 """
-"""Idempotent DDL script initializing catalog and album reference tables."""
+"""Idempotent DDL initializing catalog, album, settings, and face tables."""

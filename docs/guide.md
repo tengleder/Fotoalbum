@@ -4,12 +4,15 @@ Willkommen bei **Fotoalbum**! Dieses Programm hilft Ihnen dabei, alle Ihre
 Fotos in Ruhe anzuschauen, schnell nach dem Datum zu suchen und schöne
 Fotoalben zusammenzustellen – ganz ohne Computer-Fachwissen.
 
-Damit Sie sich sofort zurechtfinden, hat jeder der drei Bereiche oben eine
+Damit Sie sich sofort zurechtfinden, hat jeder der vier Bereiche oben eine
 eigene Farbe:
 
 - **Blau – „Bildbetrachter“:** Hier schauen Sie Ihre Fotos und Alben in Ruhe an.
 - **Gelb/Orange – „Alben“:** Hier legen Sie neue Fotoalben an und stellen die
   Bilder dafür zusammen.
+- **Türkis – „Personen“:** Hier sucht Fotoalbum auf Wunsch komplett lokal auf
+  Ihrem Computer nach Fotos mit Gesichtern – mit Schiebereglern für
+  Mindestgröße, maximale Anzahl und Genauigkeit.
 - **Grau – „Einstellungen“:** Hier legen Sie einmalig fest, wo Ihre Fotos
   liegen, wie groß die Schrift sein soll und welche Sprache Sie möchten.
 
@@ -102,7 +105,91 @@ mehreren Alben gleichzeitig vorkommen.
   **Umbenennen...** oder mit **Album löschen** entfernen. **Ihre echten Fotos
   auf der Festplatte bleiben dabei immer erhalten.**
 
-## 4. Reiter „Einstellungen“ (grau) – Ordner, Sicherung & Sicherheit
+## 4. Reiter „Personen“ (türkis) – Fotos mit Gesichtern finden
+
+![Reiter Personen mit Schiebereglern](images/gui-people-de.png)
+
+Im türkisen Reiter **Personen** sucht Fotoalbum auf Wunsch komplett lokal auf
+Ihrem Computer nach Fotos, auf denen Gesichter zu sehen sind. Es werden
+**keine Personen erkannt oder benannt** und **keine biometrischen
+Gesichtsabdrücke** gespeichert – Fotoalbum merkt sich nur die Anzahl und Größe
+der gefundenen Gesichter.
+
+### Schritt 1: Fotos prüfen („Personen suchen“)
+
+Klicken Sie oben rechts auf **Personen suchen**. Ein Fortschrittsbalken zeigt
+den Stand; mit **Abbrechen** stoppen Sie die Suche jederzeit sicher.
+
+**Wichtig:** Dieser Knopf prüft immer nur **neue, geänderte oder noch nicht
+geprüfte** Fotos. Wenn bereits alle Bilder geprüft wurden, startet kein neuer
+Suchlauf und unten erscheint der Hinweis *„Alle Bilder sind bereits auf Gesichter
+geprüft.“* Wenn Sie nur die Regler verschieben, müssen Sie **Personen suchen**
+**nicht** noch einmal drücken.
+
+### Schritt 2: Die drei Filter-Einstellungen genau erklärt (wirken sofort)
+
+Oben sehen Sie die Anzeige **Gefunden: X Bilder (Y von Z geprüft)**. Sobald Sie
+einen Regler bewegen oder die Genauigkeit umschalten, aktualisiert sich die
+Bilderauswahl **sofort**. Die Standardeinstellung ist
+**Mindest-Gesichtsgröße: 5 %**, **Max. Gesichter: Alle** und
+**Genauigkeit: Normal**.
+
+| Einstellung | Nach links / lockerer | Nach rechts / strenger | Standard |
+| --- | --- | --- | --- |
+| **Mindest-Gesichtsgröße** | **Mehr Bilder** – auch kleine Gesichter weiter weg (ab 2 %) | **Weniger Bilder** – nur große Nahaufnahmen (bis 30 %) | **5 %** |
+| **Max. Gesichter** | **Weniger Bilder** – Einzelporträts (*bis 1*) oder kleine Gruppen | **Mehr Bilder** – bis 10 Gesichter oder *Alle* (ohne Limit) | **Alle** |
+| **Genauigkeit** | **Locker** – mehr Bilder (auch seitliche Gesichter) | **Streng** – weniger Bilder (nur sehr deutliche Gesichter) | **Normal** |
+
+- **Mindest-Gesichtsgröße (2 % bis 30 % – Standard: 5 %):**
+  Legt fest, wie breit ein Gesicht mindestens sein muss – gemessen in Prozent
+  der **gesamten Bildbreite**. Zum Vorstellen bei einem 10 cm breiten Foto:
+  **5 %** entspricht einem ca. 0,5 cm breiten Gesicht, **30 %** einem ca.
+  3 cm breiten Gesicht (fast ein Drittel der Bildbreite!).
+  - **Nach links ziehen** zeigt **mehr** Fotos, weil auch kleinere Gesichter
+    aus größerer Entfernung mitgezählt werden.
+  - **Nach rechts ziehen** zeigt **deutlich weniger** Fotos – nur noch echte
+    Nahaufnahmen/Porträts.
+  - Gesichter, die kleiner als dieser Wert sind, werden auch bei
+    **Max. Gesichter** nicht mitgezählt.
+- **Max. Gesichter (bis 1 … bis 10 oder Alle – Standard: Alle):**
+  Begrenzt die **höchste Anzahl erkannter Gesichter pro Foto**, damit große
+  Menschenmengen auf Veranstaltungen oder Straßenfotos ausgeschlossen werden:
+  - **Nach links ziehen** engt die Auswahl ein: **bis 1** zeigt nur
+    Einzelporträts, **bis 2** zeigt Einzelpersonen und Paare, **bis 3–4** zeigt
+    auch kleine Familiengruppen.
+  - **Nach rechts ziehen** erlaubt größere Gruppen bis hin zu **Alle** (keine
+    Obergrenze).
+- **Genauigkeit (Locker / Normal / Streng – Standard: Normal):**
+  Steuert, wie sicher sich Fotoalbum sein muss, dass etwas wirklich ein Gesicht
+  ist:
+  - **Locker:** Findet besonders viele Fotos, auch bei seitlich gedrehten oder
+    leicht unscharfen Gesichtern. Selten können dabei aber auch Gesichter auf
+    Plakaten, Statuen oder Bildschirmen mitgezählt werden.
+  - **Normal:** Empfohlene Standardeinstellung für die meisten Sammlungen.
+  - **Streng:** Zeigt nur sehr deutlich und eindeutig erkennbare Gesichter. Gut,
+    wenn Sie möglichst wenige Fehltreffer möchten.
+- *Wichtiger Unterschied:* Der Schieberegler **Bildgröße** (`Kleiner` /
+  `Größer` / `Vollbild`) direkt unter dem türkisen Kasten beeinflusst **nicht**
+  die Gesichtersuche, sondern verändert nur, wie groß die Vorschaubilder auf
+  Ihrem Bildschirm erscheinen.
+
+### Welche Einstellung wofür?
+
+| Was möchten Sie sehen? | Mindest-Gesichtsgröße | Max. Gesichter | Genauigkeit |
+| --- | --- | --- | --- |
+| Alle Fotos mit Menschen | **2 % – 4 %** | **Alle** | **Locker** |
+| Normale Familien- & Urlaubsfotos | **5 %** | **Alle** | **Normal** |
+| Nur Einzelporträts & Paare | **8 % – 12 %** | **bis 2** | **Normal** oder **Streng** |
+| Nur sehr nahe Großaufnahmen | **15 % – 25 %** | **bis 3** | **Streng** |
+
+### Schritt 3: Auswahl als Album speichern („Als Album speichern...“)
+
+Mit **Als Album speichern...** übernehmen Sie die gerade angezeigte Auswahl in
+ein normales Lesezeichen-Album (Standardname **Personen**). Falls das Album
+schon existiert, können Sie die Bilder **Hinzufügen** oder den Inhalt
+**Ersetzen**. Ihre Originalfotos bleiben völlig unverändert.
+
+## 5. Reiter „Einstellungen“ (grau) – Ordner, Sicherung & Sicherheit
 
 ![Hauptfenster von Fotoalbum – Reiter Einstellungen](images/gui-settings-de.png)
 
@@ -153,7 +240,7 @@ mehreren Alben gleichzeitig vorkommen.
   kann **nicht rückgängig** gemacht werden! Ihre **Originalfotos auf der
   Festplatte bleiben dabei immer völlig unverändert**.
 
-## 5. Keine Angst – häufige Fragen
+## 6. Keine Angst – häufige Fragen
 
 - **„Ich habe mich verklickt – ist ein Foto jetzt weg?“**
   Nein! Solange das Löschen in den Einstellungen ausgeschaltet ist, kann
@@ -171,8 +258,14 @@ mehreren Alben gleichzeitig vorkommen.
   wiederherstellen...** holen Sie alles in einen neuen Ordner zurück.
 - **„Wenn ich im Gefahrenbereich zurücksetze, sind dann meine Fotos weg?“**
   Nein! Es werden nach zweifacher Bestätigung nur das Inhaltsverzeichnis, die
-  Albenlisten und der Vorschaubild-Cache geleert (kein Rückgängig). Ihre
-  Originalfotos auf der Festplatte bleiben völlig unverändert.
+  Albenlisten, die Gesichtersuch-Ergebnisse und der Vorschaubild-Cache geleert
+  (kein Rückgängig). Ihre Originalfotos auf der Festplatte bleiben völlig
+  unberührt.
+- **„Speichert Fotoalbum meinen Namen oder biometrische Gesichtsdaten?“**
+  Nein! Die Gesichtersuche im Reiter **Personen** läuft komplett offline auf
+  Ihrem Computer und merkt sich nur Anzahl, Größe und Erkennungs-Sicherheit der
+  gefundenen Gesichter – niemals Namen, Ausschnitte oder biometrische
+  Gesichtsabdrücke.
 - **„Woran sehe ich, was das Programm gerade macht?“**
   Ganz unten am Fensterrand steht in der **Statuszeile** jederzeit in klarem
   Deutsch, was gerade passiert.
