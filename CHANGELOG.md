@@ -3,6 +3,28 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.4.1] - 2027-01-01
+
+### Fixed
+
+- Display a clear, amber-styled bilingual notice (`viewer.original_missing` /
+  `viewer.original_unreadable`) showing the expected file path in
+  `SinglePictureView` whenever an original image is missing from disk or cannot
+  be opened, replacing the blurry cached thumbnail or stuck loading text.
+  Updates live on language switches and restores normal canvas styling when
+  navigating to a valid photo (`fotoalbum/ui/full_image_loader.py`,
+  `fotoalbum/ui/single_picture_layout.py`,
+  `fotoalbum/ui/single_picture_view.py`, `fotoalbum/ui/locales/de.json`,
+  `fotoalbum/ui/locales/en.json`, `tests/test_single_picture_view.py`).
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`90 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 58 source files.
+- All 76 tests pass under `unittest` (`4.762 s`).
+- `mkdocs build --strict` (`4.99 s`) and `Fotoalbum-Hilfe.html` (`320837 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.4.1`.
+
 ## [2.4.0] - 2027-01-01
 
 ### Added
