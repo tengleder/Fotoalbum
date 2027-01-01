@@ -32,6 +32,7 @@ class PicturePreviewPanel(QWidget):
 
     picture_clicked = Signal(object)
     delete_pictures_requested = Signal(object)
+    favorite_toggle_requested = Signal(object)
 
     def __init__(
         self,
@@ -83,6 +84,7 @@ class PicturePreviewPanel(QWidget):
         self.timeline_rail.fraction_selected.connect(self._jump_to_fraction)
         self.single_view.back_requested.connect(self.show_overview)
         self.single_view.delete_requested.connect(self._on_single_delete_requested)
+        self.single_view.favorite_toggled.connect(self.favorite_toggle_requested.emit)
         self._delete_shortcut.activated.connect(self._on_delete_shortcut)
         self._prefetch_timer.timeout.connect(self._prefetch_around_viewport)
 
@@ -170,6 +172,11 @@ class PicturePreviewPanel(QWidget):
     def set_single_delete_enabled(self, enabled: bool) -> None:
         """Show or hide the permanent Delete button in single-picture view."""
         self.single_view.set_delete_enabled(enabled)
+
+    def set_favorite_ids(self, favorite_ids: frozenset[int]) -> None:
+        """Synchronize favorite heart badges in the grid and single view."""
+        self._model.set_favorite_ids(favorite_ids)
+        self.single_view.set_favorite_ids(favorite_ids)
 
     def set_tile_width(self, width: int) -> None:
         """Set 4:3 thumbnail card width."""

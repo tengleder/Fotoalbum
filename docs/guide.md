@@ -39,7 +39,8 @@ Die **neuesten Fotos stehen immer ganz oben**.
 - **Alle Bilder oder ein Album ansehen:** Oben im blauen Balken können Sie
   entweder **Alle Bilder** oder ein einzelnes Album auswählen. Mit dem Knopf
   **Alle Bilder anzeigen** kommen Sie jederzeit mit einem einzigen Klick wieder
-  zurück zu allen Fotos.
+  zurück zu allen Fotos – und mit **♥ Favoriten** springen Sie sofort zu Ihrem
+  automatischen Album **Meine Favoriten**.
 - **Bilder größer oder kleiner machen:** Mit **Kleiner**, **Größer** oder dem
   Schieberegler passen Sie die Größe ganz nach Wunsch an – bis hin zu sehr
   großen Vorschaubildern. Jedes Bild passt vollständig in sein Kärtchen, ohne
@@ -61,6 +62,13 @@ Die **neuesten Fotos stehen immer ganz oben**.
   Knopf **Vollbild**). Das Foto öffnet sich sofort groß und scharf.
 - Mit **← Vorheriges** und **Nächstes →** (oder den Pfeiltasten rechts/links
   auf Ihrer Tastatur) blättern Sie bequem weiter.
+- **Lieblingsbilder (♥ Favoriten):** Klicken Sie in der Großansicht oben auf
+  **♡ Favorit** (oder drücken Sie die Taste **F**), um ein Foto mit einem
+  kleinen roten **♥-Symbol** zu markieren. Fotoalbum legt automatisch das Album
+  **Meine Favoriten** an – Sie können es sofort über **♥ Favoriten** im
+  Bildbetrachter, im Reiter **Alben** (auch zum Exportieren) oder im
+  **Album-Filter** unter **Personen** verwenden. Ein erneuter Klick entfernt das
+  Foto wieder aus den Favoriten; Ihr Originalfoto bleibt immer erhalten.
 - Mit dem großen blauen Knopf **← Zurück zur Übersicht** (oder der Taste
   **Esc** ganz oben links auf der Tastatur) kehren Sie sofort zurück.
 

@@ -35,7 +35,8 @@ The **newest photos always appear at the top**.
 
 - **View all pictures or one album:** In the blue bar at the top, choose
   either **All pictures** or any single album. Click **Show all pictures** at
-  any time to jump straight back to your whole collection.
+  any time to jump straight back to your whole collection — or click
+  **♥ Favorites** to open your automatic **Meine Favoriten** album directly.
 - **Make previews larger or smaller:** Use **Smaller**, **Larger**, or the
   slider to adjust tile size — right up to large preview cards. Every photo
   fits completely inside its card with no cropped heads or edges.
@@ -54,6 +55,11 @@ The **newest photos always appear at the top**.
   it large and sharp.
 - Step through photos using **← Previous** and **Next →** (or the left/right
   arrow keys on your keyboard).
+- **Favorites (♥):** Click **♡ Favorite** in the top bar (or press **F**) to
+  mark a picture with a crisp red **♥** badge. Fotoalbum automatically creates
+  the **Meine Favoriten** album, ready to open from the Viewer, **Albums**
+  (including export), or the **People** album filter. Clicking again removes
+  it from Favorites without touching your original photo.
 - Click the blue **← Back to overview** button (or press **Esc** in the top
   left of your keyboard) to return immediately.
 

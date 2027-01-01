@@ -28,6 +28,7 @@ class SinglePictureView(QWidget):
     back_requested = Signal()
     index_changed = Signal(int)
     delete_requested = Signal(object)
+    favorite_toggled = Signal(object)
 
     def __init__(
         self,
@@ -42,6 +43,7 @@ class SinglePictureView(QWidget):
         self._index: int = -1
         self._active_request_id: int = 0
         self._missing_error_key: str | None = None
+        self._favorite_ids: frozenset[int] = frozenset()
         self._loader = AsyncOriginalLoader(self)
         self._loader.image_ready.connect(self._on_original_ready)
         self._loader.image_failed.connect(self._on_original_failed)
@@ -49,6 +51,7 @@ class SinglePictureView(QWidget):
 
         widgets = build_single_viewer_ui(self)
         self.back_button = widgets.back_button
+        self.favorite_button = widgets.favorite_button
         self.delete_button = widgets.delete_button
         self.prev_button = widgets.prev_button
         self.next_button = widgets.next_button
@@ -57,6 +60,7 @@ class SinglePictureView(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         self.back_button.clicked.connect(self.back_requested.emit)
+        self.favorite_button.clicked.connect(self._on_favorite_clicked)
         self.delete_button.clicked.connect(self._on_delete_clicked)
         self.prev_button.clicked.connect(lambda: self.step(-1))
         self.next_button.clicked.connect(lambda: self.step(1))
@@ -65,6 +69,26 @@ class SinglePictureView(QWidget):
     def set_delete_enabled(self, enabled: bool) -> None:
         """Show or hide the permanent Delete button in single-picture mode."""
         self.delete_button.setVisible(enabled)
+
+    def set_favorite_ids(self, favorite_ids: frozenset[int]) -> None:
+        """Update cached favorite picture IDs and refresh the heart button."""
+        self._favorite_ids = favorite_ids
+        self._update_favorite_button()
+
+    def _on_favorite_clicked(self) -> None:
+        if self.current_picture is not None:
+            self.favorite_toggled.emit(self.current_picture)
+
+    def _update_favorite_button(self) -> None:
+        pic = self.current_picture
+        enabled = pic is not None and pic.picture_id is not None
+        is_fav = enabled and pic is not None and pic.picture_id in self._favorite_ids
+        self.favorite_button.blockSignals(True)
+        self.favorite_button.setEnabled(enabled)
+        self.favorite_button.setChecked(is_fav)
+        key = "button.favorite_remove" if is_fav else "button.favorite_add"
+        self.favorite_button.setText(self._translator.t(key))
+        self.favorite_button.blockSignals(False)
 
     def clear_cache(self) -> None:
         """Discard cached full-resolution images (e.g., after deletion)."""
@@ -199,6 +223,7 @@ class SinglePictureView(QWidget):
 
     def _update_controls(self) -> None:
         picture = self.current_picture
+        self._update_favorite_button()
         self.delete_button.setEnabled(picture is not None)
         self.prev_button.setEnabled(self._index > 0)
         self.next_button.setEnabled(0 <= self._index < len(self._pictures) - 1)
@@ -240,6 +265,12 @@ class SinglePictureView(QWidget):
             self.step(-1)
         elif event.key() == Qt.Key.Key_Right:
             self.step(1)
+        elif (
+            event.key() == Qt.Key.Key_F
+            and self.current_picture is not None
+            and self.current_picture.picture_id is not None
+        ):
+            self.favorite_toggled.emit(self.current_picture)
         elif (
             event.key() == Qt.Key.Key_Delete
             and self.delete_button.isVisible()

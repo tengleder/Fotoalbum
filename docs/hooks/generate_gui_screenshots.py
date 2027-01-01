@@ -97,6 +97,11 @@ def _create_sample_library(data_dir: Path, photos_dir: Path) -> None:
             album.album_id,
             [p.picture_id for p in indexed[:3] if p.picture_id is not None],
         )
+        favs = albums.create_album("Meine Favoriten")
+        albums.add_pictures_to_album(
+            favs.album_id,
+            [p.picture_id for p in indexed[:2] if p.picture_id is not None],
+        )
         faces_repo = SqliteFaceRepository(data_dir / "catalog.sqlite3")
         sample_faces: tuple[tuple[DetectedFace, ...], ...] = (
             (DetectedFace(0.95, 0.24, 0.30, 0.072),),

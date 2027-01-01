@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fotoalbum.domain.errors import InvalidAlbumNameError
 from fotoalbum.domain.models import (
+    FAVORITES_ALBUM_NAME,
     Album,
     DateRange,
     OrganizationSummary,
@@ -132,6 +133,37 @@ class AlbumService:
             return False
         self._repository.add_picture_to_album(album_id, picture.picture_id)
         return True
+
+    def find_favorites_album(self) -> Album | None:
+        """Return the automatic Favorites album if it already exists."""
+        target = FAVORITES_ALBUM_NAME.casefold()
+        return next(
+            (a for a in self._repository.list_albums() if a.name.casefold() == target),
+            None,
+        )
+
+    def ensure_favorites_album(self) -> Album:
+        """Return the automatic Favorites album, creating it if missing."""
+        existing = self.find_favorites_album()
+        return (
+            existing
+            if existing is not None
+            else self._repository.create_album(FAVORITES_ALBUM_NAME)
+        )
+
+    def list_favorite_picture_ids(self) -> frozenset[int]:
+        """Return picture IDs currently inside the automatic Favorites album."""
+        fav = self.find_favorites_album()
+        return (
+            self._repository.list_album_picture_ids(fav.album_id)
+            if fav is not None
+            else frozenset()
+        )
+
+    def toggle_favorite(self, picture: PictureItem) -> bool:
+        """Toggle ``picture`` in ``Meine Favoriten`` (auto-creating if needed)."""
+        fav = self.ensure_favorites_album()
+        return self.toggle_picture(fav.album_id, picture)
 
     def set_album_picture_ids(
         self, album_id: int, target_ids: frozenset[int]

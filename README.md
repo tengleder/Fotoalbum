@@ -51,8 +51,12 @@ with no IT background.
 ### Viewing (`Viewer` / `Bildbetrachter` tab — blue)
 
 - Switch smoothly between **All pictures** (`Alle Bilder`) and any existing
-  album, with a one-click **`Show all pictures`** (`Alle Bilder anzeigen`)
-  button to return to your whole collection.
+  album, with one-click **`Show all pictures`** (`Alle Bilder anzeigen`) and
+  **`♥ Favorites`** (`♥ Favoriten`) buttons.
+- One-click **Favorites** (`♡ Favorite` / `♥ Favorite` or key **`F`**) in
+  full-size view adds a crimson **`♥`** badge to grid tiles and automatically
+  manages the **`Meine Favoriten`** album (usable in Viewer, Albums, Export,
+  and the People album filter).
 - Resizable **4:3 preview grid** (up to **640 px** wide tiles) showing the
   filename and capture date under every photo, sorted **newest-first** with no
   cropped heads or edges.
@@ -121,7 +125,7 @@ with no IT background.
   pictures in Viewer** safety checkbox remembered across restarts.
 - Readable bottom **status line and progress bar** with a **`Cancel`** button
   during loading or export, version number in the window title
-  (`Fotoalbum 2.8.1`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.9.0`), top-right **About**, **Help**, and **Quit** buttons,
   embedded offline HTML help viewer (automatically matching German or English),
   and fast non-blocking exit.
 - Automatic **OneDrive / cloud-only protection**: skips cloud-only files and

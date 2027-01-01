@@ -18,6 +18,7 @@ from . import styles, viewer_deletion
 from .album_coordinator import AlbumCoordinator
 from .backup_controller import create_backup_controller
 from .controller import LibraryController
+from .favorites_controller import create_favorites_controller
 from .help_dialog import show_about_dialog, show_help_dialog
 from .i18n import Translator
 from .main_window_layout import build_main_window_ui, connect_main_window_signals
@@ -105,6 +106,7 @@ class MainWindow(QMainWindow):
             self, backup_service, catalog_installer
         )
         self.people_controller = create_people_controller(self, face_service)
+        self.favorites_controller = create_favorites_controller(self, album_service)
         connect_main_window_signals(
             self, w, self._deletion, controller, self._ref_checker
         )
@@ -170,6 +172,7 @@ class MainWindow(QMainWindow):
         if self.album_coordinator is not None:
             self.album_coordinator.refresh()
         self.people_controller.refresh()
+        self.favorites_controller.sync_favorites()
         self._reload_viewer()
 
     def _current_viewer_summary(self) -> OrganizationSummary:
@@ -224,6 +227,7 @@ class MainWindow(QMainWindow):
         if self.album_coordinator is not None:
             self.album_coordinator.refresh()
         self.people_controller.refresh()
+        self.favorites_controller.sync_favorites()
 
     def _on_data_dir_changed(self, target_dir: object) -> None:
         switch_window_storage(self, target_dir)

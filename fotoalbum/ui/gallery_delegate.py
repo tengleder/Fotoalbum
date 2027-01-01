@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem
 from .gallery_model import (
     CAPTION_DATE_ROLE,
     CAPTION_NAME_ROLE,
+    FAVORITE_ROLE,
     IN_ALBUM_ROLE,
     PIXMAP_ROLE,
 )
@@ -163,6 +164,17 @@ class PictureTileDelegate(QStyledItemDelegate):
                 Qt.AlignmentFlag.AlignCenter,
                 "✕" if is_remove else "✓",
             )
+
+        if bool(index.data(FAVORITE_ROLE)):
+            fav_rect = QRect(frame_rect.left() + 5, frame_rect.top() + 5, 28, 28)
+            painter.setBrush(QColor("#e11d48"))
+            painter.setPen(QPen(QColor("#ffffff"), 2))
+            painter.drawRoundedRect(fav_rect, 14, 14)
+            fav_font = QFont(option.font)
+            fav_font.setPointSize(14)
+            fav_font.setBold(True)
+            painter.setFont(fav_font)
+            painter.drawText(fav_rect, Qt.AlignmentFlag.AlignCenter, "♥")
 
         caption_top = frame_rect.bottom() + _IMAGE_GAP + 1
         caption_h = compute_caption_height(self._font_point_size)

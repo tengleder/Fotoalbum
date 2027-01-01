@@ -14,7 +14,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .styles import BACK_BUTTON_STYLE, DANGER_BUTTON_STYLE, SECONDARY_BUTTON_STYLE
+from .styles import (
+    BACK_BUTTON_STYLE,
+    DANGER_BUTTON_STYLE,
+    FAVORITE_BUTTON_STYLE,
+    SECONDARY_BUTTON_STYLE,
+)
 
 CANVAS_STYLE: str = "background-color: #eef2f7; border-radius: 6px;"
 MISSING_NOTICE_STYLE: str = (
@@ -28,6 +33,7 @@ class SingleViewerWidgets:
     """Typed widget handles owned by :class:`SinglePictureView`."""
 
     back_button: QPushButton
+    favorite_button: QPushButton
     delete_button: QPushButton
     prev_button: QPushButton
     next_button: QPushButton
@@ -39,6 +45,9 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
     """Build the Back/Info/Delete/Prev/Next bar and centered image canvas."""
     back_button = QPushButton()
     back_button.setStyleSheet(BACK_BUTTON_STYLE)
+    favorite_button = QPushButton()
+    favorite_button.setCheckable(True)
+    favorite_button.setStyleSheet(FAVORITE_BUTTON_STYLE)
     delete_button = QPushButton()
     delete_button.setStyleSheet(DANGER_BUTTON_STYLE)
     delete_button.setVisible(False)
@@ -61,6 +70,7 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
     top.setSpacing(10)
     top.addWidget(back_button)
     top.addWidget(info_label, stretch=1)
+    top.addWidget(favorite_button)
     top.addWidget(delete_button)
     top.addWidget(prev_button)
     top.addWidget(next_button)
@@ -73,6 +83,7 @@ def build_single_viewer_ui(parent: QWidget) -> SingleViewerWidgets:
 
     return SingleViewerWidgets(
         back_button=back_button,
+        favorite_button=favorite_button,
         delete_button=delete_button,
         prev_button=prev_button,
         next_button=next_button,

@@ -350,9 +350,11 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
        <strong>neuesten Fotos immer ganz oben</strong>.</p>
     <ul>
       <li><strong>Ansicht umschalten:</strong> Oben im blauen Balken wählen Sie
-          <span class="ui">Alle Bilder</span> oder ein einzelnes Album. Mit dem
-          Knopf <span class="ui">Alle Bilder anzeigen</span> springen Sie mit
-          einem Klick sofort zurück zu allen Fotos.</li>
+          <span class="ui">Alle Bilder</span> oder ein einzelnes Album. Mit
+          <span class="ui">Alle Bilder anzeigen</span> springen Sie sofort
+          zurück zu allen Fotos – mit <span class="ui">♥ Favoriten</span>
+          öffnen Sie direkt Ihr automatisches Album
+          <strong>Meine Favoriten</strong>.</li>
       <li><strong>Bildgröße ändern:</strong> Mit <span class="ui">Kleiner</span>,
           <span class="ui">Größer</span> oder dem Schieberegler machen Sie die
           Fotos sehr groß oder kleiner – nichts wird abgeschnitten.</li>
@@ -380,6 +382,12 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li>Mit <span class="ui">← Vorheriges</span> und
           <span class="ui">Nächstes →</span> (oder den Pfeiltasten rechts/links
           auf der Tastatur) blättern Sie bequem weiter.</li>
+      <li><strong>Favoriten (♥):</strong> Mit
+          <span class="ui">♡ Favorit</span> / <span class="ui">♥ Favorit</span>
+          (oder der Taste <span class="ui">F</span>) markieren Sie
+          Lieblingsbilder mit einem roten Herz. Fotoalbum legt automatisch das
+          Album <strong>Meine Favoriten</strong> an (nutzbar in Bildbetrachter,
+          Alben, Export und Personen).</li>
       <li>Mit <span class="ui">← Zurück zur Übersicht</span> (oder der Taste
           <span class="ui">Esc</span> ganz oben links auf der Tastatur) kehren
           Sie sofort zurück.</li>
@@ -799,8 +807,9 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     <ul>
       <li><strong>Switch view:</strong> Choose <span class="ui">All pictures</span>
           or any single album in the blue bar. Click
-          <span class="ui">Show all pictures</span> to return immediately to
-          all photos.</li>
+          <span class="ui">Show all pictures</span> to return to all photos, or
+          <span class="ui">♥ Favorites</span> to open your automatic
+          <strong>Meine Favoriten</strong> album directly.</li>
       <li><strong>Change preview size:</strong> Use
           <span class="ui">Smaller</span>, <span class="ui">Larger</span>, or
           the slider — full 4:3 cards with no cropped heads or edges.</li>
@@ -827,6 +836,12 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           to view the sharp original image.</li>
       <li>Step through with <span class="ui">← Previous</span> and
           <span class="ui">Next →</span> (or the left/right arrow keys).</li>
+      <li><strong>Favorites (♥):</strong> Click
+          <span class="ui">♡ Favorite</span> / <span class="ui">♥ Favorite</span>
+          (or press <span class="ui">F</span>) to mark favorites with a red
+          heart badge. Fotoalbum automatically manages the
+          <strong>Meine Favoriten</strong> album across Viewer, Albums, Export,
+          and People.</li>
       <li>Click <span class="ui">← Back to overview</span> (or press
           <span class="ui">Esc</span>) to return immediately.</li>
     </ul>

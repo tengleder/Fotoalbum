@@ -14,7 +14,9 @@ and an embedded offline HTML user guide (German and English, switching
 automatically with the active GUI language). It also includes a dedicated
 **People (`Personen`)** tab for 100% local, offline face detection using
 OpenCV YuNet with an **Album** filter, instant live sliders (min. face size,
-max faces, and Loose/Normal/Strict), and **Save to album...**.
+max faces, and Loose/Normal/Strict), and **Save to album...**. One-click
+**Favorites** (`♥` button or key `F`) automatically populate the
+**`Meine Favoriten`** bookmark album.
 
 ## 100% private — your photos stay yours
 

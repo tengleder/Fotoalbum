@@ -17,11 +17,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from fotoalbum.domain.models import Album, PictureItem
+from fotoalbum.domain.models import FAVORITES_ALBUM_NAME, Album, PictureItem
 
 from .i18n import Translator
 from .styles import (
     DANGER_BUTTON_STYLE,
+    FAVORITE_BUTTON_STYLE,
     SECONDARY_BUTTON_STYLE,
     TOGGLE_DELETE_BUTTON_STYLE,
 )
@@ -44,6 +45,7 @@ class ViewerSourceBar(QFrame):
     """Switch between All pictures and albums, plus optional delete row."""
 
     source_changed = Signal(object)
+    favorites_requested = Signal()
     delete_mode_toggled = Signal(bool)
     delete_selected_requested = Signal()
     delete_cancelled = Signal()
@@ -79,6 +81,10 @@ class ViewerSourceBar(QFrame):
             QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed
         )
         self.show_all_button.setEnabled(False)
+
+        self.favorites_button: QPushButton = QPushButton()
+        self.favorites_button.setStyleSheet(FAVORITE_BUTTON_STYLE)
+        self.favorites_button.setEnabled(False)
 
         self.delete_row_widget: QWidget = QWidget()
         self.delete_row_widget.setVisible(False)
@@ -118,6 +124,7 @@ class ViewerSourceBar(QFrame):
         source_row.addWidget(self.title_label)
         source_row.addWidget(self.source_combo)
         source_row.addWidget(self.show_all_button)
+        source_row.addWidget(self.favorites_button)
         source_row.addStretch()
 
         delete_row = QHBoxLayout(self.delete_row_widget)
@@ -138,6 +145,7 @@ class ViewerSourceBar(QFrame):
     def _connect_signals(self) -> None:
         self.source_combo.currentIndexChanged.connect(self._on_combo_changed)
         self.show_all_button.clicked.connect(self._on_show_all_clicked)
+        self.favorites_button.clicked.connect(self.favorites_requested.emit)
         self.select_delete_button.toggled.connect(self._on_delete_mode_toggled)
         self.delete_selected_button.clicked.connect(self.delete_selected_requested.emit)
         self.cancel_delete_button.clicked.connect(self.delete_cancelled.emit)
@@ -173,6 +181,10 @@ class ViewerSourceBar(QFrame):
             self._updating = False
         self._selected_album_id = self.selected_album_id()
         self.show_all_button.setEnabled(self._selected_album_id is not None)
+        fav_key = FAVORITES_ALBUM_NAME.casefold()
+        self.favorites_button.setEnabled(
+            any(a.name.casefold() == fav_key for a in albums)
+        )
 
     def set_delete_allowed(self, allowed: bool) -> None:
         """Show or hide the optional deletion row based on Settings flag."""
@@ -216,6 +228,7 @@ class ViewerSourceBar(QFrame):
         self.title_label.setText(translator.t("label.viewer_source"))
         self.show_all_button.setText(translator.t("button.show_all_pictures"))
         self.show_all_button.updateGeometry()
+        self.favorites_button.setText(translator.t("button.show_favorites"))
         self.select_delete_button.setText(translator.t("button.select_to_delete"))
         self.select_delete_button.updateGeometry()
         self.cancel_delete_button.setText(translator.t("button.cancel"))

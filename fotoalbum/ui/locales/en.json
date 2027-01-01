@@ -45,6 +45,9 @@
   "label.viewer_source": "View:",
   "viewer.all_pictures": "All pictures",
   "button.show_all_pictures": "Show all pictures",
+  "button.show_favorites": "♥ Favorites",
+  "button.favorite_add": "♡ Favorite",
+  "button.favorite_remove": "♥ Favorite",
   "button.select_to_delete": "Select pictures to delete",
   "button.delete_selected": "Delete selected",
   "button.delete_selected_count": "Delete selected ({count})",
@@ -199,6 +202,8 @@
   "status.filtered": "{count} pictures in the selected date range.",
   "status.viewer_all_pictures": "View: All pictures ({count}).",
   "status.viewer_album_selected": "View: Album \"{name}\" ({count} pictures).",
+  "status.favorite_added": "Picture added to \"Meine Favoriten\".",
+  "status.favorite_removed": "Picture removed from \"Meine Favoriten\".",
   "status.database_changed": "Database folder changed: {path}",
   "status.database_changed_found": "Database folder changed ({count} pictures loaded).",
   "status.originals_warning": "Warning: database not updated – some original images may not be available.",
@@ -268,5 +273,5 @@
   "month.11": "Nov",
   "month.12": "Dec",
   "help.title": "Fotoalbum Help",
-  "help.body": "100% private: No registration, no cloud, fully offline — your photos stay on your computer and are read-only by default.\n\nHow to use Fotoalbum:\n\n1. Open the slate \"Settings\" tab to choose your picture folders (your Windows Pictures folder is added automatically or via the \"Windows Pictures folder\" button), database location, language, and comfortable text size.\n2. Click \"Load pictures\". The newest pictures always appear at the top.\n3. In the blue \"Viewer\" tab, browse all pictures or any selected album. Click \"Show all pictures\" to return to all photos in one click.\n4. Use \"Smaller\", \"Larger\", or the slider to make previews as large as you like. Click any photo to open it large and sharp; click \"← Back to overview\" (or press Esc) to return.\n5. In the warm amber \"Albums\" tab, create and edit albums. Albums work like bookmarks — no photo is copied or altered. In the picker dialog, click \"Apply\" to save or \"Cancel\" to discard. Click \"Export album...\" to copy all pictures of an album into a separate folder.\n6. In the teal \"People\" tab, Fotoalbum scans offline for faces (no naming or biometric faceprints stored) with an album filter, live sliders for min. face size, max faces, and strictness plus \"Save to album...\".\n7. Optionally enable permanent picture deletion in Settings (disabled by default). Click \"Cancel\" anytime to clear red delete marks without deleting anything.\n8. Settings also provides full .tar backup & restore (split automatically into 3.5 GB parts, excluding the thumbnail cache) and the red Danger Zone reset at the bottom (empties databases and cache after double confirmation with no undo — original photos on disk stay untouched)."
+  "help.body": "100% private: No registration, no cloud, fully offline — your photos stay on your computer and are read-only by default.\n\nHow to use Fotoalbum:\n\n1. Open the slate \"Settings\" tab to choose your picture folders (your Windows Pictures folder is added automatically or via the \"Windows Pictures folder\" button), database location, language, and comfortable text size.\n2. Click \"Load pictures\". The newest pictures always appear at the top.\n3. In the blue \"Viewer\" tab, browse all pictures or any selected album. Click \"Show all pictures\" to return to all photos, or \"♥ Favorites\" to jump straight to your automatic \"Meine Favoriten\" album.\n4. Use \"Smaller\", \"Larger\", or the slider to make previews as large as you like. Click any photo to open it large and sharp; use \"♡ Favorite\" / \"♥ Favorite\" (or press F) to mark favorite photos, and click \"← Back to overview\" (or press Esc) to return.\n5. In the warm amber \"Albums\" tab, create and edit albums. Albums work like bookmarks — no photo is copied or altered. In the picker dialog, click \"Apply\" to save or \"Cancel\" to discard. Click \"Export album...\" to copy all pictures of an album into a separate folder.\n6. In the teal \"People\" tab, Fotoalbum scans offline for faces (no naming or biometric faceprints stored) with an album filter, live sliders for min. face size, max faces, and strictness plus \"Save to album...\".\n7. Optionally enable permanent picture deletion in Settings (disabled by default). Click \"Cancel\" anytime to clear red delete marks without deleting anything.\n8. Settings also provides full .tar backup & restore (split automatically into 3.5 GB parts, excluding the thumbnail cache) and the red Danger Zone reset at the bottom (empties databases and cache after double confirmation with no undo — original photos on disk stay untouched)."
 }

@@ -120,8 +120,10 @@ Step 2 builds reference-only albums directly on the existing `albums` and
   **Bildbetrachter / Viewer**, warm amber for **Alben / Albums**, calm teal
   for **Personen / People**, and neutral slate for **Einstellungen / Settings**).
   - **Viewer** displays either **All pictures** or any selected album with
-    click-to-open original viewing and optional opt-in red-cross deletion
-    (off by default in Settings, explicit no-undo confirmation).
+    one-click **Favorites** (`favorites_controller.py`, `♥` badge and `F`
+    shortcut populating the automatic `Meine Favoriten` album), click-to-open
+    original viewing, and optional opt-in red-cross deletion (off by default in
+    Settings, explicit no-undo confirmation).
   - **Albums** is the dedicated workspace for creating, renaming, deleting,
     subfolder-generating, exporting to a chosen folder (`album_export.py`,
     `AlbumExportDialog`, `AlbumExportController`), red-cross batch removal

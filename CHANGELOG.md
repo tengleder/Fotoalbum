@@ -3,6 +3,39 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.9.0] - 2027-01-01
+
+### Added
+
+- **One-click Favorites with automatic `"Meine Favoriten"` album**:
+  - Added `FAVORITES_ALBUM_NAME = "Meine Favoriten"` in
+    `fotoalbum/domain/models.py` and `find_favorites_album()`,
+    `ensure_favorites_album()`, `list_favorite_picture_ids()`, and
+    `toggle_favorite()` in `fotoalbum/application/album_service.py`.
+  - Added `FAVORITE_ROLE` (`gallery_model.py`), crimson top-left **`♥`** heart
+    badge (`gallery_delegate.py`), rose **`FAVORITE_BUTTON_STYLE`**
+    (`styles.py`), checkable **`♡ Favorit` / `♥ Favorit`** toggle button and
+    **`F`** keyboard shortcut in single-picture view
+    (`single_picture_layout.py`, `single_picture_view.py`), and a one-click
+    **`♥ Favoriten`** shortcut button in `ViewerSourceBar` (`viewer_bar.py`).
+  - Added `fotoalbum/ui/favorites_controller.py` synchronizing heart badges
+    across Viewer, Albums, and People tabs, auto-creating `"Meine Favoriten"`
+    on first favorite, and refreshing all dropdowns cleanly (including after
+    storage switches and deletions).
+  - Added `tests/test_favorites.py` and updated `docs/hooks/generate_gui_screenshots.py`,
+    `docs/guide.md`, `docs/guide-en.md`, `scripts/build_standalone_help.py`,
+    `Fotoalbum-Hilfe.html`, `Fotoalbum-Help.html`, `README.md`,
+    `docs/index.md`, `docs/architecture.md`, `docs/development.md`,
+    `docs/api.md`, `docs/packaging.md`, and `de.json`/`en.json`.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`121 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 79 source files.
+- All 117 tests pass under `unittest` and `pytest` (`12.34 s`).
+- `mkdocs build --strict` (`10.03 s`, 10 screenshots), `Fotoalbum-Hilfe.html` (`440061 B`), and `Fotoalbum-Help.html` (`405218 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.9.0` (no EXE built for this release).
+
 ## [2.8.1] - 2027-01-01
 
 ### Added

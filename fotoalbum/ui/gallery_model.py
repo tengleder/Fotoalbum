@@ -17,6 +17,7 @@ PIXMAP_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 CAPTION_NAME_ROLE = int(Qt.ItemDataRole.UserRole) + 3
 CAPTION_DATE_ROLE = int(Qt.ItemDataRole.UserRole) + 4
 IN_ALBUM_ROLE = int(Qt.ItemDataRole.UserRole) + 5
+FAVORITE_ROLE = int(Qt.ItemDataRole.UserRole) + 6
 
 _MAX_MEMORY_PIXMAPS = 1000
 
@@ -45,6 +46,7 @@ class PictureGalleryModel(QAbstractListModel):
         self._max_cache_items = max(1, max_cache_items)
         self._pictures: tuple[PictureItem, ...] = ()
         self._album_member_ids: frozenset[int] = frozenset()
+        self._favorite_ids: frozenset[int] = frozenset()
         self._rows_by_key: dict[str, list[int]] = {}
         self._pixmaps: OrderedDict[str, QPixmap] = OrderedDict()
         self._loader.thumbnail_ready.connect(self._on_thumbnail_ready)
@@ -87,6 +89,16 @@ class PictureGalleryModel(QAbstractListModel):
             bottom = self.index(len(self._pictures) - 1, 0)
             self.dataChanged.emit(top, bottom, [IN_ALBUM_ROLE])
 
+    def set_favorite_ids(self, favorite_ids: frozenset[int]) -> None:
+        """Update favorite picture IDs and refresh heart badges in the grid."""
+        if self._favorite_ids == favorite_ids:
+            return
+        self._favorite_ids = favorite_ids
+        if self._pictures:
+            top = self.index(0, 0)
+            bottom = self.index(len(self._pictures) - 1, 0)
+            self.dataChanged.emit(top, bottom, [FAVORITE_ROLE])
+
     def picture_at(self, row: int) -> PictureItem | None:
         """Return the :class:`PictureItem` at ``row``, or ``None`` if invalid."""
         return self._pictures[row] if 0 <= row < len(self._pictures) else None
@@ -122,6 +134,11 @@ class PictureGalleryModel(QAbstractListModel):
             return (
                 picture.picture_id is not None
                 and picture.picture_id in self._album_member_ids
+            )
+        if role == FAVORITE_ROLE:
+            return (
+                picture.picture_id is not None
+                and picture.picture_id in self._favorite_ids
             )
         return None
 

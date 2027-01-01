@@ -47,6 +47,17 @@ SECONDARY_BUTTON_STYLE: str = (
     "QPushButton:disabled { color: #a0aec0; background-color: #f7fafc; }"
 )
 
+FAVORITE_BUTTON_STYLE: str = (
+    "QPushButton { background-color: #ffffff; color: #be123c; "
+    "border: 2px solid #e11d48; border-radius: 4px; padding: 7px 16px; "
+    "min-width: 120px; font-weight: bold; }"
+    "QPushButton:hover { background-color: #fff1f2; }"
+    "QPushButton:checked { background-color: #e11d48; color: #ffffff; "
+    "border-color: #be123c; }"
+    "QPushButton:disabled { color: #94a3b8; background-color: #f1f5f9; "
+    "border-color: #cbd5e1; }"
+)
+
 TOGGLE_DELETE_BUTTON_STYLE: str = (
     "QPushButton { background-color: #ffffff; color: #991b1b; "
     "border: 2px solid #dc2626; border-radius: 4px; padding: 8px 22px; "

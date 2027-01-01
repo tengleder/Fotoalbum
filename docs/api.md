@@ -103,6 +103,8 @@ docstrings.
 
 ::: fotoalbum.ui.preview_panel
 
+::: fotoalbum.ui.favorites_controller
+
 ::: fotoalbum.ui.viewer_bar
 
 ::: fotoalbum.ui.viewer_deletion

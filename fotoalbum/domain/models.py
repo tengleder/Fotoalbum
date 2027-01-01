@@ -27,6 +27,9 @@ DEFAULT_IMAGE_EXTENSIONS: frozenset[str] = frozenset(
 )
 """Lowercase file extensions recognized as pictures by default."""
 
+FAVORITES_ALBUM_NAME: str = "Meine Favoriten"
+"""Canonical name of the automatic Favorites bookmark album."""
+
 
 class ScanPhase(StrEnum):
     """Language-agnostic lifecycle phases emitted during library sync."""
