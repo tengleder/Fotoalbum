@@ -3,6 +3,24 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.5.1] - 2027-01-01
+
+### Changed
+
+- Rewrote the opening section and **Features** overview of `README.md` to focus
+  on the **Fotoalbum** desktop application from an everyday user's perspective,
+  moving technical architecture, SQLite, CPU-budget, language-policy, and
+  developer test/build instructions into a dedicated **For developers** section
+  near the bottom.
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`94 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 61 source files.
+- All 85 tests pass under `unittest` (`4.574 s`) and `pytest` (`4.93 s`).
+- `mkdocs build --strict` (`4.95 s`) and `Fotoalbum-Hilfe.html` (`323860 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.5.1`.
+
 ## [2.5.0] - 2027-01-01
 
 ### Added

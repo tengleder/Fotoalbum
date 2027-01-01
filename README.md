@@ -1,15 +1,27 @@
 # Fotoalbum
 
-Desktop **Python 3.12+ / Qt 6 (`PySide6`)** application for browsing and
-organizing large picture collections (engineered for **up to 45,000 images**).
-Built with strict layered separation of concerns, small single-responsibility
-modules (`<= 300` lines), SQLite WAL indexing, packed BLOB thumbnails, an 80%
-CPU background-worker budget, bilingual Android-style JSON localization, and
-offline user help designed for elderly users with no IT knowledge.
+**Fotoalbum** is a simple, fast, privacy-friendly desktop app for browsing and
+organizing large personal photo collections (**45,000+ photos**). It is
+thoughtfully designed for everyday users — including elderly family members
+with no IT background.
 
-Original photo folders are strictly **read-only by default** — Fotoalbum
-never edits, copies, renames, moves, or deletes your image files unless you
-explicitly opt into deletion in **Settings**.
+- **Your originals stay safe:** Photo folders are strictly **read-only by
+  default** — Fotoalbum never edits, copies, renames, moves, or deletes your
+  photos unless you explicitly turn on deletion in **Settings**.
+- **Clear, color-coded design:** Three calm, easy-to-tell-apart tabs guide you
+  through the app — **Viewer** (blue), **Albums** (warm amber), and
+  **Settings** (slate) — with live **German (default)** and **English**
+  switching and comfortable text sizes (**10–16 pt**).
+- **Fast browsing across decades:** Scroll smoothly through newest-first
+  photos, jump to any year or month with the red timeline bar, filter by date
+  range, and open sharp full-resolution photos in a single click.
+- **Simple, worry-free albums:** Organize photos into bookmark-style albums
+  without duplicating files, create albums from existing subfolders, or export
+  any album into its own folder to share or copy to a USB stick.
+- **Built-in peace of mind:** Automatically skips OneDrive cloud-only files
+  without downloading them, saves automatic startup backups of your catalog and
+  albums (keeping the latest 10 copies), and includes an easy offline German
+  user guide right inside the app.
 
 ## Screenshots
 
@@ -23,116 +35,70 @@ explicitly opt into deletion in **Settings**.
 
 ## Features
 
-### Pure Viewing (`Viewer` / `Bildbetrachter` tab — blue)
+### Viewing (`Viewer` / `Bildbetrachter` tab — blue)
 
 - Switch smoothly between **All pictures** (`Alle Bilder`) and any existing
   album, with a one-click **`Show all pictures`** (`Alle Bilder anzeigen`)
-  reset button.
-- Sizable **4:3 preview grid** (up to **640 px** wide tiles, step `40 px`,
-  backed by `480×360` SQLite preview BLOBs) displaying filename and capture
-  date underneath each image, sorted **latest-first** (`taken_at DESC`).
-- Sharp, HiDPI **original-picture viewer** (`SinglePictureView`) with async
-  decoding, adjacent-photo prefetching, **`← Back to overview`** button,
-  **`← Previous` / `Next →`** navigation, and **`Left` / `Right` / `Esc`**
-  keyboard shortcuts.
-- Interactive vertical **Year & Month timeline rail** starting with the newest
-  images and highlighting the current position with a **thick red horizontal
-  line and date label**.
-- Inclusive **start/end date filter** querying SQLite directly (or scoped to
-  the viewed album) and displaying the **selected picture count**
+  button to return to your whole collection.
+- Resizable **4:3 preview grid** (up to **640 px** wide tiles) showing the
+  filename and capture date under every photo, sorted **newest-first** with no
+  cropped heads or edges.
+- Sharp **full-resolution single-photo view** with smooth navigation using
+  **`← Back to overview`**, **`← Previous` / `Next →`**, or the **`Left` /
+  `Right` / `Esc`** keys, plus a clear notice with the expected file path if a
+  photo has been moved, deleted, or cannot be opened.
+- Interactive vertical **Year & Month timeline** along the right edge with a
+  **thick red horizontal line and date label** showing exactly where you are.
+- Inclusive **start/end date filter** displaying the matching count
   (`Selected: X of Y pictures`).
-- **Optional permanent picture deletion** (disabled by default in Settings):
-  reveals a dedicated deletion row with red-cross multi-select, **`Delete
-  selected`**, **`Cancel`** (`Abbrechen`) to clear marks immediately, single-view
-  delete button + **`Del`** shortcut, and an explicit **no-undo** confirmation
-  dialog (`default=No`) that removes files from disk, catalog rows, album links,
-  and cached thumbnails.
+- **Optional permanent picture deletion** (turned off by default in Settings):
+  reveals a dedicated deletion bar with red-cross multi-select, **`Delete
+  selected`**, **`Cancel`** (`Abbrechen`) to clear marks immediately, a
+  single-photo delete button with **`Del`** shortcut, and an explicit
+  **no-undo** confirmation dialog (`No` selected by default).
 
-### Dedicated Album Editor (`Albums` / `Alben` tab — warm amber)
+### Albums (`Albums` / `Alben` tab — warm amber)
 
-- Create named albums storing **references only** (zero file duplication or
-  modifications to original photos).
-- One-click **Albums from subfolders** (`Alben aus Unterordnern`) generation
-  based on each picture's immediate subfolder name.
-- **80%-size Add pictures dialog** reusing the exact same date filter,
-  timeline, and preview navigation as the **Viewer**, with staged **`Cancel`**
-  (left, discards edits) and **`Apply`** (right, commits diff) buttons.
-- **Batch removal** with bold **red cross (`✕`) and red 5 px frame** markers,
-  **`Del` / `Entf`** keyboard shortcut, and single-step **Undo**
-  (`Rückgängig`).
-- Rename and cascade-safe delete (removes album references only, never image
-  files).
+- Create named albums that work like **bookmarks** — no photo is duplicated,
+  moved, or altered.
+- One-click **Albums from subfolders** (`Alben aus Unterordnern`) to turn
+  existing folder trees into matching albums automatically.
+- Spacious **Add pictures** dialog reusing the same date filter, timeline, and
+  preview navigation as the **Viewer**, with staged **`Cancel`** (left,
+  discards changes) and **`Apply`** (right, saves your selection) buttons.
+- **Batch removal** with bold **red cross (`✕`) and frame** markers,
+  **`Del` / `Entf`** shortcut, and single-step **Undo** (`Rückgängig`).
+- Rename and safe delete (removes album entries only — original photos on disk
+  are never deleted).
 - **Export album** (`Album exportieren...`): prompts for a target folder
-  (defaulting the new subfolder name to the sanitized album name) and copies
-  all album photos in the background with progress and cooperative
-  cancellation, skipping OneDrive cloud-only placeholders and preserving
-  original files untouched.
+  (defaulting the new subfolder name to the album name) and copies all album
+  photos in the background with progress and cancel support, automatic
+  duplicate-name protection, OneDrive cloud-only skipping, and an **`Open
+  folder`** (`Ordner öffnen`) button when finished.
 
 ### Settings, Safety & Accessibility (`Settings` / `Einstellungen` tab — slate)
 
-- Multi-folder selection (**Add folder...**, one-click **Windows Pictures
+- Multi-folder setup (**Add folder...**, one-click **Windows Pictures
   folder**, **Remove folder**, subfolder toggle) with automatic one-time
-  seeding of the OS default Pictures folder (`FOLDERID_Pictures` on Windows)
-  and live scan/indexing progress bars.
-- Configurable **Database folder** persisted in `data/database_location.json`
-  with **live backend switching**, automatic **startup backups** of
-  `catalog.sqlite3` (pictures, albums, and settings) in `<data_dir>/backups/`
-  keeping the latest **10** copies, and a reset-to-default button.
-- Automatic background **reference drift check** comparing folders and files
-  against the catalog; prompts to update and displays a clear warning dialog
-  and persistent amber banner if rejected.
+  seeding of your default Windows **Pictures** folder and clear loading
+  progress bars.
+- Configurable **Database folder** with live switching, a reset-to-default
+  button, and automatic **startup backups** of your picture catalog and albums
+  (retaining the latest **10** copies).
+- Automatic background **change detection** comparing your folders and photos
+  against the saved catalog; offers to update and shows a clear warning dialog
+  and persistent amber banner if skipped.
 - Live **German (`de`, default)** / **English (`en`)** language switching,
   accessible **font size (10–16 pt)**, and the opt-in **Allow deleting
-  pictures in Viewer** safety checkbox persisted across restarts.
-- Readable bottom **status line and progress bar** (with **`Cancel` /
-  `Abbrechen`** button during sync), version number in the window title
-  (`Fotoalbum 2.5.0`), top-right **About**, **Help**, and **Quit** buttons,
-  spacious `AboutDialog` with clickable license and GitHub links, embedded
-  offline HTML help viewer (`QWebEngineView` with `QTextBrowser` offscreen
-  fallback), and fast non-blocking cooperative exit.
-- Automatic **OneDrive / cloud-only placeholder protection**: skips cloud-only
-  Files On-Demand files and unhydrated cloud directories without opening or
-  downloading them.
+  pictures in Viewer** safety checkbox remembered across restarts.
+- Readable bottom **status line and progress bar** with a **`Cancel`** button
+  during loading or export, version number in the window title
+  (`Fotoalbum 2.5.1`), top-right **About**, **Help**, and **Quit** buttons,
+  embedded offline HTML help viewer, and fast non-blocking exit.
+- Automatic **OneDrive / cloud-only protection**: skips cloud-only files and
+  folders without opening or downloading them.
 
-### Performance & Architecture
-
-- Incremental **SQLite WAL catalog** (`catalog.sqlite3`) with fast **64 KB JPEG
-  APP1 EXIF** capture-date parsing and relational album tables (`albums`,
-  `album_pictures` with `ON DELETE CASCADE`).
-- Packed **SQLite WAL BLOB thumbnail cache** (`thumbnails.sqlite3`, zero loose
-  NTFS files, in-memory `BytesIO` encoding, shrink-before-rotate, EXIF
-  orientation transpose) plus LIFO high-priority `QThreadPool` decoding off the
-  UI thread and a 1,000-item in-memory `QPixmap` LRU cache.
-- All background worker pools are capped at **at most 80% of available logical
-  CPU cores**, reserving **at least 20%** for the operating system.
-- Strict one-way 4-layer architecture (`domain` ← `application` &
-  `infrastructure` ← `ui` ← `main.py`) with `<= 300` lines per production
-  module, enforced by AST tests.
-
-## Documentation
-
-| Document | Language | Description |
-| --- | --- | --- |
-| [Development guide](docs/development.md) | English | Project layout, architecture rules, CPU budget, i18n workflow, testing, and release checklist |
-| [Database reference](docs/database.md) | English | ER diagram, exact SQLite DDL (`catalog.sqlite3`, `thumbnails.sqlite3`), `database_location.json`, PRAGMAs, sync, switching, and backups |
-| [Architecture](docs/architecture.md) | English | 45,000-image design decisions, multi-core processing, and Step 2 album architecture |
-| [API reference](docs/api.md) | English | Auto-generated Python API reference (`mkdocstrings`) |
-| [Benutzerhilfe (User guide)](docs/guide.md) | German | Simple, polite German step-by-step guide for elderly users |
-| [Fotoalbum-Hilfe.html](Fotoalbum-Hilfe.html) | German | Standalone offline single-file HTML guide (embedded screenshots, A−/Normal/A+, print CSS) |
-| [Changelog](CHANGELOG.md) | English | Release history and validation summaries |
-
-## Language policy
-
-- **Technical documentation** (code comments, docstrings, `README.md`,
-  `CHANGELOG.md`, and developer docs under `docs/`): strictly **English**.
-- **User interface & end-user help** (`docs/guide.md`, `Fotoalbum-Hilfe.html`,
-  and in-app Help dialog): **simple, polite German** by default.
-- **Bilingual GUI**: separate Android-style UTF-8 JSON dictionaries
-  (`fotoalbum/ui/locales/de.json` and `en.json`). Switch languages live under
-  **Settings (`Einstellungen`) → Display and language** or via `--lang en|de`.
-  Top-right buttons provide **About**, **Help**, and **Quit**.
-
-## Installation & Quick start
+## Getting started
 
 Requires **Python 3.12+** (tested on Python 3.14 on Windows).
 
@@ -141,24 +107,62 @@ Requires **Python 3.12+** (tested on Python 3.14 on Windows).
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 
-# Runtime only
+# Install runtime dependencies
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# Or full development + documentation environment
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -r requirements-docs.txt
-```
-
-Run Fotoalbum:
-
-```powershell
+# Run Fotoalbum
 .\.venv\Scripts\python.exe main.py
 .\.venv\Scripts\python.exe main.py --lang en
 .\.venv\Scripts\python.exe main.py --version
 ```
 
-## Quality checks, tests & local docs
+## Documentation
+
+| Document | Language | Description |
+| --- | --- | --- |
+| [Benutzerhilfe (User guide)](docs/guide.md) | German | Simple, polite German step-by-step guide for elderly users |
+| [Fotoalbum-Hilfe.html](Fotoalbum-Hilfe.html) | German | Standalone offline single-file HTML guide (embedded screenshots, A−/Normal/A+, print CSS) |
+| [Development guide](docs/development.md) | English | Project layout, architecture rules, CPU budget, i18n workflow, testing, and release checklist |
+| [Database reference](docs/database.md) | English | ER diagram, exact SQLite DDL (`catalog.sqlite3`, `thumbnails.sqlite3`), `database_location.json`, PRAGMAs, sync, switching, and backups |
+| [Architecture](docs/architecture.md) | English | 45,000-image design decisions, multi-core processing, and Step 2 album architecture |
+| [API reference](docs/api.md) | English | Auto-generated Python API reference (`mkdocstrings`) |
+| [Changelog](CHANGELOG.md) | English | Release history and validation summaries |
+
+## For developers
+
+### Performance & architecture
+
+- Built with **Python 3.12+ / Qt 6 (`PySide6`)** and **Pillow** using strict
+  one-way 4-layer boundaries (`domain` ← `application` & `infrastructure` ←
+  `ui` ← `main.py`) with `<= 300` lines per production module, enforced by AST
+  tests (`tests/test_architecture.py`).
+- Incremental **SQLite WAL catalog** (`catalog.sqlite3`) with fast **64 KB JPEG
+  APP1 EXIF** capture-date parsing, relational album tables (`albums`,
+  `album_pictures` with `ON DELETE CASCADE`), and automatic online startup
+  backups under `<data_dir>/backups/`.
+- Packed **SQLite WAL BLOB thumbnail cache** (`thumbnails.sqlite3`, `480×360`
+  JPEGs encoded in memory via `BytesIO`, zero loose NTFS files,
+  shrink-before-rotate, EXIF orientation transpose), LIFO `QThreadPool`
+  decoding off the UI thread, and a 1,000-item in-memory `QPixmap` LRU cache.
+- All background worker pools are capped at **at most 80% of available logical
+  CPU cores**, reserving **at least 20%** for the operating system.
+
+### Language policy
+
+- **Technical documentation** (code comments, docstrings, `README.md`,
+  `CHANGELOG.md`, and developer docs under `docs/`): strictly **English**.
+- **User interface & end-user help** (`docs/guide.md`, `Fotoalbum-Hilfe.html`,
+  and in-app Help dialog): **simple, polite German** by default.
+- **Bilingual GUI**: separate Android-style UTF-8 JSON dictionaries
+  (`fotoalbum/ui/locales/de.json` and `en.json`). Switch languages live under
+  **Settings (`Einstellungen`) → Display and language** or via `--lang en|de`.
+
+### Quality checks, tests & local docs
 
 ```powershell
+# Install development + documentation dependencies
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -r requirements-docs.txt
+
 .\.venv\Scripts\python.exe -m compileall -q main.py fotoalbum tests docs/hooks scripts
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m ruff format --check .
