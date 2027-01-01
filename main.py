@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import sqlite3
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -14,6 +16,7 @@ from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.domain.protocols import StorageBackend
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
+from fotoalbum.infrastructure.sqlite_backup import backup_catalog_database
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
 from fotoalbum.infrastructure.storage_location import JsonStorageLocationStore
@@ -55,6 +58,7 @@ def create_main_window(
     load_cached: bool = True,
     check_references: bool = True,
     seed_default_pictures: bool | None = None,
+    backup_on_start: bool = True,
 ) -> MainWindow:
     """Assemble all application layers and return the configured main window."""
     from fotoalbum.ui.controller import LibraryController
@@ -77,6 +81,10 @@ def create_main_window(
             location_store = JsonStorageLocationStore(
                 storage_config_path, DEFAULT_DATA_DIR
             )
+
+    if backup_on_start:
+        with contextlib.suppress(OSError, sqlite3.Error):
+            backup_catalog_database(active_data_dir / "catalog.sqlite3")
 
     backend = _open_storage_backend(active_data_dir, location_store=None)
     saved_lang = backend.settings_store.load_language()

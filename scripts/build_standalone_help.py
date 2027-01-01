@@ -377,7 +377,10 @@ def build_standalone_help_html(images_dir: Path, *, version: str) -> str:
     <ul>
       <li><strong>Speicherort der Datenbank:</strong> Hier merkt sich Fotoalbum
           sein digitales Inhaltsverzeichnis und die Vorschaubilder. Ihre Fotos
-          bleiben unberührt.</li>
+          bleiben unberührt. Bei jedem Programmstart legt Fotoalbum automatisch
+          eine Sicherheitskopie Ihrer Bilderliste und Alben im Unterordner
+          <span class="ui">backups</span> an (die letzten 10 Kopien werden
+          aufgehoben).</li>
       <li><strong>Sprache &amp; Schriftgröße:</strong> Wählen Sie
           <strong>Deutsch</strong> oder <strong>English</strong> sowie eine
           angenehme Schriftgröße (bis <strong>16</strong>).</li>

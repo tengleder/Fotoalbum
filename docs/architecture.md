@@ -21,7 +21,10 @@ The local catalog lives under `data/catalog.sqlite3` (gitignored) and the
 packed thumbnail cache lives under `data/thumbnails.sqlite3` (configurable via
 the **Database folder** setting persisted in `data/database_location.json` via
 `JsonStorageLocationStore`). Original user photos (such as `E:\RENATE_BILDER`)
-are strictly **read-only**.
+are strictly **read-only**. On every startup (before opening the catalog),
+Fotoalbum automatically writes a WAL-safe online snapshot of `catalog.sqlite3`
+(pictures, albums, and settings) to `<data_dir>/backups/` and retains the
+latest 10 copies.
 
 ## Reference drift check
 

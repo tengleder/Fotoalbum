@@ -3,6 +3,37 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.4.0] - 2027-01-01
+
+### Added
+
+- Automatic WAL-safe startup backup of `catalog.sqlite3` (source folders,
+  picture catalog, albums, album links, and UI settings) via SQLite's online
+  `Connection.backup()` API (`fotoalbum.infrastructure.sqlite_backup`),
+  writing atomically via a `.sqlite3.tmp` sibling file into
+  `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3`, keeping the
+  newest 10 snapshots (`DEFAULT_MAX_BACKUPS = 10`), handling same-second
+  collisions cleanly, and skipping the regenerable `thumbnails.sqlite3` cache.
+- Startup backup wiring in `main.create_main_window(..., backup_on_start=True)`
+  running before opening the catalog and suppressing `OSError` /
+  `sqlite3.Error` so an unwritable backup path never prevents Fotoalbum from
+  launching.
+- Unit and integration tests in `tests/test_sqlite_backup.py` covering empty or
+  missing databases, uncheckpointed WAL transactions, same-second filename
+  collisions, rotation retention, and `main.create_main_window()` startup
+  behavior.
+- Updated English technical documentation (`docs/api.md`, `docs/database.md`,
+  `docs/architecture.md`, `README.md`) and plain-German offline user help
+  (`docs/guide.md`, `scripts/build_standalone_help.py`, `Fotoalbum-Hilfe.html`).
+
+### Validation
+
+- `compileall`, `ruff check .`, and `ruff format --check .` (`89 files already formatted`) pass with 0 errors.
+- `mypy` (`strict = true`) passes with 0 issues across 58 source files.
+- All 73 tests pass under `unittest` (`4.686 s`).
+- `mkdocs build --strict` (`4.96 s`) and `Fotoalbum-Hilfe.html` (`322205 B`) rebuilt cleanly.
+- `main.py --version` prints `fotoalbum 2.4.0`.
+
 ## [2.3.0] - 2027-01-01
 
 ### Added

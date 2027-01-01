@@ -12,6 +12,7 @@ file.
 | --- | --- | --- | --- |
 | Bootstrap pointer | `data/database_location.json` | `JsonStorageLocationStore` (`fotoalbum/infrastructure/storage_location.py`) | Records the user's chosen database directory across restarts |
 | Catalog & album DB | `<data_dir>/catalog.sqlite3` | `SqlitePictureCatalog`, `SqliteAlbumRepository`, `SqliteSettingsStore` | Source folders, indexed picture metadata, reference-only albums, and UI preferences |
+| Startup backups | `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3` | `backup_catalog_database` (`fotoalbum/infrastructure/sqlite_backup.py`) | Automatic WAL-safe online backup copies of `catalog.sqlite3` created on startup (latest 10 retained) |
 | Thumbnail cache DB | `<data_dir>/thumbnails.sqlite3` | `SqliteThumbnailCache` (`fotoalbum/infrastructure/thumbnail_cache.py`) | Packed 4:3-bounded `320×240` JPEG preview BLOBs (regenerable cache) |
 
 While a SQLite database is open in **Write-Ahead Logging (WAL)** mode, SQLite
@@ -397,13 +398,25 @@ Run read-only queries with the project virtual environment:
 
 ### Backup and recovery
 
-- **Close Fotoalbum first** so SQLite checkpoints WAL files cleanly and
-  releases all file handles on Windows.
-- Back up `catalog.sqlite3` (and `database_location.json` if using a custom
-  location): this holds all source folders, album definitions, picture
-  references, and UI settings.
-- `thumbnails.sqlite3` is a **regenerable cache**; deleting it simply causes
-  previews to be rebuilt lazily on demand without losing any albums or metadata.
+- **Automatic startup backup**: Every time Fotoalbum starts (before opening
+  the catalog or seeding defaults), `backup_catalog_database()` creates a
+  consistent, self-contained copy of `catalog.sqlite3` inside
+  `<data_dir>/backups/catalog-backup-YYYYMMDD-HHMMSS.sqlite3` using SQLite's
+  online `Connection.backup()` API. Writes go to a sibling `.sqlite3.tmp` file
+  first and replace the target atomically only after both connections close
+  (avoiding Windows file-lock errors). Rotation keeps the latest **10**
+  snapshots automatically (`DEFAULT_MAX_BACKUPS = 10`).
+- **Scope**: Only `catalog.sqlite3` (source folders, picture metadata, albums,
+  album references, and UI settings) is backed up. `thumbnails.sqlite3` is a
+  large regenerable cache and is intentionally skipped.
+- **Unwritable backup path**: Errors (`OSError`, `sqlite3.Error`) during the
+  startup backup are suppressed so a read-only backup directory never prevents
+  Fotoalbum from launching.
+- **Manual restore**: Close Fotoalbum completely, delete any sibling
+  `catalog.sqlite3-wal` and `catalog.sqlite3-shm` sidecar files, and copy your
+  chosen backup file from `<data_dir>/backups/` over
+  `<data_dir>/catalog.sqlite3`. Deleting `thumbnails.sqlite3` is always safe;
+  previews are rebuilt lazily on demand without losing any albums or metadata.
 
 ### Schema evolution guidelines
 

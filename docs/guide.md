@@ -97,7 +97,10 @@ mehreren Alben gleichzeitig vorkommen.
   klicken.
 - **Speicherort der Datenbank:** Hier merkt sich Fotoalbum sein kleines
   digitales Inhaltsverzeichnis und die Vorschaubilder, damit alles schnell
-  lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt.
+  lädt. Ihre eigentlichen Fotos bleiben davon völlig unberührt. Bei jedem
+  Programmstart legt Fotoalbum automatisch eine Sicherheitskopie Ihrer
+  Bilderliste und Alben im Unterordner **backups** an (die letzten 10 Kopien
+  werden aufgehoben).
 - **Anzeige und Sprache:** Stellen Sie hier **Deutsch** oder **English** ein
   und wählen Sie eine für Ihre Augen angenehme Schriftgröße (große Schrift bis
   **16**).

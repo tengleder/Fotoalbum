@@ -41,6 +41,8 @@ docstrings.
 
 ::: fotoalbum.infrastructure.sqlite_schema
 
+::: fotoalbum.infrastructure.sqlite_backup
+
 ::: fotoalbum.infrastructure.sqlite_catalog
 
 ::: fotoalbum.infrastructure.sqlite_albums

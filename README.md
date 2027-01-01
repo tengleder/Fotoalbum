@@ -70,7 +70,9 @@ explicitly opt into deletion in **Settings**.
   seeding of the OS default Pictures folder (`FOLDERID_Pictures` on Windows)
   and live scan/indexing progress bars.
 - Configurable **Database folder** persisted in `data/database_location.json`
-  with **live backend switching** and reset-to-default button.
+  with **live backend switching**, automatic **startup backups** of
+  `catalog.sqlite3` (pictures, albums, and settings) in `<data_dir>/backups/`
+  keeping the latest **10** copies, and a reset-to-default button.
 - Automatic background **reference drift check** comparing folders and files
   against the catalog; prompts to update and displays a clear warning dialog
   and persistent amber banner if rejected.
@@ -79,7 +81,7 @@ explicitly opt into deletion in **Settings**.
   pictures in Viewer** safety checkbox persisted across restarts.
 - Readable bottom **status line and progress bar** (with **`Cancel` /
   `Abbrechen`** button during sync), version number in the window title
-  (`Fotoalbum 2.3.0`), top-right **About**, **Help**, and **Quit** buttons,
+  (`Fotoalbum 2.4.0`), top-right **About**, **Help**, and **Quit** buttons,
   spacious `AboutDialog` with clickable license and GitHub links, embedded
   offline HTML help viewer (`QWebEngineView` with `QTextBrowser` offscreen
   fallback), and fast non-blocking cooperative exit.
