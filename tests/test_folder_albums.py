@@ -13,12 +13,16 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PIL import Image
-from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QColor
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QStyleFactory
 
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.folder_album_service import FolderAlbumService
 from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.domain.folder_albums import (
+    CleanupReason,
     FolderKind,
     album_sort_key,
     suggest_folder_albums,
@@ -222,8 +226,12 @@ class FolderAlbumLibraryTests(unittest.TestCase):
 
         found = self.service.find_cleanup(self._query())
         self.assertEqual(
-            [(c.album.name, c.recommended) for c in found],
-            [("20140514", True), ("20140520", True), ("Kapelle", False)],
+            [(c.album.name, c.reason, c.recommended) for c in found],
+            [
+                ("20140514", CleanupReason.DATE, True),
+                ("20140520", CleanupReason.DATE, True),
+                ("Kapelle", CleanupReason.SMALL, False),
+            ],
         )
 
         # A changed album is treated as the user's own.
@@ -279,6 +287,64 @@ class FolderAlbumLibraryTests(unittest.TestCase):
         self.assertFalse(dialog.apply_button.isEnabled())
         dialog.all_button.click()
         self.assertEqual(dialog.selected_indexes(), (0, 1, 2))
+
+    def test_check_marks_are_visible_in_every_display_style(self) -> None:
+        previous = self.application.style().name()
+        self.addCleanup(QApplication.setStyle, previous)
+        rows = [
+            PreviewRow("", 1, "", True, True),
+            PreviewRow("", 1, "", True, False),
+        ]
+        styles = QStyleFactory.keys()
+        for style in styles:
+            with self.subTest(style):
+                QApplication.setStyle(style)
+                dialog = FolderAlbumDialog(
+                    rows, Translator("de"), mode="cleanup", font_point_size=11
+                )
+                dialog.show()
+                for _ in range(5):
+                    QApplication.processEvents()
+                tree = dialog.tree
+                image = tree.viewport().grab().toImage()
+                ratio = image.devicePixelRatio()
+                dark: list[int] = []
+                for row in range(2):
+                    rect = tree.visualItemRect(tree.topLevelItem(row))
+                    dark.append(
+                        sum(
+                            QColor(image.pixel(int(x * ratio), int(y * ratio))).value()
+                            < 110
+                            for x in range(rect.left() + 2, rect.left() + 26)
+                            for y in range(rect.top() + 2, rect.bottom() - 2)
+                        )
+                    )
+                dialog.close()
+                self.assertGreater(dark[0], dark[1] + 5, "check mark must be visible")
+
+    def test_click_anywhere_in_row_toggles_once(self) -> None:
+        rows = [PreviewRow("Kapelle", 2, "Hinweis", True, False)]
+        dialog = FolderAlbumDialog(
+            rows, Translator("de"), mode="cleanup", font_point_size=11
+        )
+        self.addCleanup(dialog.close)
+        dialog.show()
+        QApplication.processEvents()
+        tree = dialog.tree
+        rect = tree.visualItemRect(tree.topLevelItem(0))
+        expected = False
+        for x in (rect.left() + 12, rect.left() + 90, rect.right() - 20):
+            expected = not expected
+            QTest.mouseClick(
+                tree.viewport(),
+                Qt.MouseButton.LeftButton,
+                pos=QPoint(x, rect.center().y()),
+            )
+            self.assertEqual(bool(dialog.selected_indexes()), expected, x)
+            self.assertEqual(dialog.apply_button.isEnabled(), expected)
+        tree.setCurrentItem(tree.topLevelItem(0))
+        QTest.keyClick(tree, Qt.Key.Key_Space)
+        self.assertEqual(dialog.selected_indexes(), ())
 
     def _open_window(self) -> MainWindow:
         window = create_main_window(

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QSpinBox,
+    QStyleFactory,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -41,6 +42,7 @@ _TREE_STYLE = (
     "QTreeWidget { background-color: #ffffff; border: 1px solid #eab308; "
     "border-radius: 4px; }"
     "QTreeWidget::item { padding: 3px; }"
+    "QTreeWidget::item:hover { background-color: #fef3c7; }"
 )
 
 
@@ -91,6 +93,9 @@ class FolderAlbumDialog(QDialog):
 
         self.tree = QTreeWidget()
         self.tree.setStyleSheet(_TREE_STYLE)
+        # The Windows 11 style does not draw checked boxes inside styled lists.
+        self._tree_style = QStyleFactory.create("Fusion")
+        self.tree.setStyle(self._tree_style)
         self.tree.setRootIsDecorated(False)
         self.tree.setUniformRowHeights(True)
         self.tree.setHeaderLabels(
@@ -152,6 +157,9 @@ class FolderAlbumDialog(QDialog):
         self.min_spinbox.valueChanged.connect(self._select_by_size)
         self.all_button.clicked.connect(lambda: self._check_visible(True))
         self.none_button.clicked.connect(lambda: self._check_visible(False))
+        self._pressed_state: Qt.CheckState | None = None
+        self.tree.itemPressed.connect(self._remember_state)
+        self.tree.itemClicked.connect(self._toggle_row)
         self.tree.itemChanged.connect(lambda *_args: self._update_summary())
         self.cancel_button.clicked.connect(self.reject)
         self.apply_button.clicked.connect(self.accept)
@@ -162,6 +170,14 @@ class FolderAlbumDialog(QDialog):
     def _set_checked(item: QTreeWidgetItem, checked: bool) -> None:
         state = Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
         item.setCheckState(0, state)
+
+    def _remember_state(self, item: QTreeWidgetItem, _column: int) -> None:
+        self._pressed_state = item.checkState(0)
+
+    def _toggle_row(self, item: QTreeWidgetItem, _column: int) -> None:
+        """Let a click anywhere in the row toggle it, not only on the box."""
+        if item.checkState(0) == self._pressed_state:
+            self._set_checked(item, self._pressed_state != Qt.CheckState.Checked)
 
     def selected_indexes(self) -> tuple[int, ...]:
         """Return the row numbers of all checked albums, also hidden ones."""
@@ -246,11 +262,7 @@ def choose_albums_to_delete(
         PreviewRow(
             name=item.album.name,
             picture_count=item.album.picture_count,
-            info=t(
-                "folder_albums.info_replaceable"
-                if item.recommended
-                else "folder_albums.info_small"
-            ),
+            info=t(f"folder_albums.reason_{item.reason.value}"),
             selectable_by_size=item.recommended,
             checked=item.recommended,
         )

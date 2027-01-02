@@ -3,6 +3,24 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.15.1] - 2027-01-02
+
+### Fixed
+
+- Check marks in **Albums from subfolders** and **Tidy up albums** are visible in
+  the Windows 11 display style; checked boxes appeared empty before.
+
+### Changed
+
+- A click anywhere in a row selects or deselects the album.
+- **Tidy up albums** names the reason for each album: date only, technical folder,
+  several folders with the same name, or small folder.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 108 source
+  files), and `mkdocs build --strict` pass; all 177 tests pass.
+
 ## [2.15.0] - 2027-01-02
 
 ### Added

@@ -60,12 +60,26 @@ class AlbumSuggestion:
         )
 
 
+class CleanupReason(StrEnum):
+    """Reason why an existing folder album is listed for clean-up."""
+
+    DATE = "date"
+    TECHNICAL = "technical"
+    SAME_NAME = "same_name"
+    SMALL = "small"
+
+
 @dataclass(frozen=True, slots=True)
 class CleanupCandidate:
     """Existing album that still contains exactly the pictures of its folders."""
 
     album: Album
-    recommended: bool
+    reason: CleanupReason
+
+    @property
+    def recommended(self) -> bool:
+        """Return ``True`` when the album should be selected by default."""
+        return self.reason is not CleanupReason.SMALL
 
 
 def album_sort_key(name: str) -> tuple[str, str]:
@@ -226,8 +240,8 @@ def find_cleanup_candidates(
         if (root, parts) not in locations[name]:
             locations[name].add((root, parts))
             kind, group = _classify(parts)
-            own = kind is FolderKind.NAMED and group == parts
-            kinds[name].add(FolderKind.NAMED if own else FolderKind.TECHNICAL)
+            own = kind is not FolderKind.NAMED or group == parts
+            kinds[name].add(kind if own else FolderKind.TECHNICAL)
     wanted = {
         album_match_key(item.name): item.picture_ids
         for item in suggest_folder_albums(pictures, source_dirs)
@@ -244,6 +258,12 @@ def find_cleanup_candidates(
             or content == wanted.get(album_match_key(album.name))
         ):
             continue
-        only_named = kinds[key] == {FolderKind.NAMED} and len(locations[key]) == 1
-        found.append(CleanupCandidate(album, recommended=not only_named))
+        if FolderKind.NAMED not in kinds[key]:
+            is_date = FolderKind.MONTH in kinds[key]
+            reason = CleanupReason.DATE if is_date else CleanupReason.TECHNICAL
+        elif len(locations[key]) > 1:
+            reason = CleanupReason.SAME_NAME
+        else:
+            reason = CleanupReason.SMALL
+        found.append(CleanupCandidate(album, reason))
     return tuple(sorted(found, key=lambda item: album_sort_key(item.album.name)))
