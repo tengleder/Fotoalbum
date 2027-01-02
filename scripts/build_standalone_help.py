@@ -445,10 +445,17 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>Neues Album:</strong> Klicken Sie links auf
           <span class="ui">+ Neues Album...</span> und geben Sie einen Namen ein.</li>
       <li><strong>Alben aus Unterordnern:</strong> Mit
-          <span class="ui">Alben aus Unterordnern</span> entsteht für jeden
-          Unterordner automatisch ein passendes Album. Bei vielen Ordnern
-          erscheint unten ein Fortschrittsbalken mit einem
-          <span class="ui">Abbrechen</span>-Knopf.</li>
+          <span class="ui">Alben aus Unterordnern</span> sehen Sie zuerst eine Liste
+          und wählen aus, was angelegt wird. Ordner mit einem Namen werden zu eigenen
+          Alben, Datumsordner zu einem <strong>Album pro Monat</strong> (zum Beispiel
+          2014-05). Mit <span class="ui">Alben anlegen</span> geht es los.</li>
+      <li><strong>Alben aufräumen:</strong>
+          <span class="ui">Alben aufräumen...</span> löscht nach Ihrer Bestätigung
+          unveränderte Ordner-Alben, die nicht mehr nötig sind. Ihre Fotos, Notizen
+          und Favoriten bleiben erhalten; vorher wird die Datenbank gesichert.</li>
+      <li><strong>Album finden:</strong> Die Alben sind alphabetisch sortiert. Tippen
+          Sie bei <span class="ui">Album suchen...</span> einen Teil des Namens
+          ein.</li>
       <li><strong>Bilder hinzufügen oder ändern:</strong> Klicken Sie rechts auf
           <span class="ui">+ Bilder hinzufügen...</span>. Im großen Fenster
           markieren Sie Bilder per Klick (<strong>grüner Haken</strong>).
@@ -990,10 +997,17 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     <ul>
       <li><strong>New album:</strong> Click
           <span class="ui">+ New album...</span> on the left and enter a name.</li>
-      <li><strong>Albums from subfolders:</strong> Click
-          <span class="ui">Albums from subfolders</span> to automatically create
-          one album per subfolder. When there are many folders, a progress bar
-          with a <span class="ui">Cancel</span> button appears at the bottom.</li>
+      <li><strong>Albums from subfolders:</strong>
+          <span class="ui">Albums from subfolders</span> first shows a list where you
+          choose what is created. Folders with a name become their own albums, date
+          folders become <strong>one album per month</strong> (such as 2014-05).
+          Click <span class="ui">Create albums</span> to start.</li>
+      <li><strong>Tidy up albums:</strong>
+          <span class="ui">Tidy up albums...</span> deletes unchanged folder albums
+          that are no longer needed after your confirmation. Your photos, notes, and
+          favorites are kept; the database is backed up first.</li>
+      <li><strong>Find an album:</strong> Albums are sorted alphabetically. Type part
+          of the name into <span class="ui">Search album...</span>.</li>
       <li><strong>Add or change pictures:</strong> Click
           <span class="ui">+ Add pictures...</span> on the right. Mark photos
           with a click (<strong>green check mark</strong>).

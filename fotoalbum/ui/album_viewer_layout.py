@@ -9,9 +9,9 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QListView,
     QListWidget,
-    QListWidgetItem,
     QPushButton,
     QStackedWidget,
     QVBoxLayout,
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from fotoalbum.domain.models import Album
 
+from .album_list_helpers import connect_album_search
 from .gallery_delegate import PictureTileDelegate
 from .gallery_model import PictureGalleryModel
 from .gallery_view_factory import create_gallery_list_view
@@ -54,9 +55,11 @@ class AlbumViewerWidgets:
 
     editor_badge_label: QLabel
     albums_title_label: QLabel
+    search_edit: QLineEdit
     album_list: QListWidget
     new_album_button: QPushButton
     generate_from_folders_button: QPushButton
+    clean_up_button: QPushButton
     rename_button: QPushButton
     export_button: QPushButton
     delete_button: QPushButton
@@ -70,6 +73,14 @@ class AlbumViewerWidgets:
     single_view: SinglePictureView
     empty_label: QLabel
     stack: QStackedWidget
+
+    def idle_only_buttons(self) -> tuple[QPushButton, ...]:
+        """Return buttons locked while folder albums are being processed."""
+        return (
+            self.new_album_button,
+            self.generate_from_folders_button,
+            self.clean_up_button,
+        )
 
 
 def build_album_viewer_ui(
@@ -85,11 +96,16 @@ def build_album_viewer_ui(
     albums_title_label.setStyleSheet("color: #78350f; font-weight: bold;")
     album_list = QListWidget()
     album_list.setStyleSheet(_LIST_STYLE)
+    search_edit = QLineEdit()
+    search_edit.setClearButtonEnabled(True)
+    connect_album_search(search_edit, album_list)
 
     new_album_button = QPushButton()
     new_album_button.setStyleSheet(ALBUM_PRIMARY_BUTTON_STYLE)
     generate_from_folders_button = QPushButton()
     generate_from_folders_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+    clean_up_button = QPushButton()
+    clean_up_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     rename_button = QPushButton()
     rename_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
     export_button = QPushButton()
@@ -132,9 +148,11 @@ def build_album_viewer_ui(
     side_layout.setContentsMargins(12, 12, 12, 12)
     side_layout.setSpacing(8)
     side_layout.addWidget(albums_title_label)
+    side_layout.addWidget(search_edit)
     side_layout.addWidget(album_list, stretch=1)
     side_layout.addWidget(new_album_button)
     side_layout.addWidget(generate_from_folders_button)
+    side_layout.addWidget(clean_up_button)
     side_layout.addWidget(rename_button)
     side_layout.addWidget(export_button)
     side_layout.addWidget(delete_button)
@@ -175,9 +193,11 @@ def build_album_viewer_ui(
     return AlbumViewerWidgets(
         editor_badge_label=editor_badge_label,
         albums_title_label=albums_title_label,
+        search_edit=search_edit,
         album_list=album_list,
         new_album_button=new_album_button,
         generate_from_folders_button=generate_from_folders_button,
+        clean_up_button=clean_up_button,
         rename_button=rename_button,
         export_button=export_button,
         delete_button=delete_button,
@@ -194,26 +214,6 @@ def build_album_viewer_ui(
     )
 
 
-def populate_album_list(
-    list_widget: QListWidget,
-    albums: tuple[Album, ...],
-    selected_album_id: int | None,
-) -> None:
-    """Populate the album sidebar list preserving the selected album."""
-    list_widget.clear()
-    selected_row = -1
-    for row, album in enumerate(albums):
-        item = QListWidgetItem(f"{album.name} ({album.picture_count})")
-        item.setData(Qt.ItemDataRole.UserRole, album.album_id)
-        list_widget.addItem(item)
-        if album.album_id == selected_album_id:
-            selected_row = row
-    if selected_row >= 0:
-        list_widget.setCurrentRow(selected_row)
-    elif albums:
-        list_widget.setCurrentRow(0)
-
-
 def apply_album_widgets_retranslate(
     widgets: AlbumViewerWidgets,
     translator: object,
@@ -227,6 +227,9 @@ def apply_album_widgets_retranslate(
     widgets.albums_title_label.setText(t("label.my_albums"))
     widgets.new_album_button.setText(t("button.new_album"))
     widgets.generate_from_folders_button.setText(t("button.albums_from_subfolders"))
+    widgets.clean_up_button.setText(t("button.clean_up_albums"))
+    widgets.clean_up_button.setToolTip(t("tooltip.clean_up_albums"))
+    widgets.search_edit.setPlaceholderText(t("album.search_placeholder"))
     widgets.rename_button.setText(t("button.rename_album"))
     widgets.export_button.setText(t("button.export_album"))
     widgets.delete_button.setText(t("button.delete_album"))
@@ -272,6 +275,7 @@ def connect_album_signals(
         (t.album_selected, c._on_tab_album_selected),
         (t.create_album_requested, c.create_album),
         (t.generate_from_folders_requested, c.generate_albums_from_subfolders),
+        (t._widgets.clean_up_button.clicked, lambda: c._subfolder_gen.start_clean_up()),
         (t.rename_album_requested, c.rename_album),
         (t.export_album_requested, c.export_album),
         (t.delete_album_requested, c.delete_album),

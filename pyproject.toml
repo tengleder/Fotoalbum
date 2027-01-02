@@ -1,6 +1,6 @@
 [project]
 name = "fotoalbum"
-version = "2.14.1"
+version = "2.15.0"
 description = "Desktop Qt 6 application for organizing pictures"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }

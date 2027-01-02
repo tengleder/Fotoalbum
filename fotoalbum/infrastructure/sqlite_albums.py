@@ -13,8 +13,10 @@ from fotoalbum.domain.errors import (
     DuplicateAlbumNameError,
     InvalidAlbumNameError,
 )
+from fotoalbum.domain.folder_albums import album_sort_key
 from fotoalbum.domain.models import Album, DateSource, PictureItem
 
+from .sqlite_backup import backup_catalog_database
 from .sqlite_schema import SCHEMA_SQL
 
 
@@ -51,17 +53,16 @@ class SqliteAlbumRepository:
             conn.close()
 
     def list_albums(self) -> tuple[Album, ...]:
-        """Return all albums ordered newest-first with current picture counts."""
+        """Return all albums in alphabetical order with current picture counts."""
         sql = """
             SELECT a.id, a.name, a.created_at, COUNT(ap.picture_id)
             FROM albums a
             LEFT JOIN album_pictures ap ON ap.album_id = a.id
             GROUP BY a.id
-            ORDER BY a.created_at DESC, a.id DESC
         """
         with self._connection() as conn:
             rows = conn.execute(sql).fetchall()
-        return tuple(
+        albums = (
             Album(
                 album_id=int(row[0]),
                 name=str(row[1]),
@@ -70,6 +71,7 @@ class SqliteAlbumRepository:
             )
             for row in rows
         )
+        return tuple(sorted(albums, key=lambda album: album_sort_key(album.name)))
 
     def create_album(self, name: str) -> Album:
         """Create and return a new named album."""
@@ -129,6 +131,36 @@ class SqliteAlbumRepository:
             cursor = conn.execute("DELETE FROM albums WHERE id = ?", (album_id,))
             if cursor.rowcount == 0:
                 raise AlbumNotFoundError(str(album_id))
+
+    def delete_albums(self, album_ids: Sequence[int]) -> int:
+        """Delete several albums in one transaction and return their number."""
+        with self._connection() as conn:
+            before = conn.execute("SELECT COUNT(*) FROM albums").fetchone()[0]
+            conn.executemany(
+                "DELETE FROM albums WHERE id = ?", [(item,) for item in album_ids]
+            )
+            after = conn.execute("SELECT COUNT(*) FROM albums").fetchone()[0]
+        return int(before) - int(after)
+
+    def load_album_members(self) -> dict[int, frozenset[int]]:
+        """Return ``{album_id: picture_ids}`` of all albums that have pictures."""
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT album_id, picture_id FROM album_pictures"
+            ).fetchall()
+        members: dict[int, set[int]] = {}
+        for album_id, picture_id in rows:
+            members.setdefault(int(album_id), set()).add(int(picture_id))
+        return {album_id: frozenset(ids) for album_id, ids in members.items()}
+
+    def create_backup(self) -> None:
+        """Save a copy next to the automatic startup backups."""
+        try:
+            saved = backup_catalog_database(self._db_path)
+        except sqlite3.Error as error:
+            raise OSError(f"database backup failed: {error}") from error
+        if saved is None:
+            raise OSError("database backup failed: nothing to back up")
 
     def list_album_pictures(self, album_id: int) -> tuple[PictureItem, ...]:
         """Return all pictures referenced by ``album_id`` sorted newest-first."""

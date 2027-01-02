@@ -8,10 +8,10 @@ from PySide6.QtWidgets import QListWidgetItem, QWidget
 
 from fotoalbum.domain.models import Album, PictureItem
 
+from .album_list_helpers import populate_album_list
 from .album_viewer_layout import (
     apply_album_widgets_retranslate,
     build_album_viewer_ui,
-    populate_album_list,
     update_album_viewer_texts,
 )
 from .gallery_delegate import DEFAULT_TILE_WIDTH, PictureTileDelegate, compute_card_size
@@ -204,8 +204,8 @@ class AlbumViewerTab(QWidget):
     def _sync_buttons(self) -> None:
         album_id, marked = self.selected_album_id(), len(self._marked_ids)
         has_album, idle = album_id is not None, not self._subfolder_busy
-        self.new_album_button.setEnabled(idle)
-        self.generate_from_folders_button.setEnabled(idle)
+        for button in self._widgets.idle_only_buttons():
+            button.setEnabled(idle)
         self.rename_button.setEnabled(idle and has_album)
         self.export_button.setEnabled(
             idle and has_album and bool(self._pictures) and not self._export_busy

@@ -336,8 +336,10 @@ Stores user-defined reference-only albums.
   `DuplicateAlbumNameError` on unique-constraint violations, and
   `AlbumNotFoundError` when updating or deleting an unknown ID.
 - `list_albums()` joins `album_pictures` via `LEFT JOIN` to compute
-  `picture_count` and orders albums newest-first
-  (`ORDER BY a.created_at DESC, a.id DESC`).
+  `picture_count`. Albums are sorted alphabetically with `album_sort_key()`, which
+  ignores case and accents and compares numbers by value.
+- `delete_albums()` removes several albums in one transaction; `create_backup()`
+  saves a copy in `<data_dir>/backups/` before **Tidy up albums** deletes anything.
 
 ### Table: `album_pictures`
 

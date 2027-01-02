@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import os
 import tempfile
-import threading
 import unittest
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
@@ -15,16 +15,15 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PIL import Image
 from PySide6.QtWidgets import QApplication
 
-from fotoalbum.application.album_service import (
-    AlbumService,
-    extract_subfolder_album_name,
-)
+from fotoalbum.application.album_service import AlbumService
+from fotoalbum.application.folder_album_service import SuggestedAlbum
 from fotoalbum.application.library_service import PictureLibraryService
 from fotoalbum.domain.errors import (
     AlbumNotFoundError,
     DuplicateAlbumNameError,
     InvalidAlbumNameError,
 )
+from fotoalbum.domain.folder_albums import AlbumSuggestion
 from fotoalbum.domain.models import AppConfig
 from fotoalbum.infrastructure.filesystem_scanner import FileSystemPictureScanner
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
@@ -33,6 +32,7 @@ from fotoalbum.infrastructure.sqlite_settings import SqliteSettingsStore
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 from fotoalbum.ui.album_add_dialog import AlbumAddPicturesDialog
 from fotoalbum.ui.gallery_model import IN_ALBUM_ROLE
+from fotoalbum.ui.main_window import MainWindow
 from main import create_main_window
 
 
@@ -41,6 +41,26 @@ def _write_jpeg(path: Path, day: int = 10) -> None:
     Image.new("RGB", (320, 240), (70, 140, 210)).save(path, "JPEG")
     ts = datetime(2024, 6, day, 12, 0).timestamp()
     os.utime(path, (ts, ts))
+
+
+_CREATE_DIALOG = "fotoalbum.ui.subfolder_album_controller.choose_albums_to_create"
+
+
+def _accept_all(
+    _parent: object,
+    _translator: object,
+    suggestions: Sequence[SuggestedAlbum],
+    _pt: int,
+) -> tuple[AlbumSuggestion, ...]:
+    return tuple(item.suggestion for item in suggestions)
+
+
+def _finish_folder_albums(window: MainWindow) -> None:
+    """Wait for the analysis and the creation that follows the preview."""
+    assert window.album_coordinator is not None
+    for _ in range(3):
+        window.album_coordinator.wait_for_subfolders_idle(5000)
+        QApplication.processEvents()
 
 
 class AlbumRepositoryAndServiceTests(unittest.TestCase):
@@ -105,105 +125,6 @@ class AlbumRepositoryAndServiceTests(unittest.TestCase):
             self.assertEqual(
                 [a.album_id for a in service.list_albums()], [second.album_id]
             )
-
-    def test_generate_albums_from_subfolders_skips_root_and_is_idempotent(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            photos = root / "photos"
-            _write_jpeg(photos / "root_photo.jpg", day=1)
-            _write_jpeg(photos / "Urlaub 2024" / "beach.jpg", day=2)
-            _write_jpeg(photos / "Urlaub 2024" / "sunset.jpg", day=3)
-            _write_jpeg(photos / "Familie" / "Oma" / "party.jpg", day=4)
-
-            self.assertIsNone(
-                extract_subfolder_album_name(photos / "root_photo.jpg", (photos,))
-            )
-            self.assertEqual(
-                extract_subfolder_album_name(
-                    photos / "Urlaub 2024" / "beach.jpg", (photos,)
-                ),
-                "Urlaub 2024",
-            )
-            self.assertEqual(
-                extract_subfolder_album_name(
-                    photos / "Familie" / "Oma" / "party.jpg", (photos,)
-                ),
-                "Oma",
-            )
-
-            db_path = root / "data" / "catalog.sqlite3"
-            catalog = SqlitePictureCatalog(db_path)
-            PictureLibraryService(FileSystemPictureScanner(), catalog).sync_library(
-                AppConfig(source_dirs=(photos,))
-            )
-            service = AlbumService(SqliteAlbumRepository(db_path))
-
-            first_run = service.generate_albums_from_subfolders(
-                catalog.query_pictures(), (photos,)
-            )
-            self.assertEqual(first_run.albums_created, 2)
-            self.assertEqual(first_run.pictures_linked, 3)
-            self.assertEqual(first_run.subfolder_count, 2)
-
-            by_name = {a.name: a.picture_count for a in service.list_albums()}
-            self.assertEqual(by_name, {"Oma": 1, "Urlaub 2024": 2})
-
-            second_run = service.generate_albums_from_subfolders(
-                catalog.query_pictures(), (photos,)
-            )
-            self.assertEqual(second_run.albums_created, 0)
-            self.assertEqual(second_run.pictures_linked, 0)
-
-    def test_generate_albums_from_subfolders_progress_and_cancel(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            photos = root / "photos"
-            for idx in range(5):
-                _write_jpeg(
-                    photos / f"Ordner_{idx:02d}" / f"img_{idx}.jpg", day=idx + 1
-                )
-
-            db_path = root / "data" / "catalog.sqlite3"
-            catalog = SqlitePictureCatalog(db_path)
-            PictureLibraryService(FileSystemPictureScanner(), catalog).sync_library(
-                AppConfig(source_dirs=(photos,))
-            )
-            service = AlbumService(SqliteAlbumRepository(db_path))
-            pics = catalog.query_pictures()
-
-            progress_events: list[tuple[int, int]] = []
-            cancel_event = threading.Event()
-
-            def on_progress(completed: int, total: int) -> None:
-                progress_events.append((completed, total))
-                if completed == 2:
-                    cancel_event.set()
-
-            cancelled_result = service.generate_albums_from_subfolders(
-                pics,
-                (photos,),
-                progress_callback=on_progress,
-                cancel_event=cancel_event,
-            )
-            self.assertTrue(cancelled_result.cancelled)
-            self.assertEqual(cancelled_result.albums_created, 2)
-            self.assertEqual(cancelled_result.subfolder_count, 5)
-            self.assertEqual(progress_events, [(0, 5), (1, 5), (2, 5)])
-
-            # Resuming without cancel finishes all remaining folders.
-            progress_events.clear()
-            done_result = service.generate_albums_from_subfolders(
-                pics,
-                (photos,),
-                progress_callback=lambda c, t: progress_events.append((c, t)),
-            )
-            self.assertFalse(done_result.cancelled)
-            self.assertEqual(done_result.albums_created, 3)
-            self.assertEqual(done_result.pictures_linked, 3)
-            self.assertEqual(progress_events[0], (0, 5))
-            self.assertEqual(progress_events[-1], (5, 5))
 
 
 class AlbumWindowFlowTests(unittest.TestCase):
@@ -358,9 +279,10 @@ class AlbumWindowFlowTests(unittest.TestCase):
 
                 # Generate albums from subfolders & switch DB resets deletion flag.
                 window.tabs.setCurrentIndex(1)
-                window.album_tab.generate_from_folders_button.click()
-                self.assertTrue(window.album_coordinator.wait_for_subfolders_idle(5000))
-                self.application.processEvents()
+                with patch(_CREATE_DIALOG, side_effect=_accept_all) as preview:
+                    window.album_tab.generate_from_folders_button.click()
+                    _finish_folder_albums(window)
+                    preview.assert_not_called()  # Only a root picture is left.
                 window.database_panel.data_dir_changed.emit(data_b)
                 self.assertFalse(
                     window.settings_tab.allow_deletion_checkbox.isChecked()
@@ -400,16 +322,15 @@ class AlbumWindowFlowTests(unittest.TestCase):
                 self.assertFalse(window.progress_bar.isVisible())
                 self.assertFalse(window.cancel_sync_button.isVisible())
 
-                window.album_tab.generate_from_folders_button.click()
-                # Immediately visible and buttons guarded while background runs.
-                self.assertFalse(window.progress_bar.isHidden())
-                self.assertFalse(window.cancel_sync_button.isHidden())
-                self.assertFalse(
-                    window.album_tab.generate_from_folders_button.isEnabled()
-                )
-
-                self.assertTrue(window.album_coordinator.wait_for_subfolders_idle(5000))
-                self.application.processEvents()
+                with patch(_CREATE_DIALOG, side_effect=_accept_all):
+                    window.album_tab.generate_from_folders_button.click()
+                    # Immediately visible and guarded while the background runs.
+                    self.assertFalse(window.progress_bar.isHidden())
+                    self.assertFalse(window.cancel_sync_button.isHidden())
+                    self.assertFalse(
+                        window.album_tab.generate_from_folders_button.isEnabled()
+                    )
+                    _finish_folder_albums(window)
 
                 self.assertFalse(window.album_coordinator.is_subfolder_busy)
                 self.assertFalse(window.progress_bar.isVisible())

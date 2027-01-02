@@ -31,6 +31,10 @@ docstrings.
 
 ::: fotoalbum.domain.capture_date
 
+::: fotoalbum.domain.folder_albums
+
+::: fotoalbum.domain.album_protocols
+
 ::: fotoalbum.domain.reference_check
 
 ## Application layer
@@ -52,6 +56,8 @@ docstrings.
 ::: fotoalbum.application.image_decoding
 
 ::: fotoalbum.application.date_details
+
+::: fotoalbum.application.folder_album_service
 
 ## Infrastructure layer
 
@@ -156,6 +162,10 @@ docstrings.
 ::: fotoalbum.ui.viewer_deletion
 
 ::: fotoalbum.ui.album_add_dialog
+
+::: fotoalbum.ui.album_list_helpers
+
+::: fotoalbum.ui.folder_album_dialog
 
 ::: fotoalbum.ui.album_export_dialog
 

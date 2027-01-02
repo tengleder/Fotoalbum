@@ -100,10 +100,24 @@ mehreren Alben gleichzeitig vorkommen.
   Sie einen Namen ein (zum Beispiel *„Sommerurlaub“* oder *„Enkelkinder“*).
 - **Alben automatisch aus Ordnern erstellen:** Wenn Ihre Fotos bereits in
   Unterordnern sortiert sind, klicken Sie links auf **Alben aus Unterordnern**.
-  Fotoalbum legt dann für jeden Unterordner automatisch ein Album mit genau
-  diesem Namen an. Bei vielen Ordnern erscheint unten ein Fortschrittsbalken
-  mit einem **Abbrechen**-Knopf, damit Sie jederzeit sehen, wie weit
-  Fotoalbum ist.
+  Fotoalbum zeigt Ihnen zuerst eine Liste, und Sie entscheiden mit den Häkchen,
+  welche Alben angelegt werden:
+  - Ordner mit einem Namen (zum Beispiel *Salzburg 2014*) werden zu eigenen Alben.
+    Kommt ein Name mehrmals vor, steht der übergeordnete Ordner davor.
+  - Ordner, die nur aus einem Datum bestehen, werden zu einem **Album pro Monat**
+    zusammengefasst (zum Beispiel *2014-05*).
+  - Kleine Alben sind nicht angehakt. Die Grenze ändern Sie bei **Auswählen ab
+    (Bilder)**.
+  - Mit **Alben anlegen** geht es los, mit **Abbrechen** bleibt alles, wie es ist.
+- **Alben aufräumen:** Haben Sie sehr viele Alben, die nur aus einem Datum
+  bestehen? Klicken Sie links auf **Alben aufräumen...**. Fotoalbum listet Alben
+  auf, die aus Ordnern erstellt und seitdem nicht verändert wurden. Nach Ihrer
+  Bestätigung werden die angehakten Alben gelöscht. **Ihre Fotos, Notizen und
+  Favoriten bleiben erhalten**, und vorher wird eine Sicherheitskopie der
+  Datenbank angelegt. Klicken Sie danach auf **Alben aus Unterordnern**, um die
+  Monatsalben anzulegen.
+- **Album finden:** Alle Alben sind alphabetisch sortiert. Tippen Sie über der Liste
+  bei **Album suchen...** einen Teil des Namens ein.
 - **Bilder hinzufügen oder ändern:** Klicken Sie rechts auf
   **+ Bilder hinzufügen...**. Es öffnet sich ein großes Fenster, das genauso
   funktioniert wie der Bildbetrachter:

@@ -154,7 +154,7 @@ class AlbumCoordinator(QObject):
         return album
 
     def generate_albums_from_subfolders(self) -> bool:
-        """Create or update albums named after picture subfolders."""
+        """Preview and create albums for picture subfolders."""
         return self._subfolder_gen.start()
 
     def _on_subfolders_completed(self) -> None:

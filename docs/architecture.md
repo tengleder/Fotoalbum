@@ -108,13 +108,16 @@ Reference-only albums build directly on the existing `albums` and
 `album_pictures` tables (zero file duplication or edits to original photos):
 
 - `SqliteAlbumRepository` (`fotoalbum/infrastructure/sqlite_albums.py`) manages
-  CRUD, newest-first ordering, single & batch (`add_pictures_to_album`)
+  CRUD, alphabetical ordering, single & batch (`add_pictures_to_album`)
   reference linking, and cascade-safe deletion (`ON DELETE CASCADE` removes
   only `album_pictures` rows, never `pictures` or files on disk).
 - `AlbumService` (`fotoalbum/application/album_service.py`) validates names,
-  toggles membership, and implements **Albums from subfolders** via
-  `extract_subfolder_album_name()` (using `os.path.commonpath` and normalized
-  keys so direct children of configured root folders are skipped).
+  and toggles membership.
+- `FolderAlbumService` and the pure rules in `fotoalbum/domain/folder_albums.py`
+  suggest albums for named folders and months, and find unchanged folder albums of
+  earlier versions. `SubfolderAlbumController` runs the analysis in the background,
+  shows `FolderAlbumDialog`, and only then creates or deletes albums. Deleting
+  requires a successful database backup first.
 - `ViewerSourceBar`, `ViewerDeletionController`, `AlbumViewerTab`,
   `AlbumAddPicturesDialog`, and `AlbumCoordinator` separate pure viewing from
   album editing with distinct color-coded tabs (cool ocean blue for

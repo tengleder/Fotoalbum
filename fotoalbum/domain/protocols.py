@@ -9,11 +9,11 @@ from datetime import date
 from pathlib import Path
 from typing import Protocol
 
+from .album_protocols import AlbumRepository as AlbumRepository
 from .face_models import FaceRepository
 from .metadata_models import PictureMetadataRepository
 from .models import (
     DEFAULT_IMAGE_EXTENSIONS,
-    Album,
     BackupArchiveInfo,
     DateRange,
     FullBackupResult,
@@ -145,56 +145,6 @@ class SettingsStore(Protocol):
 
     def save_default_pictures_seeded(self, seeded: bool) -> None:
         """Record whether the OS default Pictures folder has been seeded."""
-        ...
-
-
-class AlbumRepository(Protocol):
-    """Port for creating, managing, and populating reference-only albums."""
-
-    def list_albums(self) -> tuple[Album, ...]:
-        """Return all albums ordered newest-first with picture counts."""
-        ...
-
-    def create_album(self, name: str) -> Album:
-        """Create and return a new named album."""
-        ...
-
-    def rename_album(self, album_id: int, new_name: str) -> Album:
-        """Rename an existing album and return its updated record."""
-        ...
-
-    def delete_album(self, album_id: int) -> None:
-        """Delete an album and its references without touching original files."""
-        ...
-
-    def list_album_pictures(self, album_id: int) -> tuple[PictureItem, ...]:
-        """Return pictures referenced by ``album_id`` sorted newest-first."""
-        ...
-
-    def list_album_picture_ids(self, album_id: int) -> frozenset[int]:
-        """Return all indexed picture IDs currently referenced by ``album_id``."""
-        ...
-
-    def list_picture_album_names(self, picture_id: int) -> tuple[str, ...]:
-        """Return alphabetically sorted names of albums containing a picture."""
-        ...
-
-    def add_picture_to_album(self, album_id: int, picture_id: int) -> bool:
-        """Add a picture reference; return ``True`` if newly inserted."""
-        ...
-
-    def add_pictures_to_album(self, album_id: int, picture_ids: Sequence[int]) -> int:
-        """Bulk-link picture references; return the count of newly inserted rows."""
-        ...
-
-    def remove_picture_from_album(self, album_id: int, picture_id: int) -> bool:
-        """Remove a picture reference; return ``True`` if a row was deleted."""
-        ...
-
-    def remove_pictures_from_album(
-        self, album_id: int, picture_ids: Sequence[int]
-    ) -> int:
-        """Bulk-remove picture references; return the count of deleted rows."""
         ...
 
 

@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import os
-import threading
 from collections.abc import Sequence
-from pathlib import Path
 
 from fotoalbum.domain.errors import InvalidAlbumNameError
 from fotoalbum.domain.models import (
@@ -14,36 +11,8 @@ from fotoalbum.domain.models import (
     DateRange,
     OrganizationSummary,
     PictureItem,
-    SubfolderAlbumResult,
 )
-from fotoalbum.domain.protocols import AlbumRepository, ProgressCallback
-from fotoalbum.domain.reference_check import normalize_path_key
-
-
-def _extract_subfolder_name(
-    picture_path: Path,
-    root_keys: tuple[str, ...],
-) -> str | None:
-    """Return the immediate subfolder name using precomputed normalized roots."""
-    parent_key = normalize_path_key(picture_path.parent)
-    for root_key in root_keys:
-        try:
-            common = os.path.commonpath([root_key, parent_key])
-        except ValueError:
-            continue
-        if common == root_key and parent_key != root_key:
-            name = picture_path.parent.name.strip()
-            return name or None
-    return None
-
-
-def extract_subfolder_album_name(
-    picture_path: Path,
-    source_dirs: tuple[Path, ...],
-) -> str | None:
-    """Return the picture's immediate folder name if strictly inside a subfolder."""
-    root_keys = tuple(normalize_path_key(root) for root in source_dirs)
-    return _extract_subfolder_name(picture_path, root_keys)
+from fotoalbum.domain.protocols import AlbumRepository
 
 
 class AlbumService:
@@ -53,12 +22,17 @@ class AlbumService:
         """Initialize the service with an injected :class:`AlbumRepository`."""
         self._repository = repository
 
+    @property
+    def repository(self) -> AlbumRepository:
+        """Return the repository of the currently opened database."""
+        return self._repository
+
     def set_repository(self, repository: AlbumRepository) -> None:
         """Swap the active :class:`AlbumRepository` after a DB folder switch."""
         self._repository = repository
 
     def list_albums(self) -> tuple[Album, ...]:
-        """Return all albums ordered newest-first with picture counts."""
+        """Return all albums in alphabetical order with picture counts."""
         return self._repository.list_albums()
 
     def create_album(self, name: str) -> Album:
@@ -212,71 +186,4 @@ class AlbumService:
             earliest_date=earliest,
             latest_date=latest,
             total_catalog_count=len(all_pics),
-        )
-
-    def generate_albums_from_subfolders(
-        self,
-        pictures: tuple[PictureItem, ...],
-        source_dirs: tuple[Path, ...],
-        *,
-        progress_callback: ProgressCallback | None = None,
-        cancel_event: threading.Event | None = None,
-    ) -> SubfolderAlbumResult:
-        """Create or update albums named after each picture's subfolder."""
-        root_keys = tuple(normalize_path_key(root) for root in source_dirs)
-        grouped: dict[str, tuple[str, list[int]]] = {}
-        for idx, picture in enumerate(pictures):
-            if cancel_event is not None and idx % 256 == 0 and cancel_event.is_set():
-                return SubfolderAlbumResult(cancelled=True)
-            if picture.picture_id is None:
-                continue
-            folder_name = _extract_subfolder_name(picture.path, root_keys)
-            if folder_name is None:
-                continue
-            key = folder_name.casefold()
-            if key not in grouped:
-                grouped[key] = (folder_name, [])
-            grouped[key][1].append(picture.picture_id)
-
-        if not grouped:
-            return SubfolderAlbumResult()
-
-        total = len(grouped)
-        if progress_callback is not None:
-            progress_callback(0, total)
-
-        existing_by_key = {
-            album.name.casefold(): album for album in self._repository.list_albums()
-        }
-        created = 0
-        updated = 0
-        linked = 0
-        for completed, (key, (display_name, pic_ids)) in enumerate(
-            sorted(grouped.items()), start=1
-        ):
-            if cancel_event is not None and cancel_event.is_set():
-                return SubfolderAlbumResult(
-                    albums_created=created,
-                    albums_updated=updated,
-                    pictures_linked=linked,
-                    subfolder_count=total,
-                    cancelled=True,
-                )
-            album = existing_by_key.get(key)
-            if album is None:
-                album = self._repository.create_album(display_name)
-                existing_by_key[key] = album
-                created += 1
-            added = self._repository.add_pictures_to_album(album.album_id, pic_ids)
-            if added > 0:
-                updated += 1
-                linked += added
-            if progress_callback is not None:
-                progress_callback(completed, total)
-
-        return SubfolderAlbumResult(
-            albums_created=created,
-            albums_updated=updated,
-            pictures_linked=linked,
-            subfolder_count=total,
         )

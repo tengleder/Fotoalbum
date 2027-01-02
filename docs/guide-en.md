@@ -88,9 +88,22 @@ changed. The same photo can appear in several albums at once.
   (for example, *"Summer Vacation"* or *"Grandkids"*).
 - **Create albums automatically from subfolders:** If your photos are already
   organized into subfolders, click **Albums from subfolders** on the left.
-  Fotoalbum automatically creates one album per subfolder using the folder's
-  name. When there are many folders, a progress bar with a **Cancel** button
-  appears at the bottom so you can see progress at any time.
+  Fotoalbum first shows a list, and you choose with check marks which albums are
+  created:
+  - Folders with a name (such as *Salzburg 2014*) become their own albums. If a
+    name occurs several times, the parent folder is added in front.
+  - Folders that consist only of a date are combined into **one album per month**
+    (such as *2014-05*).
+  - Small albums are not checked. Change the limit at **Select from (pictures)**.
+  - Click **Create albums** to start, or **Cancel** to leave everything as it is.
+- **Tidy up albums:** Do you have many albums that consist only of a date? Click
+  **Tidy up albums...** on the left. Fotoalbum lists albums that were created from
+  folders and have not been changed since. After your confirmation, the checked
+  albums are deleted. **Your photos, notes, and favorites are kept**, and a backup
+  copy of the database is saved first. Then click **Albums from subfolders** to
+  create the monthly albums.
+- **Find an album:** All albums are sorted alphabetically. Type part of the name into
+  **Search album...** above the list.
 - **Add or change pictures:** Click **+ Add pictures...** on the right. A large
   picker dialog opens that works just like the Viewer:
   - Clicking a photo adds a **green check mark** (included in the album).

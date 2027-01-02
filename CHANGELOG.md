@@ -3,6 +3,37 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.15.0] - 2027-01-02
+
+### Added
+
+- **Albums from subfolders** shows a preview with check marks, search, and a
+  minimum size before anything is created.
+- **Tidy up albums** lists unchanged folder albums of earlier versions and deletes
+  the selected ones after a confirmation and a database backup. Photos, notes,
+  rotations, Favorites, and changed or own albums are kept.
+- Search field above the album list.
+- Added `folder_albums.py`, `album_protocols.py`, `folder_album_service.py`,
+  `folder_album_dialog.py`, `album_list_helpers.py`, and
+  `tests/test_folder_albums.py`.
+
+### Changed
+
+- Folders that consist only of a date are combined into one album per month
+  (`yyyy-mm`). Technical folders such as `104_PANA` belong to their parent folder.
+- All album lists are sorted alphabetically.
+
+### Fixed
+
+- Different folders with the same name are no longer merged into one album; the
+  parent folder is added to the name instead.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 108 source
+  files), and `mkdocs build --strict` pass; all 175 tests pass, also in a fresh
+  clone.
+
 ## [2.14.1] - 2027-01-01
 
 ### Fixed

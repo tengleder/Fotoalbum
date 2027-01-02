@@ -104,8 +104,11 @@ New to Fotoalbum? Read the [German guide](docs/guide.md) or the
 
 - Create named albums that work like **bookmarks** — no photo is duplicated,
   moved, or altered.
-- One-click **Albums from subfolders** (`Alben aus Unterordnern`) to turn
-  existing folder trees into matching albums automatically.
+- **Albums from subfolders** (`Alben aus Unterordnern`) with a preview: named
+  folders become albums, date folders are combined per month (`2014-05`).
+- **Tidy up albums** (`Alben aufräumen`) removes unchanged, unneeded folder albums
+  after a preview and a database backup; photos and own albums are kept.
+- All albums are listed **alphabetically**, with a search field.
 - Spacious **Add pictures** dialog reusing the same date filter, timeline, and
   preview navigation as the **Viewer**. Pictures already in the album (`In
   album`), newly picked ones (green check), and those that `Will be removed` are
