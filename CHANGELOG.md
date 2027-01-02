@@ -3,6 +3,23 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.15.2] - 2027-01-02
+
+### Changed
+
+- **Albums from subfolders** always selects monthly albums, even with a single
+  picture, so that the list of months has no gaps. The minimum number of pictures
+  applies only to folders with a name.
+- **Tidy up albums** lists the preselected albums first.
+- User guides, offline help, in-app help, README, and technical documentation
+  describe the current album functions, the latest Windows download, and that
+  separate `.xmp` files are not read or backed up.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 108 source
+  files), and `mkdocs build --strict` pass; all 179 tests pass.
+
 ## [2.15.1] - 2027-01-02
 
 ### Fixed

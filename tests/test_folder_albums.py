@@ -16,7 +16,13 @@ from PIL import Image
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QStyleFactory
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QMessageBox,
+    QStyleFactory,
+    QWidget,
+)
 
 from fotoalbum.application.album_service import AlbumService
 from fotoalbum.application.folder_album_service import FolderAlbumService
@@ -76,6 +82,16 @@ class FolderRuleTests(unittest.TestCase):
             ),
             {"2014-05": (FolderKind.MONTH, 8), "2014-06": (FolderKind.MONTH, 1)},
         )
+
+    def test_months_are_always_recommended(self) -> None:
+        result = suggest_folder_albums(
+            _pictures("20140514/a.jpg", "Kapelle/b.jpg", "123/c.jpg"), (ROOT,)
+        )
+        self.assertEqual(
+            {item.name: item.is_recommended() for item in result},
+            {"123": False, "2014-05": True, "Kapelle": False},
+        )
+        self.assertFalse(result[0].is_recommended(1))
 
     def test_named_folders_keep_their_name(self) -> None:
         self.assertEqual(
@@ -345,6 +361,52 @@ class FolderAlbumLibraryTests(unittest.TestCase):
         tree.setCurrentItem(tree.topLevelItem(0))
         QTest.keyClick(tree, Qt.Key.Key_Space)
         self.assertEqual(dialog.selected_indexes(), ())
+
+    def test_minimum_never_deselects_months_and_clean_up_sorts_selected_first(
+        self,
+    ) -> None:
+        shown: list[FolderAlbumDialog] = []
+
+        def accept(dialog: FolderAlbumDialog) -> QDialog.DialogCode:
+            shown.append(dialog)
+            if dialog.min_spinbox.isVisibleTo(dialog):
+                dialog.min_spinbox.setValue(500)
+            return QDialog.DialogCode.Accepted
+
+        parent = QWidget()
+        self.addCleanup(parent.close)
+        with (
+            patch.object(FolderAlbumDialog, "exec", accept),
+            patch.object(
+                dialogs.QMessageBox,
+                "question",
+                return_value=QMessageBox.StandardButton.Yes,
+            ),
+        ):
+            created = dialogs.choose_albums_to_create(
+                parent, Translator("de"), self.service.suggest(self._query()), 11
+            )
+            self.assertEqual([item.name for item in created], ["2014-05"])
+
+            self._old_albums()
+            for folder in ("Aaa", "Zzz"):
+                path = self.photos / folder / "1.jpg"
+                path.parent.mkdir()
+                Image.new("RGB", (16, 12), "teal").save(path)
+            self.library.sync_library(AppConfig(source_dirs=(self.photos,)))
+            for folder in ("Aaa", "Zzz"):
+                album = self.albums.create_album(folder)
+                self.albums.add_pictures(album.album_id, self._ids(folder))
+            deleted = dialogs.choose_albums_to_delete(
+                parent, Translator("de"), self.service.find_cleanup(self._query()), 11
+            )
+        tree = shown[-1].tree
+        names = [tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())]
+        self.assertEqual(names, ["20140514", "20140520", "Aaa", "Kapelle", "Zzz"])
+        # The choice refers to the displayed order.
+        self.assertEqual(
+            [item.album.name for item in deleted], ["20140514", "20140520"]
+        )
 
     def _open_window(self) -> MainWindow:
         window = create_main_window(

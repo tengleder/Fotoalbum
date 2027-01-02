@@ -34,6 +34,12 @@ with no IT background.
 - **`Fotoalbum-…-Windows-onedir.zip`**: extract everything into one folder, then
   start `Fotoalbum.exe`. It starts faster; keep all files together.
 
+**Please note:** not every version is published as a Windows download. The latest
+download is currently **2.14.1**. Tidying up albums, monthly albums, the folder
+preview, and the album search need version 2.15 or later, which is currently
+available only [from source](#run-from-source). The [changelog](CHANGELOG.md) lists
+what each version contains.
+
 The files are not digitally signed, so Windows SmartScreen may show a warning at
 the first start. You can compare the download with `SHA256SUMS.txt`.
 
@@ -105,9 +111,11 @@ New to Fotoalbum? Read the [German guide](docs/guide.md) or the
 - Create named albums that work like **bookmarks** — no photo is duplicated,
   moved, or altered.
 - **Albums from subfolders** (`Alben aus Unterordnern`) with a preview: named
-  folders become albums, date folders are combined per month (`2014-05`).
+  folders become albums, date folders are always combined into one album per month
+  (`2014-05`), even for a single photo.
 - **Tidy up albums** (`Alben aufräumen`) removes unchanged, unneeded folder albums
-  after a preview and a database backup; photos and own albums are kept.
+  after a preview and a database backup. Preselected albums are listed first with
+  the reason; photos, notes, and changed albums are kept.
 - All albums are listed **alphabetically**, with a search field.
 - Spacious **Add pictures** dialog reusing the same date filter, timeline, and
   preview navigation as the **Viewer**. Pictures already in the album (`In
@@ -162,7 +170,8 @@ New to Fotoalbum? Read the [German guide](docs/guide.md) or the
   button, and automatic **startup backups** of your picture catalog, albums, and
   notes (retaining the latest **10** copies).
 - Displays **JPG, PNG, TIFF, WebP, and HEIC** (iPhone) photos. Camera raw files are
-  indexed but currently cannot be displayed.
+  indexed but currently cannot be displayed. Separate `.xmp` sidecar files are not
+  read, exported, or backed up.
 - Automatic background **change detection** comparing your folders and photos
   against the saved catalog; offers to update and shows a clear warning dialog
   and persistent amber banner if skipped.

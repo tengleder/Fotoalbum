@@ -25,16 +25,6 @@ opening the catalog), Fotoalbum automatically writes a WAL-safe online snapshot
 of `catalog.sqlite3` (pictures, albums, notes, rotations, face-scan results, and
 settings) to `<data_dir>/backups/` and retains the latest 10 copies.
 
-## Reference drift check
-
-`PictureLibraryService.check_references()` compares saved catalog folders and
-indexed `(path, mtime_ns, file_size_bytes)` records against the current folders
-and disk scan on a background thread (`ReferenceCheckCoordinator`). When
-folders are missing/changed or files were added/removed/modified, the UI
-prompts the user to update the database. If rejected, a modal warning and
-persistent `ReferenceWarningBanner` clearly state that original images may not
-be available.
-
 ### 2. Why a packed SQLite WAL BLOB thumbnail cache (`480×360` JPEG)?
 
 Decoding 45,000 full 4–5 MB JPEGs (~200 GB raw pixels) on every launch would be
@@ -59,7 +49,7 @@ heavy Windows open/close overhead. Instead:
 - Selecting any picture (or clicking **Full window** / **Vollbild**) opens
   `SinglePictureView`, decoding the crisp HiDPI **original picture**
   asynchronously with adjacent-photo prefetching, EXIF-rotated portrait sizing
-  (`TransformationRotate90`), `QSizePolicy.Ignored` canvas sizing to prevent
+  (`TransformationRotate90`), and `QSizePolicy.Ignored` canvas sizing to prevent
   layout feedback loops. HEIC files, which Qt cannot read, are decoded through
   the `ExtraImageDecoder` port (`HeifImageDecoder`). It also offers a wide **← Back to overview**
   (`← Zurück zur Übersicht`) button.
@@ -92,6 +82,16 @@ caps all background worker pools at **at most 80%** via
 - `fotoalbum.ui.full_image_loader.AsyncOriginalLoader` sizes its pool to
   `min(2, compute_background_worker_count())`.
 
+## Reference drift check
+
+`PictureLibraryService.check_references()` compares saved catalog folders and
+indexed `(path, mtime_ns, file_size_bytes)` records against the current folders
+and disk scan on a background thread (`ReferenceCheckCoordinator`). When
+folders are missing/changed or files were added/removed/modified, the UI
+prompts the user to update the database. If rejected, a modal warning and
+persistent `ReferenceWarningBanner` clearly state that original images may not
+be available.
+
 ## Layer diagram and dependency rules
 
 | Layer | May import | Must NOT import |
@@ -111,13 +111,16 @@ Reference-only albums build directly on the existing `albums` and
   CRUD, alphabetical ordering, single & batch (`add_pictures_to_album`)
   reference linking, and cascade-safe deletion (`ON DELETE CASCADE` removes
   only `album_pictures` rows, never `pictures` or files on disk).
-- `AlbumService` (`fotoalbum/application/album_service.py`) validates names,
+- `AlbumService` (`fotoalbum/application/album_service.py`) validates names
   and toggles membership.
 - `FolderAlbumService` and the pure rules in `fotoalbum/domain/folder_albums.py`
   suggest albums for named folders and months, and find unchanged folder albums of
   earlier versions. `SubfolderAlbumController` runs the analysis in the background,
-  shows `FolderAlbumDialog`, and only then creates or deletes albums. Deleting
-  requires a successful database backup first.
+  shows `FolderAlbumDialog`, and only then creates or deletes albums. Months are
+  always preselected, named folders from 5 pictures. The clean-up lists preselected
+  albums first and shows a `CleanupReason`. Deleting requires a successful database
+  backup first. The list uses the Fusion style, because the Windows 11 style does
+  not draw checked boxes in lists with a style sheet.
 - `ViewerSourceBar`, `ViewerDeletionController`, `AlbumViewerTab`,
   `AlbumAddPicturesDialog`, and `AlbumCoordinator` separate pure viewing from
   album editing with distinct color-coded tabs (cool ocean blue for
@@ -137,7 +140,7 @@ Reference-only albums build directly on the existing `albums` and
     shown, and is cleared on database switches so that a note never reaches a
     picture of another database.
   - **Albums** is the dedicated workspace for creating, renaming, deleting,
-    subfolder-generating, exporting to a chosen folder (`album_export.py`,
+    generating from subfolders, tidying up, and exporting to a chosen folder (`album_export.py`,
     `AlbumExportDialog`, `AlbumExportController`), red-cross batch removal
     (`Del`/`Entf`) with Undo, and the 80%-size `AlbumAddPicturesDialog` with
     staged **Cancel / Apply** (`Abbrechen` / `Übernehmen`). The picker marks

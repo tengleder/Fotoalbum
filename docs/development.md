@@ -201,7 +201,8 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
   - `tests/test_heif.py` — HEIC display, capture dates, damaged files, and the
     one-time refresh of known pictures.
   - `tests/test_folder_albums.py` — folder and month rules, preview, clean-up with
-    backup, album search, and alphabetical order.
+    backup, album search, alphabetical order, and visible check marks in every
+    installed Qt style.
   - `tests/test_album_picker_marks.py` — saved, new, and removed pictures in the
     album picker.
   - `tests/test_reference_check.py`, `tests/test_danger_zone_reset.py`,
@@ -269,4 +270,8 @@ dependencies and are displayed automatically inside Fotoalbum's Help viewer
 6. Commit all changes, test a fresh `git clone` (`main.py --version` and
    `pytest`) to catch files hidden by `.gitignore`, create an annotated bare
    semver tag (`git tag -a X.Y.Z -m "Release X.Y.Z"`), and push `main` and the
-   tag.
+   tag. Every commit names Gemini and Claude as co-authors (`Co-Authored-By`).
+7. Windows EXEs are optional for each release. If they are wanted, build them from a
+   clean clone of the tag (see [Packaging](packaging.md)), test both variants, and
+   publish them with `SHA256SUMS.txt` as a GitHub release. Update the version in the
+   **Download for Windows** section of `README.md`.

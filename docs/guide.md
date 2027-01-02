@@ -101,21 +101,27 @@ mehreren Alben gleichzeitig vorkommen.
 - **Alben automatisch aus Ordnern erstellen:** Wenn Ihre Fotos bereits in
   Unterordnern sortiert sind, klicken Sie links auf **Alben aus Unterordnern**.
   Fotoalbum zeigt Ihnen zuerst eine Liste, und Sie entscheiden mit den Häkchen,
-  welche Alben angelegt werden:
+  welche Alben angelegt werden. Ein Klick auf eine Zeile setzt oder entfernt den
+  Haken:
   - Ordner mit einem Namen (zum Beispiel *Salzburg 2014*) werden zu eigenen Alben.
     Kommt ein Name mehrmals vor, steht der übergeordnete Ordner davor.
   - Ordner, die nur aus einem Datum bestehen, werden zu einem **Album pro Monat**
-    zusammengefasst (zum Beispiel *2014-05*).
-  - Kleine Alben sind nicht angehakt. Die Grenze ändern Sie bei **Auswählen ab
-    (Bilder)**.
+    zusammengefasst (zum Beispiel *2014-05*), auch wenn es nur ein einziges Foto
+    gibt.
+  - Kleine Ordner mit Namen sind nicht angehakt. Die Grenze ändern Sie bei
+    **Ordner mit Namen ab (Bilder)**.
   - Mit **Alben anlegen** geht es los, mit **Abbrechen** bleibt alles, wie es ist.
 - **Alben aufräumen:** Haben Sie sehr viele Alben, die nur aus einem Datum
   bestehen? Klicken Sie links auf **Alben aufräumen...**. Fotoalbum listet Alben
-  auf, die aus Ordnern erstellt und seitdem nicht verändert wurden. Nach Ihrer
-  Bestätigung werden die angehakten Alben gelöscht. **Ihre Fotos, Notizen und
-  Favoriten bleiben erhalten**, und vorher wird eine Sicherheitskopie der
-  Datenbank angelegt. Klicken Sie danach auf **Alben aus Unterordnern**, um die
-  Monatsalben anzulegen.
+  auf, die aus Ordnern erstellt und seitdem nicht verändert wurden:
+  - Die angehakten Alben stehen oben. Unter **Hinweis** lesen Sie den Grund, zum
+    Beispiel *Nur ein Datum*.
+  - Möchten Sie ein Album behalten? Klicken Sie auf seine Zeile, dann verschwindet
+    der Haken.
+  - Mit **Ausgewählte Alben löschen** und **Ja** werden die angehakten Alben
+    gelöscht. **Ihre Fotos, Notizen und Favoriten bleiben erhalten**, und vorher
+    wird eine Sicherheitskopie der Datenbank angelegt.
+  - Klicken Sie danach auf **Alben aus Unterordnern**, um die Monatsalben anzulegen.
 - **Album finden:** Alle Alben sind alphabetisch sortiert. Tippen Sie über der Liste
   bei **Album suchen...** einen Teil des Namens ein.
 - **Bilder hinzufügen oder ändern:** Klicken Sie rechts auf
@@ -288,6 +294,11 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   (häufig bei iPhones). Rohdateien von Kameras (zum Beispiel CR2, NEF, ARW, DNG)
   erscheinen zwar in der Übersicht, können aber derzeit **nicht angezeigt**
   werden.
+- **Haben Sie Dateien mit der Endung .xmp neben Ihren Fotos?** Manche
+  Fotoprogramme speichern darin zum Beispiel Stichwörter. Fotoalbum liest diese
+  Dateien nicht und nimmt sie auch nicht in die Datensicherung oder den
+  Album-Export auf. Sichern Sie sie bitte selbst, zum Beispiel durch Kopieren des
+  ganzen Ordners.
 - **Welches Datum wird verwendet?** Immer zuerst das Aufnahmedatum, das die Kamera
   im Foto gespeichert hat. Fehlt es, sucht Fotoalbum nach anderen Datumsangaben im
   Bild, dann nach einem Datum im Dateinamen (zum Beispiel

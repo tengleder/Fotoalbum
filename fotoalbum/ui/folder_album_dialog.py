@@ -27,6 +27,7 @@ from fotoalbum.domain.folder_albums import (
     DEFAULT_MIN_PICTURES,
     AlbumSuggestion,
     CleanupCandidate,
+    FolderKind,
 )
 
 from .i18n import Translator
@@ -55,6 +56,7 @@ class PreviewRow:
     info: str
     selectable_by_size: bool
     checked: bool
+    always_selected: bool = False
 
 
 class FolderAlbumDialog(QDialog):
@@ -203,9 +205,8 @@ class FolderAlbumDialog(QDialog):
     def _select_by_size(self, minimum: int) -> None:
         self.tree.blockSignals(True)
         for row, item in zip(self._rows, self._items, strict=True):
-            self._set_checked(
-                item, row.selectable_by_size and row.picture_count >= minimum
-            )
+            large_enough = row.selectable_by_size and row.picture_count >= minimum
+            self._set_checked(item, row.always_selected or large_enough)
         self.tree.blockSignals(False)
         self._update_summary()
 
@@ -239,6 +240,7 @@ def choose_albums_to_create(
             ),
             selectable_by_size=item.suggestion.is_recommended(1),
             checked=item.suggestion.is_recommended(),
+            always_selected=item.suggestion.kind is FolderKind.MONTH,
         )
         for item in suggestions
     ]
@@ -256,8 +258,13 @@ def choose_albums_to_delete(
     candidates: Sequence[CleanupCandidate],
     font_point_size: int,
 ) -> tuple[CleanupCandidate, ...]:
-    """Show the clean-up preview, ask for confirmation, and return the choice."""
+    """Show the clean-up preview, ask for confirmation, and return the choice.
+
+    Preselected albums come first, so that they can be checked without scrolling
+    past the others; both parts keep their alphabetical order.
+    """
     t = translator.t
+    candidates = sorted(candidates, key=lambda item: not item.recommended)
     rows = [
         PreviewRow(
             name=item.album.name,

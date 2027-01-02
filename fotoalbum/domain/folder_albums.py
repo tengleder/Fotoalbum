@@ -14,7 +14,7 @@ from pathlib import PurePath
 from .models import FAVORITES_ALBUM_NAME, Album, PictureItem
 
 DEFAULT_MIN_PICTURES: int = 5
-"""Smaller groups are listed in the preview but not selected."""
+"""Smaller named folders are listed in the preview but not selected."""
 
 _YEAR = r"((?:19|20)\d{2})"
 _MONTH = r"(0[1-9]|1[0-2])"
@@ -53,11 +53,13 @@ class AlbumSuggestion:
     folder_count: int
 
     def is_recommended(self, min_pictures: int = DEFAULT_MIN_PICTURES) -> bool:
-        """Return ``True`` when the album should be selected by default."""
-        return (
-            self.kind is not FolderKind.TECHNICAL
-            and len(self.picture_ids) >= min_pictures
-        )
+        """Return ``True`` when the album should be selected by default.
+
+        Months are always selected, so that the list of months has no gaps.
+        """
+        if self.kind is FolderKind.MONTH:
+            return True
+        return self.kind is FolderKind.NAMED and len(self.picture_ids) >= min_pictures
 
 
 class CleanupReason(StrEnum):

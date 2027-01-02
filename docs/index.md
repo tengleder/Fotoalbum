@@ -7,7 +7,8 @@ background reference-drift checking, incremental SQLite WAL indexing,
 multi-core EXIF parsing and thumbnail generation, a sizable 4:3 preview grid,
 a Year/Month timeline scrollbar, and inclusive start/end date filtering.
 It also provides reference-only albums, one-click album assignment, an Albums
-viewer with batch removal and Undo, subfolder-based album creation, album
+viewer with batch removal and Undo, subfolder-based album creation with monthly
+albums and clean-up, album
 export to a chosen folder, 3.5 GB multi-part `.tar` full backup & restore
 (excluding the thumbnail cache), a double-confirmed Danger Zone database reset,
 and an embedded offline HTML user guide (German and English, switching

@@ -447,11 +447,13 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>Alben aus Unterordnern:</strong> Mit
           <span class="ui">Alben aus Unterordnern</span> sehen Sie zuerst eine Liste
           und wählen aus, was angelegt wird. Ordner mit einem Namen werden zu eigenen
-          Alben, Datumsordner zu einem <strong>Album pro Monat</strong> (zum Beispiel
-          2014-05). Mit <span class="ui">Alben anlegen</span> geht es los.</li>
+          Alben, Datumsordner immer zu einem <strong>Album pro Monat</strong> (zum
+          Beispiel 2014-05), auch bei nur einem Foto. Mit
+          <span class="ui">Alben anlegen</span> geht es los.</li>
       <li><strong>Alben aufräumen:</strong>
           <span class="ui">Alben aufräumen...</span> löscht nach Ihrer Bestätigung
-          unveränderte Ordner-Alben, die nicht mehr nötig sind. Ihre Fotos, Notizen
+          unveränderte Ordner-Alben, die nicht mehr nötig sind. Die angehakten Alben
+          stehen oben; ein Klick auf die Zeile entfernt den Haken. Ihre Fotos, Notizen
           und Favoriten bleiben erhalten; vorher wird die Datenbank gesichert.</li>
       <li><strong>Album finden:</strong> Die Alben sind alphabetisch sortiert. Tippen
           Sie bei <span class="ui">Album suchen...</span> einen Teil des Namens
@@ -1000,11 +1002,13 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>Albums from subfolders:</strong>
           <span class="ui">Albums from subfolders</span> first shows a list where you
           choose what is created. Folders with a name become their own albums, date
-          folders become <strong>one album per month</strong> (such as 2014-05).
+          folders always become <strong>one album per month</strong> (such as
+          2014-05), even for a single photo.
           Click <span class="ui">Create albums</span> to start.</li>
       <li><strong>Tidy up albums:</strong>
           <span class="ui">Tidy up albums...</span> deletes unchanged folder albums
-          that are no longer needed after your confirmation. Your photos, notes, and
+          that are no longer needed after your confirmation. The checked albums are
+          listed first; click a row to remove its check mark. Your photos, notes, and
           favorites are kept; the database is backed up first.</li>
       <li><strong>Find an album:</strong> Albums are sorted alphabetically. Type part
           of the name into <span class="ui">Search album...</span>.</li>

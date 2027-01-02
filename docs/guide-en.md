@@ -89,19 +89,24 @@ changed. The same photo can appear in several albums at once.
 - **Create albums automatically from subfolders:** If your photos are already
   organized into subfolders, click **Albums from subfolders** on the left.
   Fotoalbum first shows a list, and you choose with check marks which albums are
-  created:
+  created. Click a row to set or remove its check mark:
   - Folders with a name (such as *Salzburg 2014*) become their own albums. If a
     name occurs several times, the parent folder is added in front.
   - Folders that consist only of a date are combined into **one album per month**
-    (such as *2014-05*).
-  - Small albums are not checked. Change the limit at **Select from (pictures)**.
+    (such as *2014-05*), even if there is only a single photo.
+  - Small folders with a name are not checked. Change the limit at **Named folders
+    from (pictures)**.
   - Click **Create albums** to start, or **Cancel** to leave everything as it is.
 - **Tidy up albums:** Do you have many albums that consist only of a date? Click
   **Tidy up albums...** on the left. Fotoalbum lists albums that were created from
-  folders and have not been changed since. After your confirmation, the checked
-  albums are deleted. **Your photos, notes, and favorites are kept**, and a backup
-  copy of the database is saved first. Then click **Albums from subfolders** to
-  create the monthly albums.
+  folders and have not been changed since:
+  - The checked albums are listed first. The **Note** column shows the reason, such
+    as *Date only*.
+  - Would you like to keep an album? Click its row to remove the check mark.
+  - Click **Delete selected albums** and then **Yes** to delete the checked albums.
+    **Your photos, notes, and favorites are kept**, and a backup copy of the
+    database is saved first.
+  - Then click **Albums from subfolders** to create the monthly albums.
 - **Find an album:** All albums are sorted alphabetically. Type part of the name into
   **Search album...** above the list.
 - **Add or change pictures:** Click **+ Add pictures...** on the right. A large
@@ -252,6 +257,10 @@ crossfade transitions:
 - **Which image formats are displayed?** JPG, PNG, TIFF, WebP, and **HEIC**
   (common on iPhones). Camera raw files (such as CR2, NEF, ARW, DNG) appear in
   the overview but currently **cannot be displayed**.
+- **Do you have files ending in .xmp next to your photos?** Some photo programs
+  store keywords in them, for example. Fotoalbum does not read these files and does
+  not include them in backups or album exports. Please back them up yourself, for
+  example by copying the whole folder.
 - **Which date is used?** Always the capture date stored in the photo by the
   camera first. If it is missing, Fotoalbum looks for other dates inside the
   picture and then for a date in the file name (such as
