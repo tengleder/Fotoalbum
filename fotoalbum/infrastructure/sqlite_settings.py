@@ -7,6 +7,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from fotoalbum.domain.slideshow_models import SlideshowOptions
+
 from .sqlite_schema import SCHEMA_SQL
 
 _KEY_FONT_SIZE = "font_size"
@@ -14,6 +16,8 @@ _KEY_LANGUAGE = "language"
 _KEY_ACTIVE_ALBUM_ID = "active_album_id"
 _KEY_ALLOW_PICTURE_DELETION = "allow_picture_deletion"
 _KEY_DEFAULT_PICTURES_SEEDED = "default_pictures_seeded"
+_KEY_SLIDESHOW_DYNAMIC = "slideshow_dynamic"
+_KEY_SLIDESHOW_SHOW_DATE = "slideshow_show_date"
 
 
 class SqliteSettingsStore:
@@ -112,3 +116,15 @@ class SqliteSettingsStore:
     def save_default_pictures_seeded(self, seeded: bool) -> None:
         """Record whether the OS default Pictures folder has been seeded."""
         self._set(_KEY_DEFAULT_PICTURES_SEEDED, "1" if seeded else "0")
+
+    def load_slideshow_options(self) -> SlideshowOptions:
+        """Return the saved display options of the slideshow."""
+        return SlideshowOptions(
+            dynamic=self._get(_KEY_SLIDESHOW_DYNAMIC) == "1",
+            show_date=self._get(_KEY_SLIDESHOW_SHOW_DATE) == "1",
+        )
+
+    def save_slideshow_options(self, options: SlideshowOptions) -> None:
+        """Persist the display options of the slideshow."""
+        self._set(_KEY_SLIDESHOW_DYNAMIC, "1" if options.dynamic else "0")
+        self._set(_KEY_SLIDESHOW_SHOW_DATE, "1" if options.show_date else "0")

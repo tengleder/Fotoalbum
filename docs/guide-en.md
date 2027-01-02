@@ -16,6 +16,9 @@ has its own calm color:
 - **Slate — "Settings":** Choose your photo folders, comfortable text size,
   language, and safety options.
 
+The photos and people in the pictures of this guide were created with artificial
+intelligence (AI) and are entirely fictional.
+
 ## 100% private — your photos stay yours
 
 - **No registration, no account:** Launch and use immediately — no sign-up,
@@ -230,6 +233,18 @@ crossfade transitions:
   **Next →** (or **Space** and the **Left / Right** arrow keys). Switching to
   another tab pauses the slideshow automatically.
 - **Speed:** Choose **Slow (8 s)**, **Normal (5 s)**, or **Fast (3 s)**.
+- **Dynamic:** With this check mark, pictures move very slowly: they become slightly
+  larger or smaller and shift a little. A narrow strip at the edge of the photo may
+  be hidden while it moves.
+- **Show date:** With this check mark, the bottom left corner shows when the photo
+  was taken, such as *May 14, 2014*. If the date taken is unknown, no date is shown.
+- **Full screen:** Click **Full screen** (or press **F11**) to see only the picture
+  on the whole screen and start the slideshow. Press **Esc** or **double-click** to
+  return. **Space** and the **arrow keys** still work. While the slideshow is playing
+  in full screen, the screen does not switch off by itself.
+- Fotoalbum remembers the check marks for **Dynamic** and **Show date**.
+
+![Slideshow in full screen with the date taken](images/gui-fullscreen-en.png)
 - **Prepare music:** Click **Add music...** to queue local audio files
   (`.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`), or **Clear music** to
   remove them. Actual audio playback is prepared cleanly for a future update.

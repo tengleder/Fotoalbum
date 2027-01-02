@@ -22,6 +22,14 @@ DEFAULT_SLIDESHOW_SPEED: str = "normal"
 
 
 @dataclass(frozen=True, slots=True)
+class SlideshowOptions:
+    """Remembered display options; both are switched off at first."""
+
+    dynamic: bool = False
+    show_date: bool = False
+
+
+@dataclass(frozen=True, slots=True)
 class MusicTrack:
     """Metadata for a music file queued for future slideshow audio playback."""
 

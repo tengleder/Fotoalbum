@@ -269,6 +269,7 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
     img_albums = _embed_png(images_dir, "gui-albums-de.png")
     img_people = _embed_png(images_dir, "gui-people-de.png")
     img_slideshow = _embed_png(images_dir, "gui-slideshow-de.png")
+    img_fullscreen = _embed_png(images_dir, "gui-fullscreen-de.png")
     img_settings = _embed_png(images_dir, "gui-settings-de.png")
 
     body = f"""  <section class="card">
@@ -694,6 +695,16 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
           <strong>Langsam (8&nbsp;Sek.)</strong>,
           <strong>Normal (5&nbsp;Sek.)</strong> oder
           <strong>Schnell (3&nbsp;Sek.)</strong>.</li>
+      <li><strong>Dynamisch:</strong> Mit dem Haken bei
+          <span class="ui">Dynamisch</span> zoomen und bewegen sich die Bilder ganz
+          langsam.</li>
+      <li><strong>Datum:</strong> Mit dem Haken bei
+          <span class="ui">Datum anzeigen</span> steht unten links das
+          Aufnahmedatum, sofern es bekannt ist.</li>
+      <li><strong>Vollbild:</strong> <span class="ui">Vollbild</span> (oder
+          <span class="ui">F11</span>) zeigt nur das Bild auf dem ganzen Bildschirm
+          und startet die Diashow. Zurück geht es mit
+          <span class="ui">Esc</span> oder einem Doppelklick.</li>
       <li><strong>Musik vorbereiten:</strong> Über
           <span class="ui">Musik hinzufügen...</span> können Sie Musikdateien
           (<code>.mp3</code>, <code>.wav</code>, <code>.ogg</code>,
@@ -705,6 +716,13 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <figcaption>
         Der lila Reiter „Diashow“ mit sanfter Überblendung, großen
         Steuerknöpfen und vorbereiteter Musik-Auswahl.
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="{img_fullscreen}" alt="Diashow im Vollbild mit Aufnahmedatum">
+      <figcaption>
+        Die Diashow im Vollbild, unten links das Aufnahmedatum. Alle Fotos und
+        Personen in dieser Anleitung sind mit KI erstellt und frei erfunden.
       </figcaption>
     </figure>
   </section>
@@ -836,6 +854,7 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
     img_albums = _embed_png(images_dir, "gui-albums-en.png")
     img_people = _embed_png(images_dir, "gui-people-en.png")
     img_slideshow = _embed_png(images_dir, "gui-slideshow-en.png")
+    img_fullscreen = _embed_png(images_dir, "gui-fullscreen-en.png")
     img_settings = _embed_png(images_dir, "gui-settings-en.png")
 
     body = f"""  <section class="card">
@@ -1232,6 +1251,14 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
       <li><strong>Speed:</strong> Choose <strong>Slow (8&nbsp;s)</strong>,
           <strong>Normal (5&nbsp;s)</strong>, or
           <strong>Fast (3&nbsp;s)</strong>.</li>
+      <li><strong>Dynamic:</strong> Check <span class="ui">Dynamic</span> to let
+          the pictures zoom and move very slowly.</li>
+      <li><strong>Date:</strong> Check <span class="ui">Show date</span> to see the
+          date taken in the bottom left corner, if it is known.</li>
+      <li><strong>Full screen:</strong> <span class="ui">Full screen</span> (or
+          <span class="ui">F11</span>) shows only the picture on the whole screen and
+          starts the slideshow. Return with <span class="ui">Esc</span> or a
+          double-click.</li>
       <li><strong>Prepare music:</strong> Click
           <span class="ui">Add music...</span> to queue audio files
           (<code>.mp3</code>, <code>.wav</code>, <code>.ogg</code>,
@@ -1243,6 +1270,13 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
       <figcaption>
         The purple Slideshow tab with smooth crossfading, clear playback
         buttons, and prepared music selection.
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="{img_fullscreen}" alt="Full-screen slideshow with the date taken">
+      <figcaption>
+        The slideshow in full screen with the date taken in the bottom left corner.
+        All photos and people in this guide are AI-generated and fictional.
       </figcaption>
     </figure>
   </section>

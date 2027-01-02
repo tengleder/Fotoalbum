@@ -36,7 +36,8 @@ with no IT background.
 
 **Please note:** not every version is published as a Windows download. The latest
 download is currently **2.14.1**. Tidying up albums, monthly albums, the folder
-preview, and the album search need version 2.15 or later, which is currently
+preview, and the album search need version 2.15 or later; the dynamic view, date
+overlay, and full screen of the slideshow need version 2.16. Both are currently
 available only [from source](#run-from-source). The [changelog](CHANGELOG.md) lists
 what each version contains.
 
@@ -61,6 +62,9 @@ New to Fotoalbum? Read the [German guide](docs/guide.md) or the
 
 ## Screenshots
 
+All photos and people shown here are AI-generated and fictional
+([demo pictures](assets/demo_pictures/README.md)).
+
 | Viewer (`Bildbetrachter`, blue) | Albums (`Alben`, warm amber) |
 | --- | --- |
 | ![Fotoalbum Viewer tab in German](docs/images/gui-main-de.png) | ![Fotoalbum Albums tab in German](docs/images/gui-albums-de.png) |
@@ -72,6 +76,10 @@ New to Fotoalbum? Read the [German guide](docs/guide.md) or the
 | Full-size view (`Großansicht`) | Slideshow (`Diashow`, purple) |
 | --- | --- |
 | ![Fotoalbum full-size view in German](docs/images/gui-viewer-de.png) | ![Fotoalbum Slideshow tab in German](docs/images/gui-slideshow-de.png) |
+
+| Full-screen slideshow with date | Settings (`Einstellungen`, slate) |
+| --- | --- |
+| ![Slideshow in full screen with the date taken](docs/images/gui-fullscreen-de.png) | ![Fotoalbum Settings tab in German](docs/images/gui-settings-de.png) |
 
 ## Features
 
@@ -155,6 +163,11 @@ New to Fotoalbum? Read the [German guide](docs/guide.md) or the
   (plus **`Space`** and **`Left` / `Right`** arrow keys), **Slow (8 s) /
   Normal (5 s) / Fast (3 s)** speed selector, wrap-around playback, and
   automatic pause when switching tabs.
+- **`Dynamic`** (`Dynamisch`): optional slow random zoom and drift of each picture.
+- **`Show date`** (`Datum anzeigen`): optional, easy-to-read date taken in the
+  bottom left corner; hidden if the date taken is unknown.
+- **`Full screen`** (`Vollbild`, **`F11`**): only the picture and its date, without
+  menus; **`Esc`** or a double-click returns. The screen stays on while playing.
 - **Prepared music queue:** Select local audio files (`.mp3`, `.wav`, `.ogg`,
   `.flac`, `.m4a`, `.aac`) via an injectable `AudioPlaybackBackend` port
   (OneDrive cloud-only files skipped automatically; real audio playback ready
@@ -292,8 +305,8 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe scripts/build_standalone_help.py
 ```
 
-Automated tests always run against isolated temporary directories and synthetic
-images — real photo archives are never modified.
+Automated tests always run against isolated temporary directories with generated
+images and the bundled AI demo pictures — real photo archives are never modified.
 
 ### Packaging Windows EXEs
 

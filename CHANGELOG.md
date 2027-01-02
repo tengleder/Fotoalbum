@@ -3,6 +3,32 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.16.0] - 2027-01-02
+
+### Added
+
+- Slideshow option **Dynamic** (`Dynamisch`): every picture slowly zooms and drifts
+  in a random direction.
+- Slideshow option **Show date** (`Datum anzeigen`): the date taken in words in the
+  bottom left corner. Nothing is shown if only the date of the file is known.
+- **Full screen** (`Vollbild`, **F11**) for the slideshow without menus; **Esc** or a
+  double-click returns. The mouse pointer disappears after 3 seconds, and the screen
+  stays on while the slideshow is playing.
+- Both options are off at first and remembered.
+- Ten AI-generated demo pictures (`assets/demo_pictures/`) for tests and for all
+  screenshots in the user guides, offline help, and README. They are not part of the
+  Windows EXE.
+
+### Fixed
+
+- The slideshow loads the picture again when its display area changes its size for any
+  reason, so that it is always sharp.
+
+### Validation
+
+- `ruff check`, `ruff format --check`, `mypy` (`strict = true`, 112 source files),
+  and `mkdocs build --strict` pass; all 194 tests pass.
+
 ## [2.15.2] - 2027-01-02
 
 ### Changed

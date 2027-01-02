@@ -21,6 +21,7 @@ from .models import (
     RestoreBackupResult,
     ScanStatus,
 )
+from .slideshow_models import SlideshowOptions
 
 ProgressCallback = Callable[[int, int], None]
 """Callback receiving ``(completed, total)`` item counts during long operations."""
@@ -145,6 +146,14 @@ class SettingsStore(Protocol):
 
     def save_default_pictures_seeded(self, seeded: bool) -> None:
         """Record whether the OS default Pictures folder has been seeded."""
+        ...
+
+    def load_slideshow_options(self) -> SlideshowOptions:
+        """Return the saved display options of the slideshow."""
+        ...
+
+    def save_slideshow_options(self, options: SlideshowOptions) -> None:
+        """Persist the display options of the slideshow."""
         ...
 
 

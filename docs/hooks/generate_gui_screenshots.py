@@ -3,39 +3,50 @@
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
 import time
-from datetime import datetime
 from pathlib import Path
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 from mkdocs.config import Config
-from PIL import Image, ImageDraw
 from PySide6.QtCore import QDate
-from PySide6.QtGui import QFont, QFontDatabase
+from PySide6.QtGui import QFont, QFontDatabase, QImage
 from PySide6.QtWidgets import QApplication
 
-from fotoalbum.domain.face_models import DetectedFace
+from fotoalbum.application.face_service import FaceLibraryService
+from fotoalbum.application.runtime_paths import default_face_model_path
 from fotoalbum.domain.protocols import ScannedFile
+from fotoalbum.infrastructure.face_detector import YuNetFaceDetector
 from fotoalbum.infrastructure.sqlite_albums import SqliteAlbumRepository
 from fotoalbum.infrastructure.sqlite_catalog import SqlitePictureCatalog
 from fotoalbum.infrastructure.sqlite_faces import SqliteFaceRepository
 from fotoalbum.infrastructure.thumbnail_cache import SqliteThumbnailCache
 from fotoalbum.ui.main_window import MainWindow
+from fotoalbum.ui.slideshow_canvas import CrossfadeCanvas
+from fotoalbum.ui.slideshow_stage import format_slide_date
 from main import create_main_window
 
 _application: QApplication | None = None
-
-_SAMPLES: tuple[tuple[str, tuple[int, int], tuple[int, int, int], datetime], ...] = (
-    ("Sommer_2022.jpg", (800, 540), (72, 168, 224), datetime(2022, 7, 14, 15, 0)),
-    ("Herbst_2022.jpg", (540, 800), (214, 130, 62), datetime(2022, 10, 8, 11, 30)),
-    ("Fruehling_2023.jpg", (800, 600), (104, 184, 112), datetime(2023, 4, 22, 14, 0)),
-    ("Urlaub_2023.jpg", (900, 520), (54, 138, 194), datetime(2023, 8, 5, 17, 15)),
-    ("Garten_2024.jpg", (560, 800), (132, 176, 82), datetime(2024, 5, 19, 10, 45)),
-    ("Geburtstag_2024.jpg", (800, 600), (216, 108, 132), datetime(2024, 9, 12, 18, 0)),
-    ("Winter_2025.jpg", (800, 540), (124, 148, 196), datetime(2025, 1, 28, 9, 30)),
-    ("Familie_2025.jpg", (600, 800), (168, 120, 196), datetime(2025, 6, 3, 16, 20)),
+DEMO_PICTURES_DIR: Path = (
+    Path(__file__).resolve().parents[2] / "assets" / "demo_pictures"
+)
+_HIGHLIGHT_NAMES: frozenset[str] = frozenset(
+    {
+        "Oma_Opa_Enkel_2025.jpg",
+        "Familie_im_Park_2024.jpg",
+        "Sonnenblumen_2023.jpg",
+        "Bergsee_2019.jpg",
+    }
+)
+_FULL_SCREEN_NAME: str = "Bergsee_2019.jpg"
+_FAVORITE_NAMES: frozenset[str] = frozenset(
+    {
+        "Oma_Opa_Enkel_2025.jpg",
+        "Sonnenblumen_2023.jpg",
+        "Bergsee_2019.jpg",
+    }
 )
 
 
@@ -64,67 +75,47 @@ def _create_sample_library(data_dir: Path, photos_dir: Path) -> None:
     catalog = SqlitePictureCatalog(data_dir / "catalog.sqlite3")
     thumbnails = SqliteThumbnailCache(data_dir / "thumbnails.sqlite3")
     try:
+        sources = sorted(DEMO_PICTURES_DIR.glob("*.jpg"))
+        if not sources:
+            raise FileNotFoundError(f"No demo pictures found in {DEMO_PICTURES_DIR}")
         scanned: list[ScannedFile] = []
-        for name, size, color, taken_at in _SAMPLES:
-            path = photos_dir / name
-            image = Image.new("RGB", size, color)
-            draw = ImageDraw.Draw(image)
-            w, h = size
-            draw.ellipse(
-                (w // 6, h // 6, w * 5 // 6, h * 5 // 6),
-                fill=(
-                    min(255, color[0] + 45),
-                    min(255, color[1] + 45),
-                    min(255, color[2] + 45),
-                ),
-            )
-            draw.rectangle((0, h * 3 // 4, w, h), fill=(45, 75, 55))
-            image.save(path, format="JPEG", quality=88)
-            ts = taken_at.timestamp()
-            os.utime(path, (ts, ts))
-            stat = path.stat()
+        for source in sources:
+            target = photos_dir / source.name
+            shutil.copy2(source, target)
+            stat = target.stat()
             scanned.append(
                 ScannedFile(
-                    path=path, file_size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns
+                    path=target, file_size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns
                 )
             )
         catalog.save_folders((photos_dir,), recursive=True)
         catalog.sync_scanned_files(tuple(scanned))
         indexed = catalog.query_pictures()
         thumbnails.prewarm_thumbnails(indexed)
+
         albums = SqliteAlbumRepository(data_dir / "catalog.sqlite3")
-        album = albums.create_album("Familienhighlights")
+        highlights = albums.create_album("Familienhighlights")
         albums.add_pictures_to_album(
-            album.album_id,
-            [p.picture_id for p in indexed[:3] if p.picture_id is not None],
+            highlights.album_id,
+            [
+                p.picture_id
+                for p in indexed
+                if p.picture_id is not None and p.file_name in _HIGHLIGHT_NAMES
+            ],
         )
         favs = albums.create_album("Meine Favoriten")
         albums.add_pictures_to_album(
             favs.album_id,
-            [p.picture_id for p in indexed[:2] if p.picture_id is not None],
+            [
+                p.picture_id
+                for p in indexed
+                if p.picture_id is not None and p.file_name in _FAVORITE_NAMES
+            ],
         )
+
         faces_repo = SqliteFaceRepository(data_dir / "catalog.sqlite3")
-        sample_faces: tuple[tuple[DetectedFace, ...], ...] = (
-            (DetectedFace(0.95, 0.24, 0.30, 0.072),),
-            (DetectedFace(0.91, 0.18, 0.22, 0.040),),
-            (
-                DetectedFace(0.88, 0.14, 0.17, 0.024),
-                DetectedFace(0.85, 0.13, 0.16, 0.021),
-            ),
-            (
-                DetectedFace(0.84, 0.09, 0.11, 0.010),
-                DetectedFace(0.82, 0.08, 0.10, 0.008),
-                DetectedFace(0.81, 0.09, 0.10, 0.009),
-                DetectedFace(0.83, 0.10, 0.12, 0.012),
-            ),
-        )
-        records: list[tuple[int, int, tuple[DetectedFace, ...]]] = []
-        for idx, pic in enumerate(indexed):
-            if pic.picture_id is None:
-                continue
-            detected = sample_faces[idx] if idx < len(sample_faces) else ()
-            records.append((pic.picture_id, pic.mtime_ns, detected))
-        faces_repo.save_scan_batch(records)
+        detector = YuNetFaceDetector(default_face_model_path())
+        FaceLibraryService(faces_repo, detector, thumbnails).scan_pictures(indexed)
     finally:
         thumbnails.close()
 
@@ -169,6 +160,7 @@ def _capture(
         window.tabs.setCurrentIndex(2)
     elif slideshow_tab:
         window.tabs.setCurrentIndex(3)
+        window.slideshow_tab.show_date_checkbox.setChecked(True)
     elif settings_tab:
         window.tabs.setCurrentIndex(4)
     if filter_2023_2024:
@@ -178,6 +170,7 @@ def _capture(
     window.show()
     _pump(application)
     window._loader.wait_for_done(2000)
+    window.slideshow_tab._loader.wait_for_done(2000)
     _pump(application)
     if open_viewer:
         window.preview_panel.open_single_view(1)
@@ -192,8 +185,28 @@ def _capture(
         application.processEvents()
 
 
+def _capture_full_screen(output_path: Path, *, language: str, data_dir: Path) -> None:
+    """Draw one picture as in the full-screen slideshow with its date."""
+    catalog = SqlitePictureCatalog(data_dir / "catalog.sqlite3")
+    picture = next(
+        p for p in catalog.query_pictures() if p.file_name == _FULL_SCREEN_NAME
+    )
+    canvas = CrossfadeCanvas()
+    canvas.resize(1160, 652)
+    canvas.set_full_screen(True)
+    canvas.set_caption_visible(True)
+    canvas.set_image(
+        QImage(str(picture.path)),
+        animate=False,
+        caption=format_slide_date(picture, language),
+    )
+    if not canvas.grab().save(str(output_path)):
+        raise OSError(f"Could not save GUI screenshot to {output_path}")
+    canvas.deleteLater()
+
+
 def on_pre_build(config: Config) -> None:
-    """Regenerate all 12 bilingual GUI screenshots (6 DE + 6 EN)."""
+    """Regenerate all 14 bilingual GUI screenshots (7 DE + 7 EN)."""
     global _application
     instance = QApplication.instance()
     application = (
@@ -211,6 +224,12 @@ def on_pre_build(config: Config) -> None:
         root = Path(tmp)
         data_dir = root / "data"
         _create_sample_library(data_dir, root / "Familienfotos")
+        for code in ("de", "en"):
+            _capture_full_screen(
+                image_dir / f"gui-fullscreen-{code}.png",
+                language=code,
+                data_dir=data_dir,
+            )
         _capture(
             image_dir / "gui-main-de.png", application, language="de", data_dir=data_dir
         )

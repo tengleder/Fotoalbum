@@ -43,7 +43,9 @@ All files under `data/` are gitignored.
                                             "allow_picture_deletion",
                                             "default_pictures_seeded",
                                             "heif_entries_refreshed",
-                                            "file_dates_rechecked"
+                                            "file_dates_rechecked",
+                                            "slideshow_dynamic",
+                                            "slideshow_show_date"
 
   +-------------------------------+     +-----------------------------------+
   | pictures                      |     | albums                            |
@@ -382,6 +384,8 @@ Currently stored keys (`fotoalbum/infrastructure/sqlite_settings.py`):
 | `default_pictures_seeded` | `"0"` or `"1"` | One-time marker ensuring the Windows default Pictures folder is added automatically once without re-adding it after manual removal |
 | `heif_entries_refreshed` | `"1"` | One-time marker that HEIC pictures indexed by earlier versions were queued for re-reading |
 | `file_dates_rechecked` | `"1"` | One-time marker that pictures with only a file date were queued for a new date search |
+| `slideshow_dynamic` | `"0"` (default) or `"1"` | Slow movement of slideshow pictures |
+| `slideshow_show_date` | `"0"` (default) or `"1"` | Date overlay in the slideshow |
 
 ### Table: `picture_face_scans`
 

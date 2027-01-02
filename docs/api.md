@@ -25,6 +25,8 @@ docstrings.
 
 ::: fotoalbum.domain.slideshow_models
 
+::: fotoalbum.domain.slideshow_motion
+
 ::: fotoalbum.domain.cloud_files
 
 ::: fotoalbum.domain.image_decoding
@@ -144,6 +146,12 @@ docstrings.
 ::: fotoalbum.ui.slideshow_tab_layout
 
 ::: fotoalbum.ui.slideshow_tab
+
+::: fotoalbum.ui.slideshow_stage
+
+::: fotoalbum.ui.slideshow_fullscreen
+
+::: fotoalbum.ui.screen_awake
 
 ::: fotoalbum.ui.slideshow_controller
 

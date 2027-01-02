@@ -22,7 +22,8 @@ max faces, and Loose/Normal/Strict), and **Save to album...**. One-click
 without modifying original files, the **Info & Note** panel (`I`) shows picture
 details and stores a personal note per picture, and the royal-purple **Slideshow
 (`Diashow`)** tab plays any album with smooth crossfade transitions,
-Play/Pause/Prev/Next controls, speed presets, and prepared music selection.
+Play/Pause/Prev/Next controls, speed presets, optional slow movement, a date
+overlay, full screen, and prepared music selection.
 
 ## 100% private — your photos stay yours
 

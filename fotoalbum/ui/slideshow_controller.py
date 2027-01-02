@@ -7,6 +7,7 @@ from typing import Any
 from PySide6.QtCore import QObject
 
 from fotoalbum.application.album_service import AlbumService
+from fotoalbum.domain.slideshow_models import SlideshowOptions
 
 
 class SlideshowController(QObject):
@@ -24,11 +25,14 @@ class SlideshowController(QObject):
         tab = window.slideshow_tab
         tab.album_selected.connect(self._on_album_selected)
         tab.music_prepared.connect(self._on_music_prepared)
+        tab.stage.options_changed.connect(self._save_options)
         self.refresh()
 
     def refresh(self) -> None:
         """Reload album list and current album pictures in the Slideshow tab."""
         tab = self._win.slideshow_tab
+        if (store := self._win._settings_store) is not None:
+            tab.stage.set_options(store.load_slideshow_options())
         albums = self._service.list_albums() if self._service is not None else ()
         tab.set_albums(albums)
         self._load_pictures(tab.selected_album_id())
@@ -65,6 +69,11 @@ class SlideshowController(QObject):
             else ()
         )
         self._win.slideshow_tab.set_pictures(pics)
+
+    def _save_options(self, options: object) -> None:
+        store = self._win._settings_store
+        if store is not None and isinstance(options, SlideshowOptions):
+            store.save_slideshow_options(options)
 
     def _on_music_prepared(self, count: int) -> None:
         self._win._set_status("status.slideshow_music_prepared", {"count": count})

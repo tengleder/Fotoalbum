@@ -6,12 +6,11 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QComboBox, QFileDialog, QWidget
 
 from fotoalbum.domain.cloud_files import is_cloud_only_file
 from fotoalbum.domain.metadata_models import normalize_rotation_deg
-from fotoalbum.domain.models import Album
+from fotoalbum.domain.models import Album, PictureItem
 from fotoalbum.domain.slideshow_models import SUPPORTED_AUDIO_EXTENSIONS, MusicTrack
 
 from .i18n import Translator
@@ -64,16 +63,6 @@ def choose_music_files(parent: QWidget, translator: Translator) -> list[Path]:
     return [Path(p) for p in selected]
 
 
-def compute_canvas_target_size(canvas: QWidget, dpr: float) -> QSize:
-    """Return physical HiDPI pixel size matching ``canvas`` minus stage padding."""
-    scale = max(1.0, dpr)
-    sz = canvas.size()
-    return QSize(
-        round(max(400, sz.width() - 20) * scale),
-        round(max(300, sz.height() - 20) * scale),
-    )
-
-
 def clean_slideshow_rotations(rotations: dict[int, int]) -> dict[int, int]:
     """Return normalized non-zero ``{picture_id: rotation_deg}`` mappings."""
     out: dict[int, int] = {}
@@ -105,12 +94,17 @@ def request_slide_and_next(tab: object) -> int:
     w: Any = tab
     if not (0 <= w._index < len(w._pictures)):
         return 0
-    target = compute_canvas_target_size(w.canvas, w.devicePixelRatioF())
+    target = w.canvas.target_size(w.canvas.devicePixelRatioF())
+
+    def rotation_for(picture: PictureItem) -> int:
+        rotations: dict[int | None, int] = w._rotations
+        return rotations.get(picture.picture_id, 0)
+
     cur = w._pictures[w._index]
     req_id: int = w._loader.request(
-        cur.path, target, extra_rotation_deg=w._rotation_for(cur)
+        cur.path, target, extra_rotation_deg=rotation_for(cur)
     )
     if len(w._pictures) > 1:
         nxt = w._pictures[(w._index + 1) % len(w._pictures)]
-        w._loader.request(nxt.path, target, extra_rotation_deg=w._rotation_for(nxt))
+        w._loader.request(nxt.path, target, extra_rotation_deg=rotation_for(nxt))
     return req_id

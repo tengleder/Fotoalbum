@@ -34,7 +34,7 @@ class StandaloneHelpTests(unittest.TestCase):
         self.assertIn('lang="de"', html_doc)
         self.assertNotIn("http://", html_doc)
         self.assertNotIn("https://", html_doc)
-        self.assertEqual(html_doc.count("data:image/png;base64,"), 6)
+        self.assertEqual(html_doc.count("data:image/png;base64,"), 7)
         for heading in (
             "Willkommen bei Fotoalbum",
             "100 % privat",
@@ -66,7 +66,7 @@ class StandaloneHelpTests(unittest.TestCase):
         self.assertIn('lang="en"', html_doc)
         self.assertNotIn("http://", html_doc)
         self.assertNotIn("https://", html_doc)
-        self.assertEqual(html_doc.count("data:image/png;base64,"), 6)
+        self.assertEqual(html_doc.count("data:image/png;base64,"), 7)
         for heading in (
             "Welcome to Fotoalbum",
             "100% private",

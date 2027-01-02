@@ -144,7 +144,7 @@ a clean folder or Windows Sandbox):
 5. Confirm default database files are created under
    `%LOCALAPPDATA%\Fotoalbum\data\` (not inside the install folder or temp
    directory).
-6. Add a small test picture folder, run **Load pictures**, scroll thumbnails,
+6. Add a small test picture folder (such as a copy of `assets/demo_pictures/`), run **Load pictures**, scroll thumbnails,
    open a single photo, create/export an album, test **People / Personen** face
    scanning (bundled YuNet ONNX model), and test **Backup & Restore** on
    synthetic test data.

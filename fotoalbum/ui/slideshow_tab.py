@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QImage, QKeyEvent, QResizeEvent
+from PySide6.QtGui import QImage, QKeyEvent
 from PySide6.QtWidgets import QWidget
 
 from fotoalbum.domain.models import Album, PictureItem
@@ -29,6 +29,7 @@ from .slideshow_helpers import (
     populate_album_combo,
     request_slide_and_next,
 )
+from .slideshow_stage import SlideshowStage
 from .slideshow_tab_layout import (
     apply_slideshow_retranslate,
     build_slideshow_tab_ui,
@@ -78,17 +79,20 @@ class SlideshowTab(QWidget):
         self._timer = QTimer(self)
         self._timer.setInterval(SLIDESHOW_SPEED_SECONDS[self._speed_key] * 1000)
         self._timer.timeout.connect(lambda: self.step(1))
-
         w = build_slideshow_tab_ui(self)
         self.badge_label, self.album_label = w.badge_label, w.album_label
         self.album_combo, self.prev_button = w.album_combo, w.prev_button
         self.play_pause_button, self.next_button = w.play_pause_button, w.next_button
         self.speed_label, self.speed_combo = w.speed_label, w.speed_combo
+        self.dynamic_checkbox = w.dynamic_checkbox
+        self.show_date_checkbox = w.show_date_checkbox
+        self.fullscreen_button = w.fullscreen_button
         self.position_label = w.position_label
         self.add_music_button = w.add_music_button
-        self.clear_music_button = w.clear_music_button
-        self.music_status_label, self.canvas = w.music_status_label, w.canvas
+        self.clear_music_button, self.canvas = w.clear_music_button, w.canvas
+        self.music_status_label = w.music_status_label
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.stage = SlideshowStage(self)
         connect_slideshow_signals(self)
         self.retranslate_ui(translator)
 
@@ -101,6 +105,17 @@ class SlideshowTab(QWidget):
     def current_index(self) -> int:
         """Return zero-based index of the active slide, or ``-1`` if empty."""
         return self._index
+
+    @property
+    def speed_key(self) -> str:
+        """Return the active speed (``slow`` / ``normal`` / ``fast``)."""
+        return self._speed_key
+
+    @property
+    def current_picture(self) -> PictureItem | None:
+        """Return the picture of the active slide, or ``None`` if empty."""
+        active = 0 <= self._index < len(self._pictures)
+        return self._pictures[self._index] if active else None
 
     @property
     def music_tracks(self) -> tuple[MusicTrack, ...]:
@@ -145,6 +160,7 @@ class SlideshowTab(QWidget):
         if speed_key in SLIDESHOW_SPEED_SECONDS:
             self._speed_key = speed_key
             self._timer.setInterval(SLIDESHOW_SPEED_SECONDS[speed_key] * 1000)
+            self.stage.sync_playback()
 
     def play(self) -> None:
         """Start auto-advancing slides and notify the prepared audio backend."""
@@ -206,19 +222,15 @@ class SlideshowTab(QWidget):
     def set_rotations(self, rotations: dict[int, int]) -> None:
         """Apply non-destructive display rotation angles to slideshow frames."""
         cleaned = clean_slideshow_rotations(rotations)
-        if self._rotations == cleaned:
-            return
-        self._rotations = cleaned
-        if self.isVisible() and 0 <= self._index < len(self._pictures):
+        if self._rotations != cleaned:
+            self._rotations = cleaned
+            self.reload_slide()
+
+    def reload_slide(self) -> None:
+        """Decode the visible slide again, e.g. for another size or rotation."""
+        if self.canvas.isVisible() and self.current_picture is not None:
             self._animate_next = False
             self._request_current_and_prefetch()
-
-    def _rotation_for(self, picture: PictureItem) -> int:
-        return (
-            0
-            if picture.picture_id is None
-            else self._rotations.get(picture.picture_id, 0)
-        )
 
     def retranslate_ui(self, translator: Translator) -> None:
         """Refresh all buttons, presets, music status, and slide position."""
@@ -226,6 +238,7 @@ class SlideshowTab(QWidget):
         apply_slideshow_retranslate(self, translator, self._speed_key)
         self._update_empty_message()
         self.music_status_label.setText(format_music_status(self._tracks, translator))
+        self.stage.retranslate(translator)
         self._sync_controls()
 
     def _request_current_and_prefetch(self) -> None:
@@ -233,22 +246,23 @@ class SlideshowTab(QWidget):
 
     def _on_image_ready(self, req_id: int, _path: str, image: object) -> None:
         if req_id == self._active_request_id and isinstance(image, QImage):
-            self.canvas.set_image(image, animate=self._animate_next)
+            self.stage.show_image(image, animate=self._animate_next)
             self._animate_next = False
 
     def _sync_controls(self) -> None:
-        has_pics, pos = bool(self._pictures), ""
-        if has_pics and 0 <= self._index < len(self._pictures):
-            pic = self._pictures[self._index]
+        pos = ""
+        if (pic := self.current_picture) is not None:
             dt = format_picture_date(pic, self._translator.language)
             pos = self._translator.t(
                 "slideshow.position", current=self._index + 1,
                 total=len(self._pictures), name=pic.file_name, date=dt,
             )  # fmt: skip
         sync_slideshow_controls(
-            self, self._translator, has_pics=has_pics,
+            self, self._translator, has_pics=bool(self._pictures),
             can_step=len(self._pictures) > 1, playing=self._playing, position_text=pos,
         )  # fmt: skip
+
+        self.stage.sync_playback()
 
     def _update_empty_message(self) -> None:
         key = "slideshow.empty_album" if self._albums else "slideshow.empty_no_albums"
@@ -267,13 +281,6 @@ class SlideshowTab(QWidget):
         if paths := choose_music_files(self, self._translator):
             self.add_music_files(paths)
 
-    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
-        """Reload current frame cleanly when the slideshow stage resizes."""
-        super().resizeEvent(event)
-        if self.isVisible() and 0 <= self._index < len(self._pictures):
-            self._animate_next = False
-            self._request_current_and_prefetch()
-
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         """Support Space (play/pause) and Left/Right arrow slide navigation."""
         key = event.key()
@@ -287,6 +294,7 @@ class SlideshowTab(QWidget):
     def shutdown(self) -> None:
         """Stop timers, animations, prepared audio, and original loader."""
         self.pause()
+        self.stage.shutdown()
         self._audio.stop()
         self.canvas.stop_animation()
         self._loader.shutdown()

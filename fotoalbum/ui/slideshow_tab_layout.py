@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -40,6 +41,9 @@ class SlideshowTabWidgets:
     next_button: QPushButton
     speed_label: QLabel
     speed_combo: QComboBox
+    dynamic_checkbox: QCheckBox
+    show_date_checkbox: QCheckBox
+    fullscreen_button: QPushButton
     position_label: QLabel
     add_music_button: QPushButton
     clear_music_button: QPushButton
@@ -74,6 +78,10 @@ def build_slideshow_tab_ui(parent: QWidget) -> SlideshowTabWidgets:
     speed_combo.addItem("", "fast")
     speed_combo.setCurrentIndex(1)
 
+    dynamic_checkbox, show_date_checkbox = QCheckBox(), QCheckBox()
+    fullscreen_button = QPushButton()
+    fullscreen_button.setStyleSheet(SECONDARY_BUTTON_STYLE)
+
     position_label = QLabel()
     position_label.setWordWrap(True)
     position_label.setStyleSheet("color: #4c1d95; font-weight: bold;")
@@ -100,6 +108,13 @@ def build_slideshow_tab_ui(parent: QWidget) -> SlideshowTabWidgets:
     row1.addWidget(speed_combo)
     row1.addStretch()
 
+    options_row = QHBoxLayout()
+    options_row.setSpacing(24)
+    options_row.addWidget(dynamic_checkbox)
+    options_row.addWidget(show_date_checkbox)
+    options_row.addWidget(fullscreen_button)
+    options_row.addStretch()
+
     row2 = QHBoxLayout()
     row2.setSpacing(10)
     row2.addWidget(position_label, stretch=1)
@@ -114,6 +129,7 @@ def build_slideshow_tab_ui(parent: QWidget) -> SlideshowTabWidgets:
     panel_layout.setContentsMargins(12, 10, 12, 10)
     panel_layout.setSpacing(8)
     panel_layout.addLayout(row1)
+    panel_layout.addLayout(options_row)
     panel_layout.addLayout(row2)
 
     canvas = CrossfadeCanvas(parent)
@@ -133,6 +149,9 @@ def build_slideshow_tab_ui(parent: QWidget) -> SlideshowTabWidgets:
         next_button=next_button,
         speed_label=speed_label,
         speed_combo=speed_combo,
+        dynamic_checkbox=dynamic_checkbox,
+        show_date_checkbox=show_date_checkbox,
+        fullscreen_button=fullscreen_button,
         position_label=position_label,
         add_music_button=add_music_button,
         clear_music_button=clear_music_button,
@@ -156,6 +175,13 @@ def apply_slideshow_retranslate(
     w.prev_button.setText(t("button.slideshow_prev"))
     w.next_button.setText(t("button.slideshow_next"))
     w.speed_label.setText(t("label.slideshow_speed"))
+    for widget, key in (
+        (w.dynamic_checkbox, "slideshow_dynamic"),
+        (w.show_date_checkbox, "slideshow_show_date"),
+        (w.fullscreen_button, "slideshow_fullscreen"),
+    ):
+        widget.setText(t(f"button.{key}"))
+        widget.setToolTip(t(f"tooltip.{key}"))
     w.add_music_button.setText(t("button.slideshow_add_music"))
     w.clear_music_button.setText(t("button.slideshow_clear_music"))
     w.speed_combo.blockSignals(True)
@@ -183,6 +209,7 @@ def sync_slideshow_controls(
 
     w: Any = tab
     w.play_pause_button.setEnabled(has_pics)
+    w.fullscreen_button.setEnabled(has_pics)
     w.prev_button.setEnabled(can_step)
     w.next_button.setEnabled(can_step)
     key = "button.slideshow_pause" if playing else "button.slideshow_play"

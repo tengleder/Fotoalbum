@@ -24,12 +24,14 @@ for **Fotoalbum**.
 | --- | --- |
 | `main.py` | Composition root and CLI entry point (`--version`, `--lang`) |
 | `fotoalbum/__init__.py` | Package metadata and canonical `__version__` string |
-| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`, `face_models.py`, `metadata_models.py`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `slideshow_models.py`, `cloud_files.py`, `capture_date.py`, `folder_albums.py`, `album_protocols.py`, `image_decoding.py`, `reference_check.py`, `timeline.py` |
+| `fotoalbum/domain/` | Pure Python models (`PictureItem`, `Album`, `DateRange`, `AlbumExportResult`, `FullBackupResult`, `RestoreBackupResult`, `face_models.py`, `metadata_models.py`), error hierarchy, `Protocol` ports, `concurrency.py` (80% CPU budget), `slideshow_models.py`, `slideshow_motion.py`, `cloud_files.py`, `capture_date.py`, `folder_albums.py`, `album_protocols.py`, `image_decoding.py`, `reference_check.py`, `timeline.py` |
 | `fotoalbum/application/` | Use-case orchestration (`PictureLibraryService`, `AlbumService`, `album_export.py`, `face_service.py`, `metadata_service.py`, `image_decoding.py`, `date_details.py`, `folder_album_service.py`), frozen-safe path/desktop helpers (`runtime_paths.py`), and default paths/config normalization (`config.py`) |
 | `fotoalbum/infrastructure/` | SQLite adapters (`sqlite_schema.py`, `sqlite_backup.py`, `sqlite_catalog.py`, `sqlite_albums.py`, `sqlite_faces.py`, `sqlite_metadata.py`, `sqlite_settings.py`, `thumbnail_cache.py`), `database_files.py`, `error_logging.py`, local OpenCV YuNet detector (`face_detector.py`), multi-part `.tar` backup/restore (`backup_paths.py`, `full_backup.py`, `full_restore.py`, `restore_catalog.py`), `storage_location.py`, `filesystem_scanner.py`, `exif_header.py`, `exif_reader.py`, `heif_support.py`, `catalog_upgrades.py`, `concurrency.py` |
-| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators: main window (`main_window.py`, `main_window_layout.py`, `controller.py`, `view_state.py`), Viewer (`viewer_bar.py`, `viewer_deletion.py`, `date_filter_bar.py`, `preview_panel.py`, `preview_toolbar.py`, `gallery_model.py`, `gallery_delegate.py`, `gallery_view_factory.py`, `timeline_painter.py`, `timeline_scrollbar.py`), full-size view (`single_picture_view.py`, `single_picture_layout.py`), Albums (`album_viewer_tab.py`, `album_viewer_layout.py`, `album_coordinator.py`, `album_add_dialog.py`, `album_list_helpers.py`, `folder_album_dialog.py`), Settings (`settings_tab.py`, `folder_bar.py`, `database_folder_bar.py`), change detection (`reference_checker.py`, `reference_check_dialog.py`), export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), `favorites_controller.py`, `metadata_controller.py`, `picture_info_panel.py`, `picture_details.py`, `window_lifecycle.py`, Slideshow (`slideshow_canvas.py`, `slideshow_tab_layout.py`, `slideshow_tab.py`, `slideshow_helpers.py`, `slideshow_controller.py`), People face detection (`people_tab_layout.py`, `people_tab.py`, `people_album_save.py`, `people_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `storage_recovery.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
+| `fotoalbum/ui/` | Qt 6 (`PySide6`) widgets, models, delegates, coordinators: main window (`main_window.py`, `main_window_layout.py`, `controller.py`, `view_state.py`), Viewer (`viewer_bar.py`, `viewer_deletion.py`, `date_filter_bar.py`, `preview_panel.py`, `preview_toolbar.py`, `gallery_model.py`, `gallery_delegate.py`, `gallery_view_factory.py`, `timeline_painter.py`, `timeline_scrollbar.py`), full-size view (`single_picture_view.py`, `single_picture_layout.py`), Albums (`album_viewer_tab.py`, `album_viewer_layout.py`, `album_coordinator.py`, `album_add_dialog.py`, `album_list_helpers.py`, `folder_album_dialog.py`), Settings (`settings_tab.py`, `folder_bar.py`, `database_folder_bar.py`), change detection (`reference_checker.py`, `reference_check_dialog.py`), export (`album_export_dialog.py`, `album_export_controller.py`), subfolder album creation (`subfolder_album_controller.py`), `favorites_controller.py`, `metadata_controller.py`, `picture_info_panel.py`, `picture_details.py`, `window_lifecycle.py`, Slideshow (`slideshow_canvas.py`, `slideshow_tab_layout.py`, `slideshow_tab.py`, `slideshow_helpers.py`, `slideshow_stage.py`, `slideshow_fullscreen.py`, `screen_awake.py`, `slideshow_controller.py`), People face detection (`people_tab_layout.py`, `people_tab.py`, `people_album_save.py`, `people_controller.py`), backup/restore (`backup_panel.py`, `backup_install.py`, `backup_controller.py`), `danger_zone_panel.py`, async loaders (`thumbnail_loader.py`, `full_image_loader.py`), workers (`worker.py`), `storage_switch.py`, `storage_recovery.py`, `help_dialog.py`, `i18n.py`, `styles.py`, and `locales/{de,en}.json` |
 | `scripts/build_standalone_help.py` | Builds the single-file offline guides `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) with Base64-embedded screenshots |
 | `scripts/generate_app_icon.py` | Generates `assets/fotoalbum.png` and multi-size `assets/fotoalbum.ico` via Pillow |
+| `assets/demo_pictures/` | 10 AI-generated demo JPEGs (2019–2025 EXIF dates, fictional people, 1 portrait) and `manifest.json` for testing and user-guide screenshots (excluded from the Windows EXE) |
+| `scripts/prepare_demo_pictures.py` | Resizes source demo images, writes EXIF capture dates, and regenerates `assets/demo_pictures/manifest.json` |
 | `scripts/build_exe.py` | Validates inputs, generates Windows `VSVersionInfo`, and runs PyInstaller (`--onedir` / `--onefile`) |
 | `packaging/` | PyInstaller spec (`fotoalbum.spec`) and Inno Setup 6 installer script (`fotoalbum.iss`) |
 | `docs/` | MkDocs documentation source, `docs/hooks/generate_gui_screenshots.py`, and generated screenshots under `docs/images/` |
@@ -207,8 +209,11 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
     album picker.
   - `tests/test_reference_check.py`, `tests/test_danger_zone_reset.py`,
     `tests/test_sqlite_backup.py` — change detection, reset, startup backups.
-  - `tests/test_favorites.py`, `tests/test_slideshow.py` — Favorites album and
-    Slideshow playback.
+  - `tests/test_favorites.py`, `tests/test_slideshow.py`,
+    `tests/test_slideshow_options.py` — Favorites album, Slideshow playback,
+    movement, date overlay, full screen, and remembered options.
+  - `tests/test_demo_pictures.py` — EXIF dates, orientation, and detected faces of
+    the AI demo pictures, which are not part of the Windows EXE.
   - `tests/test_standalone_help.py` — validates both generated
     `Fotoalbum-Hilfe.html` (DE) and `Fotoalbum-Help.html` (EN) guides and
     language-aware Help dialog switching.
@@ -230,9 +235,9 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
 ### Automatic MkDocs screenshots
 
 `docs/hooks/generate_gui_screenshots.py` runs during `on_pre_build` on every
-`mkdocs build`. It generates synthetic sample JPEGs in a temporary directory,
-indexes them into temporary SQLite databases (plus sample face-scan rows), and
-captures twelve screenshots (six German, six English):
+`mkdocs build`. It copies the AI demo pictures into a temporary directory, indexes
+them into temporary SQLite databases, runs the real local face detection, and
+captures fourteen screenshots (seven German, seven English):
 
 - `docs/images/gui-main-de.png` / `gui-main-en.png` — Viewer overview (EN with
   active date filter)
@@ -240,6 +245,7 @@ captures twelve screenshots (six German, six English):
 - `docs/images/gui-albums-de.png` / `gui-albums-en.png` — Albums tab
 - `docs/images/gui-people-de.png` / `gui-people-en.png` — People tab with live face-detection sliders
 - `docs/images/gui-slideshow-de.png` / `gui-slideshow-en.png` — Slideshow tab
+- `docs/images/gui-fullscreen-de.png` / `gui-fullscreen-en.png` — full-screen slideshow with date
 - `docs/images/gui-settings-de.png` / `gui-settings-en.png` — Settings tab (`1360×760`)
 
 ### Standalone offline HTML help (DE & EN)
@@ -261,7 +267,7 @@ dependencies and are displayed automatically inside Fotoalbum's Help viewer
 1. Update `__version__` in `fotoalbum/__init__.py`, `version` in
    `pyproject.toml`, and `#define AppVersion` in `packaging/fotoalbum.iss`.
 2. Add the new version section and validation summary to `CHANGELOG.md`.
-3. Run `.\.venv\Scripts\python.exe -m mkdocs build --strict` so all twelve
+3. Run `.\.venv\Scripts\python.exe -m mkdocs build --strict` so all fourteen
    screenshots reflect the new version title and all links validate.
 4. Run `.\.venv\Scripts\python.exe scripts/build_standalone_help.py` so both
    `Fotoalbum-Hilfe.html` and `Fotoalbum-Help.html` embed the fresh screenshots.

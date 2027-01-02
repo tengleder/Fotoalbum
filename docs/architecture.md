@@ -161,7 +161,13 @@ Reference-only albums build directly on the existing `albums` and
     (`650 ms` `InOutCubic` opacity crossfade) with `Play`/`Pause`/`Prev`/`Next`,
     speed presets (`8 / 5 / 3 s`), auto-pause on tab change, and a clean
     `AudioPlaybackBackend` port (`PreparedAudioBackend`) prepared for future
-    music playback.
+    music playback. `SlideshowStage` applies the remembered `SlideshowOptions` and
+    moves the same canvas into `SlideshowFullscreenWindow` and back, so picture,
+    movement, and date are drawn by one class. `PanZoom` (`slideshow_motion.py`)
+    holds the pure movement rules; pictures are decoded up to 13% larger to stay
+    sharp. Drawing takes about 8 ms per frame at 3840×2160 and 13–15 ms during a
+    crossfade. `keep_screen_on()` prevents the display from switching off only while
+    a full-screen slideshow is playing (Windows).
 
   - **Settings** hosts folder setup, database folder switching, display &
     language preferences, opt-in deletion safety, **3.5 GB multi-part `.tar`

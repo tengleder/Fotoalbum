@@ -18,6 +18,9 @@ eigene Farbe:
 - **Grau – „Einstellungen“:** Hier legen Sie einmalig fest, wo Ihre Fotos
   liegen, wie groß die Schrift sein soll und welche Sprache Sie möchten.
 
+Die Fotos und Personen auf den Bildern in dieser Anleitung sind mit künstlicher
+Intelligenz (KI) erstellt und frei erfunden.
+
 ## 100 % privat – Ihre Fotos bleiben bei Ihnen
 
 - **Keine Registrierung, kein Konto:** Einfach starten und loslegen – ganz ohne
@@ -262,6 +265,20 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   Diashow automatisch.
 - **Tempo:** Stellen Sie **Langsam (8 Sek.)**, **Normal (5 Sek.)** oder
   **Schnell (3 Sek.)** ein.
+- **Dynamisch:** Mit diesem Haken bewegen sich die Bilder ganz langsam: Sie werden
+  etwas größer oder kleiner und verschieben sich leicht. Am Rand kann dabei ein
+  schmaler Streifen des Fotos verdeckt sein.
+- **Datum anzeigen:** Mit diesem Haken steht unten links im Bild, wann das Foto
+  aufgenommen wurde, zum Beispiel *14. Mai 2014*. Ist das Aufnahmedatum nicht
+  bekannt, wird kein Datum angezeigt.
+- **Vollbild:** Mit dem Knopf **Vollbild** (oder der Taste **F11**) sehen Sie nur
+  noch das Bild auf dem ganzen Bildschirm, und die Diashow startet. Mit der Taste
+  **Esc** oder einem **Doppelklick** kommen Sie zurück. Die **Leertaste** und die
+  **Pfeiltasten** funktionieren weiterhin. Solange die Diashow im Vollbild läuft,
+  schaltet sich der Bildschirm nicht von selbst aus.
+- Fotoalbum merkt sich die Haken bei **Dynamisch** und **Datum anzeigen**.
+
+![Diashow im Vollbild mit Aufnahmedatum](images/gui-fullscreen-de.png)
 - **Musik vorbereiten:** Über **Musik hinzufügen...** können Sie bereits
   Musikdateien (`.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`) vormerken
   oder mit **Musik leeren** wieder entfernen. Die eigentliche Audio-Wiedergabe

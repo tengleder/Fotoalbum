@@ -1,0 +1,82 @@
+[
+  {
+    "file": "Gartenfest_2025.jpg",
+    "taken_at": "2025-07-12T16:40",
+    "subject": "Group of friends at a summer garden party",
+    "orientation": "landscape",
+    "people": true,
+    "expected_faces": 7
+  },
+  {
+    "file": "Oma_Opa_Enkel_2025.jpg",
+    "taken_at": "2025-05-18T15:10",
+    "subject": "Grandparents with their grandchild on a garden bench",
+    "orientation": "landscape",
+    "people": true,
+    "expected_faces": 3
+  },
+  {
+    "file": "Katze_Fensterbank_2024.jpg",
+    "taken_at": "2024-11-03T10:20",
+    "subject": "Tabby cat on a sunny windowsill",
+    "orientation": "landscape",
+    "people": false,
+    "expected_faces": 0
+  },
+  {
+    "file": "Familie_im_Park_2024.jpg",
+    "taken_at": "2024-06-09T14:30",
+    "subject": "Family of four in a park",
+    "orientation": "landscape",
+    "people": true,
+    "expected_faces": 4
+  },
+  {
+    "file": "Sonnenblumen_2023.jpg",
+    "taken_at": "2023-08-15T12:05",
+    "subject": "Sunflower field under a blue sky",
+    "orientation": "landscape",
+    "people": false,
+    "expected_faces": 0
+  },
+  {
+    "file": "Orchidee_2023.jpg",
+    "taken_at": "2023-03-02T09:45",
+    "subject": "White orchid on a windowsill",
+    "orientation": "portrait",
+    "people": false,
+    "expected_faces": 0
+  },
+  {
+    "file": "Altstadt_2022.jpg",
+    "taken_at": "2022-09-24T11:15",
+    "subject": "Cobblestone street in a European old town",
+    "orientation": "landscape",
+    "people": false,
+    "expected_faces": 0
+  },
+  {
+    "file": "Skyline_Nacht_2022.jpg",
+    "taken_at": "2022-04-30T21:40",
+    "subject": "City skyline at night by a river",
+    "orientation": "landscape",
+    "people": false,
+    "expected_faces": 0
+  },
+  {
+    "file": "Kueste_Leuchtturm_2021.jpg",
+    "taken_at": "2021-08-06T17:20",
+    "subject": "Rocky coastline with a lighthouse",
+    "orientation": "landscape",
+    "people": false,
+    "expected_faces": 0
+  },
+  {
+    "file": "Bergsee_2019.jpg",
+    "taken_at": "2019-07-21T13:00",
+    "subject": "Alpine mountain lake in summer",
+    "orientation": "landscape",
+    "people": false,
+    "expected_faces": 0
+  }
+]
