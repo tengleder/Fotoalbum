@@ -3,6 +3,26 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.16.2] - 2027-01-02
+
+### Fixed
+
+- **Load pictures** no longer seems to hang after a large folder was removed.
+  Removing 41,000 pictures took more than six minutes because an index was missing
+  and now takes about one second. Existing databases receive the index at the next
+  start.
+- **Cancel** and closing the program also work while pictures are being removed from
+  the catalog; the catalog then stays complete.
+
+### Changed
+
+- The user guides explain what removing a folder means for albums and notes.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 112 source
+  files), and `mkdocs build --strict` pass; all 197 tests pass.
+
 ## [2.16.1] - 2027-01-02
 
 ### Changed

@@ -350,6 +350,10 @@ def _build_german_html(images_dir: Path, safe_ver: str) -> str:
       <li>Mit dem Haken bei <span class="ui">Auch Unterordner durchsuchen</span>
           werden auch alle Ordner innerhalb Ihrer Bilder-Ordner berücksichtigt
           (empfohlen).</li>
+      <li>Entfernen Sie einen Ordner und klicken auf
+          <span class="ui">Bilder laden</span>, verschwinden seine Bilder aus
+          Fotoalbum, auch aus Alben und Favoriten, samt Notizen. Die Fotos selbst
+          bleiben auf der Festplatte.</li>
       <li><strong>Wichtig:</strong> Wenn Sie Fotos in Windows umbenennen oder
           verschieben, behandelt Fotoalbum sie wie neue Bilder. Notizen,
           Drehungen, Favoriten und Albenzuordnungen dieser Bilder gehen
@@ -928,6 +932,9 @@ def _build_english_html(images_dir: Path, safe_ver: str) -> str:
           rotations are lost.</li>
       <li>Keep <span class="ui">Also search subfolders</span> checked to include
           all folders inside your picture folders (recommended).</li>
+      <li>If you remove a folder and click <span class="ui">Load pictures</span>,
+          its pictures disappear from Fotoalbum, including albums, favorites, and
+          notes. The photos themselves stay on your disk.</li>
       <li><strong>Important:</strong> If you rename or move photos in Windows,
           Fotoalbum treats them as new pictures. Their notes, rotations,
           favorites, and album links are lost.</li>

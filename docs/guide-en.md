@@ -265,6 +265,9 @@ crossfade transitions:
   **Update database**), Fotoalbum asks for confirmation before clearing its
   catalog. Album contents, favorites, notes, and rotations are lost as well, but
   your original photos remain untouched.
+- **Removing a folder:** If you remove a folder from the list and click **Load
+  pictures**, Fotoalbum no longer shows its pictures. Their album links, favorites,
+  notes, and rotations are lost as well. The photos themselves stay on your disk.
 - **Renamed or moved photos in Windows?** Fotoalbum treats them as new pictures
   at the next update. Their notes, rotations, favorites, and album links are
   lost. It is best to organize your files in Windows first and create albums and

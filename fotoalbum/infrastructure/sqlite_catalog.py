@@ -16,6 +16,7 @@ from fotoalbum.domain.protocols import ProgressCallback, ScannedFile
 from .exif_reader import resolve_dates_in_parallel
 from .sqlite_schema import SCHEMA_SQL
 
+_DELETE_BLOCK_SIZE = 500
 _PictureRow = tuple[int, str, str, int, int, str, str]
 
 
@@ -29,6 +30,21 @@ def _to_picture(row: _PictureRow) -> PictureItem:
         taken_at=datetime.fromisoformat(row[5]),
         date_source=DateSource(row[6]),
     )
+
+
+def _delete_paths(
+    conn: sqlite3.Connection,
+    paths: list[tuple[str]],
+    cancel_event: threading.Event | None,
+) -> None:
+    """Delete pictures in blocks, so that the whole update can be cancelled."""
+    for start in range(0, len(paths), _DELETE_BLOCK_SIZE):
+        if cancel_event is not None and cancel_event.is_set():
+            raise SyncCancelledError("sync cancelled")
+        conn.executemany(
+            "DELETE FROM pictures WHERE path = ?",
+            paths[start : start + _DELETE_BLOCK_SIZE],
+        )
 
 
 class SqlitePictureCatalog:
@@ -151,7 +167,7 @@ class SqlitePictureCatalog:
                     rows_to_upsert,
                 )
             if removed:
-                conn.executemany("DELETE FROM pictures WHERE path = ?", removed)
+                _delete_paths(conn, removed, cancel_event)
 
             if not to_index and progress_callback is not None:
                 progress_callback(len(scanned), len(scanned))

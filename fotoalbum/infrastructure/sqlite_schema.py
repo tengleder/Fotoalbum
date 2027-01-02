@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS album_pictures (
     added_at TEXT NOT NULL,
     PRIMARY KEY (album_id, picture_id)
 );
+CREATE INDEX IF NOT EXISTS idx_album_pictures_picture
+    ON album_pictures (picture_id);
 CREATE TABLE IF NOT EXISTS app_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL

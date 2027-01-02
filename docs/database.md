@@ -193,6 +193,8 @@ CREATE TABLE IF NOT EXISTS album_pictures (
     added_at TEXT NOT NULL,
     PRIMARY KEY (album_id, picture_id)
 );
+CREATE INDEX IF NOT EXISTS idx_album_pictures_picture
+    ON album_pictures (picture_id);
 CREATE TABLE IF NOT EXISTS app_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -362,6 +364,10 @@ Many-to-many join table linking albums to indexed pictures by reference only.
   single transaction and return the exact `conn.total_changes` delta.
 - `list_album_pictures()` joins `pictures` and sorts newest-first
   (`ORDER BY p.taken_at DESC, p.path DESC`).
+
+**Index:** `idx_album_pictures_picture ON album_pictures (picture_id)`. Without it,
+every deleted picture would search the whole table for its album links. Older
+databases receive the index when they are opened.
 
 ### Table: `app_settings`
 

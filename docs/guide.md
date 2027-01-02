@@ -303,6 +303,10 @@ Fotoalben wie in einem digitalen Bilderrahmen mit sanfter Überblendung ablaufen
   ausdrücklich nach, ob das Inhaltsverzeichnis geleert werden soll. Dabei gehen
   auch Albuminhalte, Favoriten, Notizen und Drehungen verloren – Ihre
   Originalfotos bleiben aber immer erhalten.
+- **Einen Ordner entfernen:** Wenn Sie einen Ordner aus der Liste entfernen und auf
+  **Bilder laden** klicken, zeigt Fotoalbum dessen Bilder nicht mehr an. Auch ihre
+  Zuordnung zu Alben, Favoriten, Notizen und Drehungen gehen dabei verloren. Die
+  Fotos selbst bleiben auf der Festplatte.
 - **Fotos in Windows umbenannt oder verschoben?** Fotoalbum behandelt sie beim
   nächsten Aktualisieren wie neue Bilder. Notizen, Drehungen, Favoriten und die
   Zuordnung zu Alben gehen für diese Bilder verloren. Ordnen Sie Ihre Fotos
