@@ -152,5 +152,62 @@ class GalleryModelTests(unittest.TestCase):
         loader.shutdown()
 
 
+class BackgroundPrewarmTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.application = QApplication.instance() or QApplication([])
+
+    def test_returning_to_the_library_continues_the_background_work(self) -> None:
+        checked: list[str] = []
+
+        class _Provider:
+            def get_or_create_thumbnail_bytes(self, picture: PictureItem) -> bytes:
+                checked.append(picture.file_name)
+                return b"data"
+
+            def close(self) -> None:
+                pass
+
+        def pictures(prefix: str, count: int) -> tuple[PictureItem, ...]:
+            return tuple(
+                PictureItem(
+                    picture_id=index,
+                    path=Path(f"{prefix}{index}.jpg"),
+                    file_name=f"{prefix}{index}.jpg",
+                    file_size_bytes=1,
+                    mtime_ns=1,
+                    taken_at=datetime(2025, 6, 1),
+                )
+                for index in range(count)
+            )
+
+        loader = AsyncThumbnailLoader(_Provider(), max_threads=2)
+        self.addCleanup(loader.shutdown)
+        library, album = pictures("library", 50), pictures("album", 5)
+        for shown in (library, album, library, album, library):
+            loader.start_background_prewarm(shown)
+            self.assertTrue(loader.wait_for_done(5000))
+        names = [name for name in checked if name.startswith("library")]
+        self.assertEqual(sorted(names), sorted(p.file_name for p in library))
+
+        # Interrupted work is completed later.
+        checked.clear()
+        other = pictures("other", 50)
+        loader.set_background_paused(True)
+        loader.start_background_prewarm(other)
+        loader.start_background_prewarm(album)
+        loader.start_background_prewarm(other)
+        loader.set_background_paused(False)
+        self.assertTrue(loader.wait_for_done(5000))
+        self.assertEqual(sorted(checked), sorted(p.file_name for p in other))
+
+        # Another database must be checked completely.
+        checked.clear()
+        loader.replace_provider(_Provider())
+        loader.start_background_prewarm(other)
+        self.assertTrue(loader.wait_for_done(5000))
+        self.assertEqual(len(checked), len(other))
+
+
 if __name__ == "__main__":
     unittest.main()

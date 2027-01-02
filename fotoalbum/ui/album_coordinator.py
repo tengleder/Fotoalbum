@@ -130,7 +130,7 @@ class AlbumCoordinator(QObject):
         self._viewer_album_id = target
         self._on_viewer_source_changed()
         if target is None:
-            total = self._controller.service.query_library().picture_count
+            total = self._controller.service.count_pictures()
             self._on_status("status.viewer_all_pictures", {"count": total})
         elif (album := self._find_album(target)) is not None:
             self._on_status(

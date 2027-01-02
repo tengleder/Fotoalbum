@@ -60,7 +60,12 @@ class AsyncThumbnailLoader(QObject):
         self._signals.ready.connect(self._on_ready)
         self._lock = threading.Lock()
         self._high_queue: deque[tuple[str, PictureItem]] = deque()
-        self._bg_queue: deque[tuple[str, PictureItem]] = deque()
+        self._bg_queue: deque[PictureItem] = deque()
+        self._bg_source: Sequence[PictureItem] = ()
+        self._bg_suspended: tuple[Sequence[PictureItem], deque[PictureItem]] = (
+            (),
+            deque(),
+        )
         self._queued_keys: set[str] = set()
         self._in_flight: set[str] = set()
         self._failed_keys: set[str] = set()
@@ -100,15 +105,23 @@ class AsyncThumbnailLoader(QObject):
             self.request(picture)
 
     def start_background_prewarm(self, pictures: Sequence[PictureItem]) -> None:
-        """Queue all pictures for low-priority idle thumbnail generation."""
+        """Queue all pictures for low-priority idle thumbnail generation.
+
+        Returning from an album to the same ``pictures`` continues the earlier work
+        instead of checking the whole library again.
+        """
         with self._lock:
             if self._shutting_down:
                 return
-            self._bg_queue.clear()
-            for picture in pictures:
-                key = make_thumbnail_key(picture)
-                if key not in self._in_flight and key not in self._failed_keys:
-                    self._bg_queue.append((key, picture))
+            if pictures is not self._bg_source:
+                suspended_source, suspended_queue = self._bg_suspended
+                if len(self._bg_source) >= len(suspended_source):
+                    self._bg_suspended = (self._bg_source, self._bg_queue)
+                # Keys are created by the workers, so that the GUI is not blocked.
+                self._bg_queue = (
+                    suspended_queue if pictures is suspended_source else deque(pictures)
+                )
+                self._bg_source = pictures
             self._schedule_locked()
 
     def set_background_paused(self, paused: bool) -> None:
@@ -152,7 +165,8 @@ class AsyncThumbnailLoader(QObject):
                 return key, picture, True
             if not self._bg_paused and self._active_bg_workers < self._max_bg_workers:
                 while self._bg_queue:
-                    key, picture = self._bg_queue.popleft()
+                    picture = self._bg_queue.popleft()
+                    key = make_thumbnail_key(picture)
                     if key in self._in_flight or key in self._failed_keys:
                         continue
                     self._in_flight.add(key)
@@ -205,7 +219,8 @@ class AsyncThumbnailLoader(QObject):
         with self._lock:
             self._shutting_down = True
             self._high_queue.clear()
-            self._bg_queue.clear()
+            self._bg_queue, self._bg_source = deque(), ()
+            self._bg_suspended = ((), deque())
             self._queued_keys.clear()
         self._pool.clear()
         request_stop = getattr(self._provider, "request_stop", None)

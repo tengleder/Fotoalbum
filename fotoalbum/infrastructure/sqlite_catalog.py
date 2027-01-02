@@ -16,6 +16,20 @@ from fotoalbum.domain.protocols import ProgressCallback, ScannedFile
 from .exif_reader import resolve_dates_in_parallel
 from .sqlite_schema import SCHEMA_SQL
 
+_PictureRow = tuple[int, str, str, int, int, str, str]
+
+
+def _to_picture(row: _PictureRow) -> PictureItem:
+    return PictureItem(
+        picture_id=row[0],
+        path=Path(row[1]),
+        file_name=row[2],
+        file_size_bytes=row[3],
+        mtime_ns=row[4],
+        taken_at=datetime.fromisoformat(row[5]),
+        date_source=DateSource(row[6]),
+    )
+
 
 class SqlitePictureCatalog:
     """Persist indexed picture metadata and folder selections in SQLite WAL."""
@@ -24,6 +38,10 @@ class SqlitePictureCatalog:
         """Create or open the SQLite catalog database at ``db_path``."""
         self._db_path = db_path
         self._max_workers = max_workers
+        self._known_pictures: tuple[list[_PictureRow], tuple[PictureItem, ...]] = (
+            [],
+            (),
+        )
         db_path.parent.mkdir(parents=True, exist_ok=True)
         with self._connection() as conn:
             conn.executescript(SCHEMA_SQL)
@@ -164,18 +182,25 @@ class SqlitePictureCatalog:
         with self._connection() as conn:
             rows = conn.execute(sql, params).fetchall()
 
-        return tuple(
-            PictureItem(
-                picture_id=int(row[0]),
-                path=Path(str(row[1])),
-                file_name=str(row[2]),
-                file_size_bytes=int(row[3]),
-                mtime_ns=int(row[4]),
-                taken_at=datetime.fromisoformat(str(row[5])),
-                date_source=DateSource(str(row[6])),
-            )
-            for row in rows
-        )
+        return self._to_pictures(rows, is_complete=not clauses)
+
+    def _to_pictures(
+        self, rows: list[_PictureRow], *, is_complete: bool
+    ) -> tuple[PictureItem, ...]:
+        """Convert ``rows``, reusing the objects of all unchanged pictures.
+
+        Creating tens of thousands of objects takes much longer than reading the
+        rows. An identical result returns the same tuple, so that callers can keep
+        what they derived from it.
+        """
+        known_rows, known = self._known_pictures
+        if rows == known_rows:
+            return known
+        reusable = dict(zip(known_rows, known, strict=True))
+        pictures = tuple(reusable.get(row) or _to_picture(row) for row in rows)
+        if is_complete:
+            self._known_pictures = (rows, pictures)
+        return pictures
 
     def get_date_bounds(self) -> tuple[date | None, date | None]:
         """Return ``(earliest_date, latest_date)`` across all indexed pictures."""

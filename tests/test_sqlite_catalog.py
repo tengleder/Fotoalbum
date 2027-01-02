@@ -51,6 +51,41 @@ class SqliteCatalogTests(unittest.TestCase):
                 {"pictures", "albums", "album_pictures", "app_settings"} <= tables
             )
 
+    def test_unchanged_pictures_are_reused_but_never_outdated(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            db_path = Path(temporary) / "catalog.sqlite3"
+            catalog = SqlitePictureCatalog(db_path)
+
+            def execute(sql: str) -> None:
+                connection = sqlite3.connect(db_path)
+                connection.execute(sql)
+                connection.commit()
+                connection.close()
+
+            for day in (1, 2, 3):
+                execute(
+                    "INSERT INTO pictures (path, file_name, file_size_bytes, "
+                    f"mtime_ns, taken_at, date_source) VALUES ('{day}.jpg', "
+                    f"'{day}.jpg', 1, 1, '2025-06-0{day}T12:00:00', 'exif')"
+                )
+            first = catalog.query_pictures()
+            self.assertIs(catalog.query_pictures(), first)
+            selected = catalog.query_pictures(DateRange(start=date(2025, 6, 2)))
+            self.assertEqual(selected, first[:2])
+            self.assertIs(selected[0], first[0])
+            self.assertIs(catalog.query_pictures(), first)
+
+            # Another connection changes, removes, and adds pictures.
+            execute("UPDATE pictures SET taken_at = '2025-07-01T12:00:00' WHERE id = 1")
+            changed = catalog.query_pictures()
+            self.assertEqual([p.picture_id for p in changed], [1, 3, 2])
+            self.assertEqual(changed[0].taken_at.month, 7)
+            self.assertIs(changed[1], first[0])
+            execute("DELETE FROM pictures WHERE id = 3")
+            self.assertEqual([p.picture_id for p in catalog.query_pictures()], [1, 2])
+            execute("DELETE FROM pictures")
+            self.assertEqual(catalog.query_pictures(), ())
+
     def test_latest_first_order_incremental_sync_and_count(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             catalog = SqlitePictureCatalog(Path(tmp) / "catalog.sqlite3")

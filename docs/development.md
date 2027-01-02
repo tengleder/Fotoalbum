@@ -190,6 +190,8 @@ SQLite catalogs and cached thumbnails live under `K:\Fotoalbum\data/`
   - `tests/test_sqlite_catalog.py`, `tests/test_albums.py`,
     `tests/test_thumbnail_cache.py`, `tests/test_storage_location.py` — SQLite
     schemas, cascade deletes, CPU cap, BLOB cache, and storage switching.
+  - `tests/test_gallery_model.py` — grid model, loaders, and continued background
+    pre-warming.
   - `tests/test_people_faces.py` — YuNet ONNX loading, SQLite face filtering,
     cascade delete, incremental cache/cancel, and People tab live sliders.
   - `tests/test_rotation.py`, `tests/test_picture_info.py` — rotation, picture

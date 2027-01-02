@@ -53,6 +53,10 @@ class PictureGalleryModel(QAbstractListModel):
         self._favorite_ids: frozenset[int] = frozenset()
         self._rotations: dict[int, int] = {}
         self._rows_by_key: dict[str, list[int]] = {}
+        self._large_index: tuple[tuple[PictureItem, ...], dict[str, list[int]]] = (
+            (),
+            {},
+        )
         self._pixmaps: OrderedDict[str, QPixmap] = OrderedDict()
         self._loader.thumbnail_ready.connect(self._on_thumbnail_ready)
 
@@ -67,12 +71,20 @@ class PictureGalleryModel(QAbstractListModel):
         """Replace displayed pictures and rebuild reverse lookup keys."""
         self.beginResetModel()
         self._pictures = pictures
-        rows_by_key: dict[str, list[int]] = {}
-        for row, picture in enumerate(pictures):
-            key = make_thumbnail_key(picture)
-            rows_by_key.setdefault(key, []).append(row)
-        self._rows_by_key = rows_by_key
+        self._rows_by_key = self._index_rows(pictures)
         self.endResetModel()
+
+    def _index_rows(self, pictures: tuple[PictureItem, ...]) -> dict[str, list[int]]:
+        """Return rows by thumbnail key; the index of the whole library is kept."""
+        known, rows_by_key = self._large_index
+        if pictures is known:
+            return rows_by_key
+        rows_by_key = {}
+        for row, picture in enumerate(pictures):
+            rows_by_key.setdefault(make_thumbnail_key(picture), []).append(row)
+        if len(pictures) >= len(known) // 2:
+            self._large_index = (pictures, rows_by_key)
+        return rows_by_key
 
     def set_language(self, language: str) -> None:
         """Switch date formatting language and refresh visible captions."""

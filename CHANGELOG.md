@@ -3,6 +3,21 @@
 Notable changes to Fotoalbum are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.16.1] - 2027-01-02
+
+### Changed
+
+- Switching from **Favorites** or an album back to **All pictures** is about four
+  times faster in large libraries (60,000 pictures: about 0.5 instead of 2 seconds).
+  The library is no longer loaded twice, and unchanged pictures are reused.
+- Checking the previews in the background continues after such a switch instead of
+  starting again.
+
+### Validation
+
+- `ruff check .`, `ruff format --check .`, `mypy` (`strict = true`, 112 source
+  files), and `mkdocs build --strict` pass; all 196 tests pass.
+
 ## [2.16.0] - 2027-01-02
 
 ### Added
